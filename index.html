@@ -254,11 +254,11 @@ function parseTeamList(text){
   const clean=s=>String(s||"").replace(/\s+/g," ").trim();
   lines.forEach(raw=>{
     const line=raw.trim();if(!line)return;
-    let m=line.match(/^\.?(\d{1,2})\.?\s*TEAM\s*[:\-–—]*\s*(.*)$/i);
+    let m=line.match(/^\.?(\d{1,2})\.?\s*TEAM(?:\s*NAME)?\s*[:\-–—]*\s*(.*)$/i);
     if(m){cur={slot:Number(m[1]),name:clean(m[2]),players:[]};teams.push(cur);return}
-    m=line.match(/^TEAM\s*[:\-–—]+\s*(.*)$/i);
+    m=line.match(/^TEAM(?:\s*NAME)?\s*[:\-–—]+\s*(.*)$/i);
     if(m&&!cur){cur={slot:teams.length+1,name:clean(m[1]),players:[]};teams.push(cur);return}
-    m=line.match(/^(?:1ST|2ND|3RD|4TH|1|2|3|4)?\s*PLAYER\s*[:\-–—]*\s*(.*)$/i);
+    m=line.match(/^(?:1ST|2ND|3RD|4TH|1|2|3|4)?\s*(?:PLAYER(?:\s*\/\s*LEADER)?|LEADER)(?:\s*NAME)?\s*[:\-–—]*\s*(.*)$/i);
     if(m){if(!cur){cur={slot:teams.length+1,name:"",players:[]};teams.push(cur)}
       const name=clean(m[1]);if(name)cur.players.push({name,kills:0});return}
   });
@@ -274,8 +274,10 @@ function ignVariants(s){
   out.add(n.replace(/x[0-9]*$/,""));
   out.add(n.replace(/[^a-z\u0980-\u09FF\u4e00-\u9fff]/g,""));
   out.add(n.replace(/4/g,"a").replace(/1/g,"i").replace(/0/g,"o").replace(/3/g,"e"));
-  const parts=String(s||"").trim().split(/[\s.\-_•·]+/).filter(Boolean);
-  if(parts.length>1){const last=normalizeIGN(parts[parts.length-1]);if(last.length>=5)out.add(last)}
+  const parts=String(s||"").trim().split(/[\s.\-_•·|/\\]+/).filter(Boolean);
+  parts.forEach(part=>{const v=normalizeIGN(part);if(v.length>=4)out.add(v);
+    const core=v.replace(/[0-9]+$/,"").replace(/x$/,"");if(core.length>=4)out.add(core)});
+  if(parts.length>1){const last=normalizeIGN(parts[parts.length-1]);if(last.length>=4)out.add(last)}
   return [...out].filter(v=>v.length>=2);
 }
 function lev(a,b){
@@ -292,19 +294,48 @@ function lcsLen(a,b){
 function ignScore(listed,shot){
   let best=0;
   ignVariants(listed).forEach(a=>{ignVariants(shot).forEach(b=>{
-    if(a===b){best=Math.max(best,100);return}
+    if(a===b){best=Math.max(best,normalizeIGN(listed)===normalizeIGN(shot)?100:(a.length>=5?88:60));return}
     const short=Math.min(a.length,b.length),long=Math.max(a.length,b.length);
-    if(short>=4&&(a.includes(b)||b.includes(a)))best=Math.max(best,88+Math.round(10*short/long));
+    if(short>=5&&(a.includes(b)||b.includes(a)))best=Math.max(best,88+Math.round(10*short/long));
     const ratio=1-lev(a,b)/long;
     best=Math.max(best,Math.round(ratio*100));
     const l=lcsLen(a,b);
-    if(short>=4)best=Math.max(best,Math.round((l/short)*82));
+    if(short>=5)best=Math.max(best,Math.round((l/short)*82));
     let p=0;while(p<short&&a[p]===b[p])p++;
     if(p>=4)best=Math.max(best,Math.round(55+40*p/long));
+    // Core-token evidence: exact long token (MUNNA, DEADPOOL, RIJON, SAHED)
+    if(a===b&&a.length>=5)best=Math.max(best,88);
+    // Consonant skeleton: SHIAD ~ SAHED, MONSTAR ~ MONSTER (vowel/OCR drift)
+    const sk=x=>x.replace(/[aeiou]/g,"");
+    const sa=sk(a),sb=sk(b);
+    if(sa.length>=3&&sa===sb&&a[0]===b[0]&&Math.abs(a.length-b.length)<=2)best=Math.max(best,86);
   })});
   return best;
 }
-const IGN_MATCH_THRESHOLD=68;
+const IGN_MATCH_THRESHOLD=65;
+function playerTeamName(players){
+  const first=(players||[]).find(p=>p&&String(p.name||"").trim());
+  if(!first)return "New Team";
+  let name=cleanShotName(first.name).replace(/[#?!]+$/,"").trim();
+  // Drop leading single-letter clan tag token: "T MG MUNNA#" -> "MG MUNNA"
+  const toks=name.split(/\s+/).filter(Boolean);
+  while(toks.length>1&&toks[0].replace(/[^A-Za-z0-9]/g,"").length<=1)toks.shift();
+  name=toks.join(" ").trim();
+  return name||"New Team";
+}
+function suggestTeamName(players){return playerTeamName(players)}
+function buildTeamsFromSquads(rows,makeId){
+  const created=[];
+  (rows||[]).filter(r=>r.unmatched&&(r.players||[]).length).forEach(row=>{
+    const name=String(row.suggestedName||"").trim()||suggestTeamName(row.players);
+    const team={id:makeId(),name,logo:null,
+      players:(row.players||[]).map(p=>({name:p.name,kills:0})),
+      bonus:0,penalty:0,bonusReason:"",penaltyReason:"",fromScreenshot:true};
+    row.teamId=team.id;row.unmatched=false;row.createdTeam=true;
+    created.push(team);
+  });
+  return created;
+}
 function matchSquadsToTeams(squads,teams){
   const candidates=[];
   (squads||[]).forEach((sq,si)=>{
@@ -316,10 +347,12 @@ function matchSquadsToTeams(squads,teams){
           if(s>best){best=s;bestListed=lp.name;bestShot=sp.name}
         });
       });
-      if(best>=IGN_MATCH_THRESHOLD)candidates.push({si,teamId:team.id,score:best,listed:bestListed,shot:bestShot});
+      let evidence=0;
+      (team.players||[]).forEach(lp=>{if((sq.players||[]).some(sp=>ignScore(lp.name,sp.name)>=IGN_MATCH_THRESHOLD))evidence++});
+      if(best>=IGN_MATCH_THRESHOLD)candidates.push({si,teamId:team.id,score:best,evidence,listed:bestListed,shot:bestShot});
     });
   });
-  candidates.sort((a,b)=>b.score-a.score);
+  candidates.sort((a,b)=>b.score-a.score||(b.evidence||0)-(a.evidence||0));
   const usedSquad=new Set(),usedTeam=new Set(),assign={};
   candidates.forEach(c=>{
     if(usedSquad.has(c.si)||usedTeam.has(c.teamId))return;
@@ -328,57 +361,148 @@ function matchSquadsToTeams(squads,teams){
   const rows=(squads||[]).map((sq,si)=>{
     const a=assign[si]||null;
     return {rank:Number(sq.rank)||si+1,players:sq.players||[],
-      teamId:a?a.teamId:null,score:a?a.score:0,matchedListed:a?a.listed:"",matchedShot:a?a.shot:"",
+      teamId:a?a.teamId:null,score:a?a.score:0,evidence:a?(a.evidence||0):0,matchedListed:a?a.listed:"",matchedShot:a?a.shot:"",
+      suggestedName:a?"":suggestTeamName(sq.players||[]),suggestedTeamId:null,suggestedTeamName:"",
       unmatched:!a};
   });
   const absent=(teams||[]).filter(t=>!usedTeam.has(t.id));
+  // Blank-player listed team (e.g. DIPC ESPORTS): suggest the remaining
+  // unmatched squad only when counts line up. Never silently assign —
+  // the user confirms in review.
+  const blankTeams=absent.filter(t=>!(t.players||[]).length);
+  const unmatchedRows=rows.filter(r=>r.unmatched&&(r.players||[]).length);
+  if(blankTeams.length&&blankTeams.length===unmatchedRows.length){
+    unmatchedRows.forEach((row,i)=>{row.suggestedTeamId=blankTeams[i].id;row.suggestedTeamName=dn(blankTeams[i])});
+  }
   return {rows,absent};
+}
+function selfCorrectSquads(squads){
+  const corrections=[],warnings=[],byRank={};
+  (squads||[]).forEach(sq=>{
+    const rank=Number(sq.rank)||0;
+    if(rank<1||rank>12){warnings.push("Rank "+rank+" bad deoa hoyeche (1-12 er baire)");return}
+    if(byRank[rank])corrections.push("Duplicate rank #"+rank+" merge kora hoyeche");
+    if(!byRank[rank])byRank[rank]={rank,players:[]};
+    (sq.players||[]).forEach(pl=>{
+      const before=byRank[rank].players.length;
+      addShotPlayer(byRank[rank].players,pl);
+      if(byRank[rank].players.length===before)corrections.push("#"+rank+" duplicate player bad: "+pl.name);
+    });
+  });
+  const out=Object.values(byRank).sort((a,b)=>a.rank-b.rank);
+  out.forEach(sq=>{
+    if(sq.players.length>4){warnings.push("#"+sq.rank+"-e 4-er beshi player pora geche — top 4 kill rakha hoyeche, review korun");
+      sq.players=sq.players.slice().sort((a,b)=>b.kills-a.kills).slice(0,4)}
+    if(sq.players.length<4)warnings.push("#"+sq.rank+"-e matro "+sq.players.length+" player pora geche — kill check korun");
+    sq.players.forEach(pl=>{if((Number(pl.kills)||0)<0){pl.kills=0;corrections.push("#"+sq.rank+" negative kill 0 kora hoyeche: "+pl.name)}});
+  });
+  const present=new Set(out.map(x=>x.rank));
+  const missingRanks=[];for(let r=1;r<=12;r++)if(!present.has(r))missingRanks.push(r);
+  if(missingRanks.length)warnings.push("Rank paoa jay ni: "+missingRanks.map(r=>"#"+r).join(", ")+" — 2nd screenshot-e ache kina check korun");
+  return {squads:out,corrections,warnings,missingRanks};
+}
+function autoFallbackTeams(rows,makeId){
+  // CRITICAL fallback, automatic by default: never block the point table.
+  // Unmatched squad -> team named by one player's IGN, all 4 IGNs stored.
+  // Rows with a blank-player suggested team wait for user confirm instead.
+  const created=[];
+  (rows||[]).filter(r=>r.unmatched&&(r.players||[]).length&&!r.suggestedTeamId).forEach(row=>{
+    const name=String(row.suggestedName||"").trim()||playerTeamName(row.players);
+    const team={id:makeId(),name,logo:null,
+      players:(row.players||[]).map(pl=>({name:pl.name,kills:0})),
+      bonus:0,penalty:0,bonusReason:"",penaltyReason:"",fromScreenshot:true,autoNamed:true};
+    row.teamId=team.id;row.unmatched=false;row.createdTeam=true;row.autoCreated=true;
+    row.confidence=Math.min(row.confidence||70,75);
+    (row.corrections=row.corrections||[]).push("Team list mile ni — player name diye team toiri: "+name+" (pore rename kora jabe, point thakbe)");
+    created.push(team);
+  });
+  return created;
 }
 function verifyMatch(squads,teams,rules){
   const r=rules||DEFAULT_RULES;
-  const matched=matchSquadsToTeams(squads,teams);
+  const fixed=selfCorrectSquads(squads);
+  const matched=matchSquadsToTeams(fixed.squads,teams);
+  matched.corrections=fixed.corrections.slice();
+  matched.warnings=fixed.warnings.slice();
+  matched.missingRanks=fixed.missingRanks;
+  const teamById={};(teams||[]).forEach(t=>teamById[t.id]=t);
+  const seenTeam={};
   matched.rows.forEach(row=>{
-    row.kills=(row.players||[]).reduce((s,p)=>s+(Number(p.kills)||0),0);
+    row.corrections=[];
+    row.kills=(row.players||[]).reduce((sum,pl)=>sum+(Number(pl.kills)||0),0);
     row.placePts=row.rank>=1&&row.rank<=12?(Number(r.placement[row.rank-1])||0):0;
     row.killPts=row.kills*(Number(r.kill)||0);
     row.total=row.placePts+row.killPts;
     row.win=row.rank===1;
+    // confidence: match score + player completeness
+    const completeness=(row.players||[]).length>=4?100:(row.players||[]).length*22;
+    row.confidence=row.teamId?Math.round(Math.min(100,(row.score||0)*0.8+completeness*0.2))
+      :Math.round(completeness*0.7);
+    if(row.teamId&&seenTeam[row.teamId]){matched.warnings.push("Duplicate team assignment atkana hoyeche: "+dn(teamById[row.teamId])+" (#"+seenTeam[row.teamId]+" ar #"+row.rank+")");
+      row.teamId=null;row.unmatched=true;row.suggestedName=playerTeamName(row.players)}
+    else if(row.teamId)seenTeam[row.teamId]=row.rank;
+    if(row.matchedListed&&row.matchedShot&&normalizeIGN(row.matchedListed)!==normalizeIGN(row.matchedShot))
+      row.corrections.push("Name spelling correction: "+row.matchedShot+" → "+row.matchedListed+" ("+row.score+"%)");
+    const team=row.teamId?teamById[row.teamId]:null;
+    if(team&&(team.players||[]).length){
+      const subs=(row.players||[]).filter(pl=>!(team.players||[]).some(lp=>ignScore(lp.name,pl.name)>=IGN_MATCH_THRESHOLD));
+      if(subs.length&&subs.length<(row.players||[]).length)
+        row.corrections.push("Substitution/new player: "+subs.map(pl=>pl.name).join(", "));
+    }
+    if(row.suggestedTeamId)row.corrections.push("Blank-player team suggest: "+row.suggestedTeamName+" — confirm korlei assign hobe");
   });
   return matched;
 }
 /* ---------- Result screenshot OCR text parser + 2-ss merge ---------- */
 function cleanShotName(s){
-  return String(s||"").replace(/^(?:#?\d{1,2}[\s.:)\-]*)+/,"").replace(/^[\s\-–—•·:;,.]+/,"").replace(/[\s\-–—•·:;,]+$/,"").trim();
+  return String(s||"")
+    .replace(/^(?:eliminations|elimination|eliminatio|eliminati|eliminat|elimina|elimin|elimi|elim)(?![a-z])/i,"")
+    .replace(/^(?:#?\d{1,2}[\s.:)\-]*)+/,"")
+    .replace(/^[\s\-–—•·:;,.|/\\]+/,"").replace(/[\s\-–—•·:;,|/\\]+$/,"").trim();
 }
 function parseResultText(text){
   const byRank={};let currentRank=null;
+  const markerRe=/(\d{1,2})\s*(?:কিলস|কিল|kills?|eliminations|elimination|eliminatio|eliminati|eliminat|elimina|elimin|elimi|elim)(?![a-z])/gi;
   String(text||"").split(/\r?\n/).forEach(raw=>{
     let line=raw.trim();
     if(!line)return;
     if(/free\s*fire/i.test(line)&&line.length<24)return;
-    if(line.includes("ফিরে যান"))line=line.replace("ফিরে যান","").trim();
+    line=line.replace(/ফিরে যান/g,"").replace(/\bBACK\b/g,"").trim();
+    // Unglue OCR text: "1EliminationsTNX-MONSTER" -> "1 Eliminations TNX-MONSTER"
+    line=line.replace(/([Ee]liminations|[Ee]limination|[Ee]liminatio|[Ee]liminati|[Ee]liminat|[Ee]limina|[Ee]limin|[Ee]limi|[Ee]lim|কিলস|কিল|[Kk]ills?)(?=[A-Z0-9])/g,"$1 ");
     const rm=line.match(/^#?\s*(1[0-2]|[1-9])\b[\s.:)\-]*(.*)$/);
     if(rm){currentRank=Number(rm[1]);line=rm[2].trim()}
     if(!line||!currentRank)return;
-    const entries=[];
-    const re=/(.+?)\s+(\d{1,2})\s*(?:কিলস|কিল|kills?|elim\w*)/gi;
-    let m,found=false;
-    while((m=re.exec(line))!==null){found=true;const name=cleanShotName(m[1]);if(name)entries.push({name,kills:Number(m[2])||0})}
+    const entries=[];let m,lastEnd=0,found=false;
+    markerRe.lastIndex=0;
+    while((m=markerRe.exec(line))!==null){
+      found=true;
+      const name=cleanShotName(line.slice(lastEnd,m.index));
+      if(name&&name.length>=2)entries.push({name,kills:Number(m[1])||0});
+      lastEnd=m.index+m[0].length;
+    }
     if(!found){
       const m2=line.match(/^(.+?)\s+(\d{1,2})$/);
       if(m2){const name=cleanShotName(m2[1]);if(name&&name.length>=2)entries.push({name,kills:Number(m2[2])||0})}
     }
     if(entries.length){
       if(!byRank[currentRank])byRank[currentRank]={rank:currentRank,players:[]};
-      entries.forEach(e=>{
-        const key=normalizeIGN(e.name);
-        const ex=byRank[currentRank].players.find(p=>normalizeIGN(p.name)===key);
-        if(ex){ex.kills=Math.max(ex.kills,e.kills);if(e.name.length>ex.name.length)ex.name=e.name}
-        else byRank[currentRank].players.push(e);
-      });
+      entries.forEach(e=>addShotPlayer(byRank[currentRank].players,e));
     }
   });
   return Object.values(byRank).sort((a,b)=>a.rank-b.rank);
+}
+function addShotPlayer(list,e){
+  const key=normalizeIGN(e.name);
+  // Dedupe only the SAME player read twice. Same clan prefix is NOT the
+  // same player (CANDY.WY? vs CANDY..21 are two players) — require full
+  // normalized-name similarity, never prefix-only ignScore.
+  const ex=list.find(p=>{const pk=normalizeIGN(p.name);
+    if(pk===key)return true;
+    const long=Math.max(pk.length,key.length);
+    return long>=5&&Math.abs(pk.length-key.length)<=2&&(1-lev(pk,key)/long)>=0.85});
+  if(ex){ex.kills=Math.max(Number(ex.kills)||0,Number(e.kills)||0);if(String(e.name).length>String(ex.name).length)ex.name=e.name}
+  else list.push({name:e.name,kills:Number(e.kills)||0});
 }
 function mergeSquads(a,b){
   const byRank={};
@@ -386,12 +510,7 @@ function mergeSquads(a,b){
     list.forEach(sq=>{
       const rank=Number(sq.rank)||0;if(rank<1||rank>12)return;
       if(!byRank[rank])byRank[rank]={rank,players:[]};
-      (sq.players||[]).forEach(p=>{
-        const key=normalizeIGN(p.name);
-        const ex=byRank[rank].players.find(x=>normalizeIGN(x.name)===key);
-        if(ex){ex.kills=Math.max(Number(ex.kills)||0,Number(p.kills)||0);if(String(p.name).length>String(ex.name).length)ex.name=p.name}
-        else byRank[rank].players.push({name:p.name,kills:Number(p.kills)||0});
-      });
+      (sq.players||[]).forEach(p=>addShotPlayer(byRank[rank].players,p));
     });
   });
   return Object.values(byRank).sort((x,y)=>x.rank-y.rank).map(sq=>{
@@ -405,7 +524,7 @@ function parseScanText(text,teams){
   matched.rows.forEach(r=>{if(r.teamId)out[r.teamId]={placement:r.rank,kills:r.kills}});
   return out;
 }
-window.MEXCore={computeStandings,fraggerRows,standingsCSV,parseScanText,parseTeamList,normalizeIGN,ignScore,matchSquadsToTeams,verifyMatch,parseResultText,mergeSquads,dn,hashStr,DEFAULT_RULES,MAPS,PENALTY_PRESETS};
+window.MEXCore={computeStandings,fraggerRows,standingsCSV,parseScanText,parseTeamList,normalizeIGN,ignScore,matchSquadsToTeams,verifyMatch,parseResultText,mergeSquads,suggestTeamName,playerTeamName,buildTeamsFromSquads,autoFallbackTeams,selfCorrectSquads,IGN_MATCH_THRESHOLD,dn,hashStr,DEFAULT_RULES,MAPS,PENALTY_PRESETS};
 /* ================= State ================= */
 const DB_KEY="mexpt_v1";
 let db=loadDB();
@@ -413,7 +532,7 @@ function blankDB(){return {users:[],session:null,tournaments:[],transactions:[],
 function normalizeDB(d){(d.tournaments||[]).forEach(t=>{if(!t.rules)t.rules=JSON.parse(JSON.stringify(DEFAULT_RULES));if(JSON.stringify(t.rules.placement)==="[12,9,7,5,4,3,2,1,0,0,0,0]")t.rules.placement=DEFAULT_RULES.placement.slice();if(!t.rules.preset)t.rules.preset="Garena/Free Fire Esports";if(!t.format)t.format="normal";if(!t.matchCount)t.matchCount=6;if(!t.mapRotation)t.mapRotation="B/P/K/N/S/R";if(t.event==null)t.event="";if(t.week==null)t.week="";if(t.day==null)t.day="";});return d}
 function loadDB(){try{const raw=localStorage.getItem(DB_KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.users))return normalizeDB(Object.assign(blankDB(),d));}}catch(e){}return blankDB()}
 function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){toast("Storage full — boro image koman ba backup niye reset korun")}}
-let ui={view:"home",authMode:"login",authStep:1,pendingCode:null,pendingUser:null,showPass:false,search:"",expanded:null,currentTid:null,calcTid:null,calcMatch:1,calcMode:"manual",scanImg:null,scanReview:null,scanShots:[null,null],scanRows:null,scanAbsent:[],pendingPlayerKills:{},createGame:"Free Fire",setup:null,calcMap:"Bermuda",scanBusy:false,scanMsg:"",promoIdx:0,tableTid:null,tableTemplate:0,tableMode:"free",tableSearch:"",genType:"warheads",genDesign:0,genTid:null,genTeamId:null,certRank:1,genColor:0,genBg:null,tableColor:0,tableBg:null,customFooter:"",ownerAuthed:false,brandTaps:0,editTid:null};
+let ui={view:"home",authMode:"login",authStep:1,pendingCode:null,pendingUser:null,showPass:false,search:"",expanded:null,currentTid:null,calcTid:null,calcMatch:1,calcMode:"manual",scanImg:null,scanReview:null,scanShots:[null,null],scanRows:null,scanAbsent:[],scanCorrections:[],scanWarnings:[],pendingPlayerKills:{},createGame:"Free Fire",setup:null,calcMap:"Bermuda",scanBusy:false,scanMsg:"",promoIdx:0,tableTid:null,tableTemplate:0,tableMode:"free",tableSearch:"",genType:"warheads",genDesign:0,genTid:null,genTeamId:null,certRank:1,genColor:0,genBg:null,tableColor:0,tableBg:null,customFooter:"",ownerAuthed:false,brandTaps:0,editTid:null};
 let deferredInstall=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
 function me(){const sid=db.session||sessionStorage.getItem("mexpt_session");return db.users.find(u=>u.id===sid)||null}
@@ -769,7 +888,7 @@ function calculateHTML(){
   +(ui.calcMode==="scan"?scanHTML(t):"")
   +'<div class="card"><div class="row between"><h3 style="margin:0">Match '+ui.calcMatch+' • '+esc(ui.calcMap)+' Scorecard</h3><span class="chip gold">'+(existing?"Saved match — edit kore abar save korun":"Notun match")+"</span></div>"
   +(t.teams.length?'<div style="overflow-x:auto"><table><tr><th class="l">Team</th><th>Position</th><th>Kills</th><th>Place Pt</th><th>Kill Pt</th><th>Total</th></tr>'+scoreRows+"</table></div>"
-    :'<div class="empty"><span class="big">👥</span>Age team list bosan Sir.<br><br><button class="btn purple" data-act="open-teams" data-id="'+t.id+'" style="width:auto">👥 Team List / Teams</button></div>')
+    :'<div class="empty"><span class="big">👥</span>Team list na thakleo problem nai Sir — 2 screenshot scan korlei player name diye team toiri hoye point table banbe.<br><br><button class="btn purple" data-act="open-teams" data-id="'+t.id+'" style="width:auto">👥 Team List / Teams</button></div>')
   +'<div class="row" style="margin-top:14px"><button class="btn ghost" data-act="nav" data-view="home">← Back</button>'
   +'<button class="btn purple" data-act="save-match">💾 Save Match</button>'
   +'<button class="btn alt" data-act="next-match" style="background:#1a0d40;color:#fff;border-color:var(--line)">Next Match →</button></div></div>'
@@ -829,7 +948,7 @@ function updateScoreTotals(){
 }
 function saveMatch(next){
   const t=calcTour();if(!t)return;
-  if(!t.teams.length)return toast("Age team list bosan Sir");
+  if(!t.teams.length)return toast("Age 2 screenshot scan korun Sir — player name diye team auto toiri hobe");
   const results=readScorecard();
   if(!Object.values(results).some(r=>r.played))return toast("Komokkhhe ekta team-er position ba kill bosan Sir");
   const numEl=document.getElementById("calc-match-num");if(numEl)ui.calcMatch=Math.max(1,Number(numEl.value)||ui.calcMatch);
@@ -839,8 +958,10 @@ function saveMatch(next){
   else t.matches.push({id:uid(),number:ui.calcMatch,map:ui.calcMap,format:t.format||"normal",results});
   t.matches.sort((a,b)=>a.number-b.number);saveDB();
   ui.pendingPlayerKills={};
-  if(next){ui.calcMatch=Math.max(...t.matches.map(m=>m.number))+1;ui.scanShots=[null,null];ui.scanRows=null;ui.scanAbsent=[];ui.scanMsg="";render();toast("Match save — ekhon Match "+ui.calcMatch+" Sir")}
-  else{render();toast("Match "+ui.calcMatch+" save hoyeche Sir ✅")}
+  const leader=computeStandings(t)[0];
+  const serialMsg=leader&&leader.total>0?" Point table update: "+dn(leader.team)+" "+leader.total+" point (Win "+leader.wins+") — poster-o auto update hobe Sir.":"";
+  if(next){ui.calcMatch=Math.max(...t.matches.map(m=>m.number))+1;ui.scanShots=[null,null];ui.scanRows=null;ui.scanAbsent=[];ui.scanCorrections=[];ui.scanWarnings=[];ui.scanMsg="";render();toast("Match save — ekhon Match "+ui.calcMatch+" Sir."+serialMsg)}
+  else{render();toast("Match "+ui.calcMatch+" save hoyeche Sir ✅"+serialMsg)}
 }
 function rulesHTML(t){
   const r=t.rules;
@@ -859,8 +980,14 @@ function scanHTML(t){
   let review="";
   if(ui.scanRows){
     const rules=t.rules||DEFAULT_RULES;
+    const unmatchedCount=ui.scanRows.filter(r=>r.unmatched).length;
     review='<h4>✅ Team List Verification — Review</h4>'
     +'<p class="meta">Screenshot-er player name team list-er 2 player-er sathe miliye team suggest kora hoyeche Sir. Bhul hole dropdown theke thik korun. Apply korle scorecard-e bosbe, auto-save hobe na.</p>'
+    +((ui.scanCorrections||[]).length||(ui.scanWarnings||[]).length?'<div class="flagbox">🤖 <b>AI Self-Correction:</b>'
+      +(ui.scanCorrections||[]).map(c=>'<br>✓ '+esc(c)).join("")
+      +(ui.scanWarnings||[]).map(w=>'<br>⚠️ '+esc(w)).join("")+'</div>':"")
+    +(unmatchedCount?'<div class="flagbox">⚠️ <b>Team list mile ni Sir</b> — '+unmatchedCount+' squad match hoy ni. Notun team banano hocche: niche name check kore <b>Create team from this squad</b> chap din, othoba sothik team list paste korun Boss.'
+      +'<br><button class="btn purple small" data-act="create-unmatched-teams" style="margin-top:8px">➕ Create team from this squad (sob unmatched)</button></div>':"")
     +'<div style="overflow-x:auto"><table><tr><th>Pos</th><th class="l">Team (verify)</th><th>Place Pt</th><th>Kill Pt</th><th>Total</th><th>Win</th></tr>'
     +ui.scanRows.map(row=>{
       const opts='<option value="">⚠️ Unmatched — team select korun</option>'
@@ -869,7 +996,14 @@ function scanHTML(t){
       +'<td class="l"><select class="inp rv-team" data-rank="'+row.rank+'" style="min-width:150px">'+opts+"</select>"
       +'<div class="meta">'+(row.players.length?row.players.map(p=>esc(p.name)+" ("+(Number(p.kills)||0)+")").join(", "):"Player pora jay ni — kill manually bosan")
       +(row.teamId&&row.matchedListed?'<br>✓ Match: '+esc(row.matchedListed)+" ~ "+esc(row.matchedShot)+" ("+row.score+"%)":"")
-      +(row.unmatched?'<br><span class="chip red">⚠️ Unmatched squad — confirm na korle add hobe na</span>':"")
+      +'<br><span class="chip '+(row.confidence>=85?"gold":row.confidence>=65?"":"red")+'">Confidence '+(row.confidence||0)+'%</span>'
+      +((row.corrections||[]).length?row.corrections.map(c=>'<br>🤖 '+esc(c)).join(""):"")
+      +(row.autoCreated?'<div class="row" style="margin-top:6px"><input class="inp rv-rename" data-teamid="'+row.teamId+'" value="'+esc(dn(t.teams.find(x=>x.id===row.teamId)||{name:row.suggestedName}))+'" placeholder="Real team name (rename)" style="min-width:150px"><span class="meta">Rename korleo point thakbe</span></div>':"")
+      +(row.unmatched?'<br><span class="chip red">⚠️ Unmatched squad — team list-e nai</span>'
+        +'<div class="row" style="margin-top:6px"><input class="inp rv-newteam" data-rank="'+row.rank+'" value="'+esc(row.suggestedName||"")+'" placeholder="Notun team name" style="min-width:140px"></div>'
+        +(row.suggestedTeamId?'<div class="meta" style="margin-top:6px">💡 Team list-e <b>'+esc(row.suggestedTeamName)+'</b>-er player faka ache — ei squad-i ki '+esc(row.suggestedTeamName)+'? '
+          +'<button class="btn purple small" data-act="confirm-suggested" data-rank="'+row.rank+'">✓ Ha, '+esc(row.suggestedTeamName)+' confirm</button></div>':"")
+        :"")
       +'</div></td>'
       +'<td>'+row.placePts+'</td>'
       +'<td><input class="num rv-kill" data-rank="'+row.rank+'" type="number" min="0" value="'+row.kills+'"></td>'
@@ -886,7 +1020,7 @@ function scanHTML(t){
     +"</div>";
   return '<div class="card"><h3 style="margin-top:0">📸 AI Scan — Match '+ui.calcMatch+' ('+esc(ui.calcMap)+')</h3>'
   +'<p class="mut">Proti match-e <b>2ta screenshot</b> upload korun Sir. Dui ss mileye duplicate bad diye rank 1–12 sajano hobe, tarpor team list-er player name diye verify hobe. Free in-browser OCR (Tesseract), internet lagbe engine load hote. Scan kokhono auto-save hoy na.</p>'
-  +(t.teams.length?"":'<div class="flagbox">⚠️ Age <b>Team List</b> bosan Sir — na hole screenshot verify hobe na. <button class="btn purple small" data-act="open-teams" data-id="'+t.id+'">👥 Team List</button></div>')
+  +(t.teams.length?"":'<div class="flagbox">💡 <b>Team List</b> na thakleo problem nai Sir — screenshot-er player name diyei team auto toiri hoye point table hobe, pore real name-e rename kora jabe. Chaile age team list bosate paren: <button class="btn purple small" data-act="open-teams" data-id="'+t.id+'">👥 Team List</button></div>')
   +'<div class="grid two">'+slot(0)+slot(1)+"</div>"
   +(ui.scanMsg?'<p class="mut">'+esc(ui.scanMsg)+"</p>":"")
   +(ui.scanBusy?'<div class="progress"><i id="scan-bar" style="width:15%"></i></div><p class="meta">Scan cholche Sir, ektu wait korun...</p>':"")
@@ -917,28 +1051,57 @@ async function runScan(){
     const merged=parsed.reduce((acc,cur)=>mergeSquads(acc,cur),[]);
     if(!merged.length)throw new Error("empty");
     const verified=verifyMatch(merged,t.teams,t.rules||DEFAULT_RULES);
-    ui.scanRows=verified.rows;ui.scanAbsent=verified.absent;
+    // Automatic fallback (default): unmatched squads become player-named
+    // teams immediately — point table is never blocked. Blank-player
+    // suggested teams still wait for user confirm.
+    const autoCreated=autoFallbackTeams(verified.rows,uid);
+    if(autoCreated.length){autoCreated.forEach(team=>t.teams.push(team));saveDB()}
+    ui.scanRows=verified.rows;
+    ui.scanAbsent=t.teams.filter(team=>!verified.rows.some(r=>r.teamId===team.id));
+    ui.scanCorrections=verified.corrections||[];ui.scanWarnings=verified.warnings||[];
     const matched=verified.rows.filter(r=>r.teamId).length;
     const unmatched=verified.rows.filter(r=>r.unmatched).length;
     ui.scanMsg=shots.length+" screenshot mileye "+merged.length+" rank paoa geche — "+matched+" team verify hoyeche"
-      +(unmatched?", "+unmatched+" unmatched squad flag kora ache":"")
+      +(autoCreated.length?", "+autoCreated.length+" team player name diye auto toiri ("+autoCreated.map(x=>x.name).join(", ")+")":"")
+      +(unmatched?", "+unmatched+" squad confirm baki (blank-player team suggestion)":"")
       +(verified.absent.length?", "+verified.absent.length+" team match-e nai":"")
       +". Review kore Apply korun Sir.";
   }catch(e){
     ui.scanRows=Array.from({length:12},(_,i)=>{
       const rank=i+1;const rules=t.rules||DEFAULT_RULES;
       const placePts=Number(rules.placement[rank-1])||0;
-      return {rank,players:[],teamId:null,score:0,matchedListed:"",matchedShot:"",unmatched:true,kills:0,placePts,killPts:0,total:placePts,win:rank===1};
+      return {rank,players:[],teamId:null,score:0,matchedListed:"",matchedShot:"",suggestedName:"",suggestedTeamId:null,suggestedTeamName:"",unmatched:true,kills:0,placePts,killPts:0,total:placePts,win:rank===1};
     });
-    ui.scanAbsent=t.teams.slice();
+    ui.scanAbsent=t.teams.slice();ui.scanCorrections=[];ui.scanWarnings=["OCR pora jay ni — manual review"];
     ui.scanMsg="OCR load/run hoy ni (internet check korun Sir) ba result pora jay ni. Screenshot dekhe niche team + kill manually bosiye Apply korun — kaj theme thakbe na.";
   }
   ui.scanBusy=false;render();
 }
+function createUnmatchedTeams(){
+  const t=calcTour();if(!t||!ui.scanRows)return;
+  ui.scanRows.forEach(row=>{const el=document.querySelector('.rv-newteam[data-rank="'+row.rank+'"]');if(el)row.suggestedName=el.value.trim()});
+  const created=buildTeamsFromSquads(ui.scanRows,uid);
+  if(!created.length)return toast("Unmatched squad nai Sir");
+  created.forEach(team=>t.teams.push(team));
+  ui.scanAbsent=t.teams.filter(team=>!ui.scanRows.some(r=>r.teamId===team.id));
+  saveDB();render();
+  toast(created.length+" notun team toiri hoyeche Sir — ekhon Apply korun Boss");
+}
+function confirmSuggestedTeam(rank){
+  const t=calcTour();if(!t||!ui.scanRows)return;
+  const row=ui.scanRows.find(r=>r.rank===rank);
+  if(!row||!row.suggestedTeamId)return;
+  const team=t.teams.find(x=>x.id===row.suggestedTeamId);if(!team)return;
+  row.teamId=team.id;row.unmatched=false;row.confirmedSuggested=true;
+  (row.players||[]).forEach(p=>{if(!team.players.some(x=>normalizeIGN(x.name)===normalizeIGN(p.name)))team.players.push({name:p.name,kills:0})});
+  ui.scanAbsent=t.teams.filter(x=>!ui.scanRows.some(r=>r.teamId===x.id));
+  saveDB();render();
+  toast(dn(team)+" confirm hoyeche Sir — player name save hoye geche, porer match-e auto-match hobe");
+}
 function applyScan(){
   const t=calcTour();if(!t||!ui.scanRows)return;
   const rules=t.rules||DEFAULT_RULES;
-  let applied=0,skipped=0;
+  let applied=0,skipped=0;const appliedTeams=new Set();
   ui.pendingPlayerKills={};
   ui.scanRows.forEach(row=>{
     const teamSel=document.querySelector('.rv-team[data-rank="'+row.rank+'"]');
@@ -946,15 +1109,18 @@ function applyScan(){
     const teamId=teamSel?teamSel.value:row.teamId;
     const kills=killEl?Math.max(0,Number(killEl.value)||0):row.kills;
     if(!teamId){skipped++;return}
+    if(appliedTeams.has(teamId)){skipped++;return}appliedTeams.add(teamId);
     const plEl=document.querySelector('.sc-place[data-team="'+teamId+'"]');
     const kEl=document.querySelector('.sc-kill[data-team="'+teamId+'"]');
     if(plEl)plEl.value=String(row.rank);
     if(kEl)kEl.value=String(kills);
     ui.pendingPlayerKills[teamId]={};
-    (row.players||[]).forEach(p=>{ui.pendingPlayerKills[teamId][p.name]=Number(p.kills)||0});
+    const teamObj=t.teams.find(x=>x.id===teamId);
+    (row.players||[]).forEach(p=>{ui.pendingPlayerKills[teamId][p.name]=Number(p.kills)||0;
+      if(teamObj&&!teamObj.players.some(x=>normalizeIGN(x.name)===normalizeIGN(p.name)))teamObj.players.push({name:p.name,kills:0});});
     applied++;
   });
-  updateScoreTotals();
+  saveDB();updateScoreTotals();
   toast(applied+" team scorecard-e boseche"+(skipped?", "+skipped+" unmatched bad geche":"")+" — check kore Save Match chap din Sir");
   window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
 }
@@ -1333,6 +1499,8 @@ document.addEventListener("click",async e=>{
       saveDB();closeModal();render();toast("Point rules save hoyeche Sir");break}
     case "run-scan":runScan();break;
     case "apply-scan":applyScan();break;
+    case "create-unmatched-teams":createUnmatchedTeams();break;
+    case "confirm-suggested":confirmSuggestedTeam(Number(el.dataset.rank));break;
     case "tpl-prev":ui.tableTemplate=(ui.tableTemplate+TABLE_TEMPLATES-1)%TABLE_TEMPLATES;render();break;
     case "tpl-next":ui.tableTemplate=(ui.tableTemplate+1)%TABLE_TEMPLATES;render();break;
     case "table-color":ui.tableColor=Number(el.dataset.i);render();break;
@@ -1416,7 +1584,9 @@ document.addEventListener("change",async e=>{
   else if(el.id==="calc-map"){ui.calcMap=el.value;render()}
   else if(el.classList.contains("sc-place")||el.classList.contains("sc-penalty")){updateScoreTotals()}
   else if(el.classList.contains("sc-penalty-preset")){const preset=PENALTY_PRESETS[Number(el.value)]||PENALTY_PRESETS[0];const pen=document.querySelector('.sc-penalty[data-team="'+el.dataset.team+'"]');const rsn=document.querySelector('.sc-penalty-r[data-team="'+el.dataset.team+'"]');if(pen)pen.value=preset.points;if(rsn)rsn.value=preset.reason;updateScoreTotals()}
-  else if(el.classList.contains("rv-team")){const row=(ui.scanRows||[]).find(r=>r.rank===Number(el.dataset.rank));if(row){row.teamId=el.value||null;row.unmatched=!el.value;const t=calcTour();ui.scanAbsent=t?t.teams.filter(team=>!(ui.scanRows||[]).some(r=>r.teamId===team.id)):[];render()}}
+  else if(el.classList.contains("rv-team")){const row=(ui.scanRows||[]).find(r=>r.rank===Number(el.dataset.rank));if(row){
+    if(el.value)(ui.scanRows||[]).forEach(r=>{if(r!==row&&r.teamId===el.value){r.teamId=null;r.unmatched=true;r.suggestedName=playerTeamName(r.players);toast("Duplicate team assignment atkana hoyeche Sir — #"+r.rank+" ekhon unmatched")}});
+    row.teamId=el.value||null;row.unmatched=!el.value;const t=calcTour();ui.scanAbsent=t?t.teams.filter(team=>!(ui.scanRows||[]).some(r=>r.teamId===team.id)):[];render()}}
   else if(el.id==="table-bg-file"&&el.files[0]){ui.tableBg=await fileToDataURL(el.files[0],1080);render();toast("Background boseche Sir")}
   else if(el.id==="gen-bg-file"&&el.files[0]){ui.genBg=await fileToDataURL(el.files[0],1080);render();toast("Background boseche Sir")}
   else if(el.id==="pf-avatar"&&el.files[0]){me().avatar=await fileToDataURL(el.files[0],256);saveDB();render();toast("Avatar update hoyeche Sir")}
@@ -1434,6 +1604,8 @@ document.addEventListener("input",e=>{
   else if(e.target.classList.contains("sc-kill")||e.target.classList.contains("sc-penalty")){updateScoreTotals()}
   else if(e.target.classList.contains("rv-kill")){const t=calcTour();const rules=(t&&t.rules)||DEFAULT_RULES;const row=(ui.scanRows||[]).find(r=>r.rank===Number(e.target.dataset.rank));if(row){row.kills=Math.max(0,Number(e.target.value)||0);row.killPts=row.kills*(Number(rules.kill)||0);row.total=row.placePts+row.killPts;const cell=document.getElementById("rv-total-"+row.rank);if(cell)cell.textContent=row.total}}
   else if(e.target.id==="custom-footer"){ui.customFooter=e.target.value}
+  else if(e.target.classList.contains("rv-newteam")){const row=(ui.scanRows||[]).find(r=>r.rank===Number(e.target.dataset.rank));if(row)row.suggestedName=e.target.value}
+  else if(e.target.classList.contains("rv-rename")){const t=calcTour();const team=t&&t.teams.find(x=>x.id===e.target.dataset.teamid);if(team&&e.target.value.trim()){team.name=e.target.value.trim();team.autoNamed=false;saveDB()}}
 });
 document.addEventListener("keydown",e=>{
   if(e.key==="Enter"&&!me()){
