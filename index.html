@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b0f38">
+<meta name="description" content="MEX Tanim Esports Point Table — Free Fire and BGMI tournament standings, scorecards and posters.">
+<title>MEX Tanim Esports Point Table</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232a145e'/%3E%3Ctext x='50' y='63' font-size='34' font-family='Arial' font-weight='900' fill='%23ffd166' text-anchor='middle'%3EMEX%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#14092e;--bg2:#1e0f45;--card:#241254;--card2:#2c1766;--line:#4b2f9e;--txt:#fff;--mut:#c9bdf5;--acc:#8b5cf6;--acc2:#ec4899;--gold:#ffd166;--green:#22c55e;--red:#ef4444;--radius:18px}
+html,body{margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(900px 500px at 50% -10%,#4c1d95 0%,transparent 60%),radial-gradient(700px 420px at 100% 20%,#701a4d55 0%,transparent 55%),linear-gradient(180deg,var(--bg2),var(--bg) 320px);color:var(--txt);min-height:100vh}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit}
+a{color:#d8ccff}
+.wrap{max-width:1080px;margin:0 auto;padding:0 14px 110px}
+.hidden{display:none!important}
+/* ---------- Auth ---------- */
+.auth{min-height:100vh;background:linear-gradient(180deg,#e9e6f5,#dcd6f2);color:#241254;display:flex;align-items:flex-start;justify-content:center;padding:34px 16px 60px}
+.auth-card{width:100%;max-width:430px;animation:fadeUp .55s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.auth-logo{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:20px;text-align:center}
+.auth-logo .mark{width:76px;height:76px;border-radius:22px;background:linear-gradient(145deg,#2a145e,#5b21b6);display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:24px;letter-spacing:1px;box-shadow:0 14px 30px #2a145e44;border:2px solid #ffd16688}
+.auth-logo h1{font-family:Georgia,"Times New Roman",serif;font-size:27px;margin:4px 0 0;line-height:1.15}
+.auth-logo p{margin:0;color:#5b4a8a;font-size:13px}
+.auth h2{font-family:Georgia,"Times New Roman",serif;font-size:24px;text-align:center;margin:14px 0 6px}
+.auth .sub{text-align:center;color:#5b4a8a;font-size:13.5px;margin:0 0 18px;line-height:1.5}
+.field{margin:0 0 13px}
+.field label{display:block;font-family:Georgia,serif;font-weight:700;font-size:14.5px;margin:0 0 6px 6px}
+.pill-in{position:relative}
+.pill-in input,.pill-in select{width:100%;border:2px solid #c9bdf5;background:#fff;border-radius:999px;padding:14px 48px 14px 20px;font-size:15.5px;color:#241254;outline:none}
+.pill-in input:focus{border-color:#5b21b6;box-shadow:0 0 0 4px #8b5cf633}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:#efeafd;border-radius:999px;width:36px;height:36px;font-size:16px}
+.btn{border:0;border-radius:999px;padding:14px 22px;font-weight:800;font-size:15.5px;background:linear-gradient(90deg,#2563eb,#172554);color:#fff;width:100%;box-shadow:0 10px 22px #17255444;transition:transform .12s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.alt{background:#fff;color:#2a145e;border:2px solid #c9bdf5;box-shadow:none}
+.btn.purple{background:linear-gradient(90deg,#7c3aed,#db2777);box-shadow:0 10px 24px #7c3aed55}
+.btn.small{width:auto;padding:9px 16px;font-size:13.5px}
+.btn.ghost{background:#ffffff14;color:#fff;border:1.5px solid var(--line);box-shadow:none}
+.btn.danger{background:linear-gradient(90deg,#dc2626,#7f1d1d)}
+.row{display:flex;gap:10px;align-items:center}
+.row.between{justify-content:space-between}
+.auth .linkrow{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;margin:4px 4px 16px}
+.linkbtn{background:none;border:0;color:#43307e;font-weight:700;padding:4px}
+.check{display:flex;gap:8px;align-items:center;font-size:13.5px;color:#43307e}
+.check input{width:18px;height:18px;accent-color:#5b21b6}
+.codebox{background:#fff7e0;border:2px dashed #d97706;color:#7c4a03;border-radius:16px;padding:14px;text-align:center;margin:0 0 14px;line-height:1.5;font-size:13.5px}
+.codebox b{font-size:26px;letter-spacing:6px;display:block;color:#92400e}
+.or{display:flex;align-items:center;gap:12px;color:#7a6aa8;font-size:12.5px;margin:16px 0}
+.or:before,.or:after{content:"";flex:1;height:1.5px;background:#c9bdf5}
+/* ---------- Shell ---------- */
+header.top{position:sticky;top:0;z-index:40;background:#170b36e8;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;background:none;border:0;color:#fff;text-align:left;padding:0}
+.brand .mark{width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:linear-gradient(145deg,#2a145e,#7c3aed);display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:14px;border:1.5px solid #ffd16677}
+.brand b{font-size:14.5px;line-height:1.15;display:block;white-space:nowrap}
+.brand span{font-size:11px;color:var(--mut);display:block;white-space:nowrap}
+nav.main{display:flex;gap:6px;margin-left:auto;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1 1 auto;justify-content:flex-end}
+nav.main::-webkit-scrollbar{display:none}
+nav.main button{border:1.5px solid transparent;background:transparent;color:var(--mut);font-weight:800;font-size:13.5px;padding:9px 13px;border-radius:999px;white-space:nowrap}
+nav.main button.on{background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff}
+.balance-pill{border:1.5px solid #ffd16688;background:#ffd1661f;color:var(--gold);font-weight:900;border-radius:999px;padding:8px 13px;font-size:13.5px;white-space:nowrap}
+.avatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:2px solid var(--acc);background:linear-gradient(145deg,#7c3aed,#db2777);color:#fff;font-weight:900;display:grid;place-items:center;overflow:hidden;padding:0}
+.avatar img{width:100%;height:100%;object-fit:cover}
+h2.page{font-size:25px;margin:22px 0 4px}
+p.mut{color:var(--mut);line-height:1.55}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1.5px solid var(--line);border-radius:var(--radius);padding:16px;margin:14px 0;box-shadow:0 14px 34px #00000045}
+.banner{border-radius:22px;padding:22px 18px;margin:18px 0 6px;background:radial-gradient(500px 220px at 85% 0%,#ec489966,transparent 60%),linear-gradient(120deg,#3b1478,#6d28d9 55%,#9d174d);border:1.5px solid #a78bfa88;overflow:hidden;position:relative}
+.banner h2{margin:0 0 6px;font-size:24px;line-height:1.2}
+.banner p{margin:0;color:#e9e2ff;line-height:1.55;font-size:14px}
+.grid{display:grid;gap:12px}
+.grid.q{grid-template-columns:repeat(4,1fr)}
+.grid.two{grid-template-columns:repeat(2,1fr)}
+.grid.three{grid-template-columns:repeat(3,1fr)}
+.quick{border:1.5px solid var(--line);background:linear-gradient(180deg,#2e1a6b,#21104e);color:#fff;border-radius:18px;padding:16px 8px;text-align:center;font-weight:800;font-size:13.5px}
+.quick .ic{font-size:26px;display:block;margin-bottom:7px}
+.quick span{color:var(--mut);font-weight:600;font-size:11.5px;display:block;margin-top:3px;line-height:1.35}
+.promo{position:relative;border-radius:20px;overflow:hidden;border:1.5px solid var(--line);margin:14px 0;min-height:118px}
+.promo-slide{padding:20px 18px 30px;min-height:118px;display:flex;flex-direction:column;justify-content:center}
+.promo-slide h3{margin:0 0 5px;font-size:19px}
+.promo-slide p{margin:0;color:#efeaff;font-size:13.5px;line-height:1.5;max-width:88%}
+.promo .dots{position:absolute;left:18px;bottom:11px;display:flex;gap:6px}
+.promo .dots i{width:8px;height:8px;border-radius:99px;background:#ffffff55;display:block}
+.promo .dots i.on{background:#fff;width:22px}
+.promo .x{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;border:0;background:#00000055;color:#fff;font-size:15px}
+.search{width:100%;border:1.5px solid var(--line);background:#1a0d40;color:#fff;border-radius:999px;padding:14px 20px;font-size:15px;outline:none}
+.search:focus{border-color:var(--acc)}
+.tcard{display:flex;gap:13px;align-items:center}
+.tlogo{width:58px;height:58px;flex:0 0 58px;border-radius:16px;background:linear-gradient(145deg,#4c1d95,#db2777);display:grid;place-items:center;font-weight:900;color:var(--gold);overflow:hidden;border:1.5px solid #a78bfa66;font-size:15px}
+.tlogo img{width:100%;height:100%;object-fit:cover}
+.tcard h3{margin:0 0 3px;font-size:17px;overflow-wrap:anywhere}
+.meta{color:var(--mut);font-size:12.5px;line-height:1.5}
+.chip{display:inline-block;border:1.5px solid var(--line);background:#ffffff10;color:#e9e2ff;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;margin:2px 3px 2px 0}
+.chip.gold{border-color:#ffd16688;color:var(--gold)}
+.chip.green{border-color:#22c55e88;color:#86efac}
+.iconbtn{width:40px;height:40px;flex:0 0 40px;border-radius:13px;border:1.5px solid var(--line);background:#ffffff10;color:#fff;font-size:17px;display:grid;place-items:center}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:13px}
+.actions button{border:1.5px solid var(--line);background:#1a0d40;color:#fff;border-radius:14px;padding:11px 4px;font-size:12px;font-weight:800;line-height:1.3}
+.actions button i{font-style:normal;font-size:19px;display:block;margin-bottom:4px}
+.fab{position:fixed;right:18px;bottom:22px;z-index:45;border:0;border-radius:999px;padding:16px 22px;font-weight:900;font-size:15px;color:#fff;background:linear-gradient(90deg,#7c3aed,#db2777);box-shadow:0 16px 34px #7c3aed88}
+.inp,select.inp,textarea.inp{width:100%;border:1.5px solid var(--line);background:#1a0d40;color:#fff;border-radius:14px;padding:12px 14px;font-size:15px;outline:none}
+.inp:focus{border-color:var(--acc)}
+.lbl{display:block;font-size:13px;font-weight:800;color:#e9e2ff;margin:0 0 6px 2px}
+.f{margin:0 0 13px}
+.seg{display:flex;background:#1a0d40;border:1.5px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;color:var(--mut);font-weight:800;border-radius:999px;padding:10px 6px;font-size:13.5px}
+.seg button.on{background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:9px 7px;text-align:center;border-bottom:1px solid #4b2f9e66}
+th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
+td.l,th.l{text-align:left}
+tr.top1 td{background:#ffd1661c;font-weight:800}
+.num{width:64px;border:1.5px solid var(--line);background:#1a0d40;color:#fff;border-radius:10px;padding:8px 6px;text-align:center;font-size:14px}
+select.num{width:74px}
+.switch{position:relative;width:52px;height:30px;flex:0 0 52px}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.switch i{position:absolute;inset:0;background:#3b2378;border-radius:99px;transition:.2s}
+.switch i:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.switch input:checked+i{background:linear-gradient(90deg,#7c3aed,#db2777)}
+.switch input:checked+i:after{left:25px}
+.swatches{display:flex;gap:9px;flex-wrap:wrap}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid transparent;padding:0}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
+.designs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.designs button{border:1.5px solid var(--line);background:#1a0d40;color:#fff;border-radius:12px;padding:10px 2px;font-weight:800;font-size:12.5px}
+.designs button.on{background:linear-gradient(145deg,#7c3aed,#db2777);border-color:#fff}
+canvas.poster{width:100%;height:auto;border-radius:16px;border:1.5px solid var(--line);display:block;background:#1a0d40}
+.modal-bg{position:fixed;inset:0;background:#0b0522cc;z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.modal{background:linear-gradient(180deg,#2c1766,#1d0f47);border:1.5px solid var(--line);border-radius:24px 24px 0 0;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:20px 18px 30px;animation:fadeUp .3s ease both}
+.modal h3{margin:0 0 4px;font-size:20px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:120;background:#fff;color:#241254;font-weight:800;border-radius:999px;padding:13px 20px;box-shadow:0 16px 40px #000a;max-width:92vw;text-align:center;font-size:14px}
+.empty{text-align:center;color:var(--mut);padding:30px 14px;line-height:1.6}
+.empty .big{font-size:42px;display:block;margin-bottom:8px}
+.tx{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #4b2f9e66;font-size:13.5px}
+.amt-chips{display:flex;gap:8px;flex-wrap:wrap}
+.amt-chips button{border:1.5px solid var(--line);background:#1a0d40;color:#fff;border-radius:999px;padding:10px 18px;font-weight:900}
+.amt-chips button.on{background:linear-gradient(90deg,#7c3aed,#db2777)}
+.big-balance{font-size:40px;font-weight:900;margin:4px 0}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #4b2f9e55;font-size:14px}
+.kv span{color:var(--mut)}
+.filebtn{display:inline-flex;align-items:center;gap:8px;border:1.5px dashed var(--acc);background:#8b5cf61c;color:#e9e2ff;border-radius:14px;padding:12px 16px;font-weight:800;font-size:13.5px;cursor:pointer}
+.scan-img{width:100%;border-radius:14px;border:1.5px solid var(--line);max-height:340px;object-fit:contain;background:#0d0622}
+.progress{height:10px;background:#1a0d40;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#db2777);transition:width .25s}
+@media(max-width:640px){
+ .brand span{display:none}.brand b{font-size:12.5px;max-width:104px;white-space:normal}
+ nav.main button{padding:8px 9px;font-size:12.5px}
+ .balance-pill{padding:7px 9px;font-size:12px}
+ .grid.q{grid-template-columns:repeat(2,1fr)}
+ .actions{grid-template-columns:repeat(4,1fr)}
+ .actions button{font-size:11px}
+ .designs{grid-template-columns:repeat(6,1fr)}
+ h2.page{font-size:22px}.banner h2{font-size:21px}
+ th,td{padding:8px 4px;font-size:12.5px}
+ .num{width:54px}select.num{width:62px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+<script>
+"use strict";
+/* ================= Core (pure logic, testable) ================= */
+function uid(){return "id"+Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
+function hashStr(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0")}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+const DEFAULT_RULES={placement:[12,9,7,5,4,3,2,1,0,0,0,0],kill:1,cr:80};
+function computeStandings(t){
+  const rules=t.rules||DEFAULT_RULES;
+  const rows=(t.teams||[]).map(team=>{
+    let wins=0,matches=0,placePts=0,kills=0;
+    (t.matches||[]).forEach(m=>{
+      const r=m.results&&m.results[team.id]; if(!r)return;
+      const pl=Number(r.placement)||0, k=Number(r.kills)||0;
+      if(pl>0||k>0||r.played){matches++; if(pl===1)wins++; if(pl>=1&&pl<=12)placePts+=Number(rules.placement[pl-1])||0; kills+=k;}
+    });
+    const killPts=kills*(Number(rules.kill)||0);
+    const bonus=Number(team.bonus)||0, penalty=Number(team.penalty)||0;
+    return {team,wins,matches,placePts,kills,killPts,bonus,penalty,total:placePts+killPts+bonus-penalty,cr:(placePts+killPts+bonus-penalty)>=(Number(rules.cr)||80)};
+  });
+  const pref=(t.settings&&t.settings.sort)||"total";
+  const auto=!t.settings||t.settings.autoSort!==false;
+  if(auto){rows.sort((a,b)=>{
+    if(pref==="placement")return b.placePts-a.placePts||b.total-a.total||b.kills-a.kills;
+    if(pref==="kills")return b.kills-a.kills||b.total-a.total||b.placePts-a.placePts;
+    return b.total-a.total||b.wins-a.wins||b.kills-a.kills||b.placePts-a.placePts;
+  });}
+  rows.forEach((r,i)=>r.rank=i+1);
+  return rows;
+}
+function fraggerRows(t){
+  const map={};
+  (t.teams||[]).forEach(team=>{
+    (team.players||[]).forEach(p=>{const key=(p.name||"").trim().toLowerCase();if(!key)return;
+      if(!map[key])map[key]={name:p.name,team:team.name,kills:0}; map[key].kills+=Number(p.kills)||0;});
+    (t.matches||[]).forEach(m=>{const r=m.results&&m.results[team.id];if(r&&r.playerKills){
+      Object.keys(r.playerKills).forEach(n=>{const key=n.trim().toLowerCase();if(!key)return;
+        if(!map[key])map[key]={name:n,team:team.name,kills:0}; map[key].kills+=Number(r.playerKills[n])||0;});}});
+  });
+  let rows=Object.values(map).filter(r=>r.kills>0).sort((a,b)=>b.kills-a.kills);
+  if(!rows.length){rows=computeStandings(t).filter(r=>r.kills>0).map(r=>({name:r.team.name,team:r.team.name,kills:r.kills,teamOnly:true})).sort((a,b)=>b.kills-a.kills);}
+  rows.forEach((r,i)=>r.rank=i+1); return rows;
+}
+function standingsCSV(t){
+  const rows=computeStandings(t);
+  const head=["Rank","Team Name","Wins","Match","Place","Kill","Bonus","Penalty","Total"];
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  return [head.join(",")].concat(rows.map(r=>[r.rank,q(r.team.name),r.wins,r.matches,r.placePts,r.kills,r.bonus,r.penalty,r.total].join(","))).join("\n");
+}
+function parseScanText(text,teams){
+  const lines=String(text||"").split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  const out={};
+  const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+  lines.forEach(line=>{
+    const nums=(line.match(/\d+/g)||[]).map(Number);
+    if(!nums.length)return;
+    let best=null,bestScore=0;
+    (teams||[]).forEach(team=>{
+      const tn=norm(team.name), ln=norm(line); if(!tn)return;
+      let score=0; tn.split(" ").forEach(w=>{if(w.length>1&&ln.includes(w))score+=w.length});
+      if(ln.includes(tn))score+=50;
+      if(score>bestScore){bestScore=score;best=team;}
+    });
+    if(best&&bestScore>=3){
+      const placement=nums.find(n=>n>=1&&n<=12)||0;
+      const rest=nums.filter(n=>n!==placement);
+      const kills=rest.length?rest[rest.length-1]:0;
+      out[best.id]={placement,kills:Math.min(kills,200)};
+    }
+  });
+  return out;
+}
+window.MEXCore={computeStandings,fraggerRows,standingsCSV,parseScanText,hashStr,DEFAULT_RULES};
+/* ================= State ================= */
+const DB_KEY="mexpt_v1";
+let db=loadDB();
+function blankDB(){return {users:[],session:null,tournaments:[],transactions:[],owner:{pinHash:null,salt:null,prices:{premium:null,custom:null,monthly:null}},promoClosed:false}}
+function loadDB(){try{const raw=localStorage.getItem(DB_KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.users))return Object.assign(blankDB(),d);}}catch(e){}return blankDB()}
+function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){toast("Storage full — boro image koman ba backup niye reset korun")}}
+let ui={view:"home",authMode:"login",authStep:1,pendingCode:null,pendingUser:null,showPass:false,search:"",expanded:null,currentTid:null,calcTid:null,calcMatch:1,calcMode:"manual",scanImg:null,scanReview:null,scanBusy:false,scanMsg:"",promoIdx:0,tableTid:null,tableTemplate:0,tableMode:"free",tableSearch:"",genType:"warheads",genDesign:0,genTid:null,genTeamId:null,certRank:1,genColor:0,genBg:null,tableColor:0,tableBg:null,customFooter:"",ownerAuthed:false,brandTaps:0,editTid:null};
+let deferredInstall=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
+function me(){const sid=db.session||sessionStorage.getItem("mexpt_session");return db.users.find(u=>u.id===sid)||null}
+function myTournaments(){const u=me();return u?db.tournaments.filter(t=>t.ownerId===u.id):[]}
+function tourById(id){return db.tournaments.find(t=>t.id===id)||null}
+function currentTour(){return tourById(ui.currentTid)||myTournaments()[0]||null}
+function planActive(u){return u&&u.plan&&u.plan!=="free"&&(!u.planUntil||u.planUntil>Date.now())}
+function toast(msg){const r=document.getElementById("toast-root");r.innerHTML='<div class="toast">'+esc(msg)+"</div>";clearTimeout(toast._t);toast._t=setTimeout(()=>r.innerHTML="",3400)}
+function logoMark(cls){return '<div class="'+(cls||"mark")+'">MEX</div>'}
+function initials(name){return esc((name||"M").trim().split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase()||"M")}
+function fmtDate(ts){try{return new Date(ts).toLocaleString()}catch(e){return ""}}
+function downloadBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+function fileToDataURL(file,maxDim){return new Promise((res,rej)=>{const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{const scale=Math.min(1,(maxDim||512)/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.85))};img.onerror=rej;img.src=url})}
+/* ================= Auth ================= */
+function authHTML(){
+  const m=ui.authMode;
+  let body="";
+  const passField=(id,label)=>'<div class="field"><label>'+label+'</label><div class="pill-in"><input id="'+id+'" type="'+(ui.showPass?"text":"password")+'" placeholder="••••••••" autocomplete="current-password"><button class="eye" data-act="toggle-pass" aria-label="Show or hide password">'+(ui.showPass?"🙈":"👁️")+"</button></div></div>";
+  if(m==="login"){
+    body='<h2>Log In, Start Your Journey</h2><p class="sub">Apnar account-e login korun Sir — point table, poster ar wallet sob ek jaygay.</p>'
+    +'<div class="field"><label>Gmail</label><div class="pill-in"><input id="li-email" type="email" placeholder="you@gmail.com" autocomplete="email"></div></div>'
+    +passField("li-pass","Password")
+    +'<div class="linkrow"><label class="check"><input type="checkbox" id="li-remember" checked> Remember me</label><button class="linkbtn" data-act="auth-forgot">Forgot Password?</button></div>'
+    +'<button class="btn" data-act="do-login">Log In</button>'
+    +'<div class="or">OR</div><button class="btn alt" data-act="google-info">Continue with Google</button>'
+    +'<p class="sub" style="margin-top:18px">Don\'t have an account? <button class="linkbtn" data-act="auth-signup">Create an account</button></p>'
+    +'<button class="btn alt" data-act="download-app">⬇ Download App</button>';
+  }else if(m==="signup"){
+    if(ui.authStep===1){
+      body='<h2>Start Here, Create Your Account</h2><p class="sub">Gmail diye signup korun — verification code diye account confirm hobe.</p>'
+      +'<div class="field"><label>Your Name</label><div class="pill-in"><input id="su-name" placeholder="Apnar nam" autocomplete="name"></div></div>'
+      +'<div class="field"><label>Gmail</label><div class="pill-in"><input id="su-email" type="email" placeholder="you@gmail.com" autocomplete="email"></div></div>'
+      +passField("su-pass","Password")
+      +'<button class="btn" data-act="signup-step1">Send Verification Code</button>'
+      +'<div class="or">OR</div><button class="btn alt" data-act="google-info">Continue with Google</button>'
+      +'<p class="sub" style="margin-top:18px">Already have an account? <button class="linkbtn" data-act="auth-login">Login</button></p>';
+    }else{
+      body='<h2>Verify Your Account</h2><p class="sub">Nicher code-ta bosiye account toiri shesh korun.</p>'
+      +'<div class="codebox">Local verification code — ei free version-e email server nai, tai code ekhanei dekhano hocche, email pathano hoy ni.<b>'+esc(ui.pendingCode)+"</b></div>"
+      +'<div class="field"><label>Verification Code</label><div class="pill-in"><input id="su-code" inputmode="numeric" placeholder="6-digit code"></div></div>'
+      +'<button class="btn" data-act="signup-step2">Verify &amp; Create Account</button>'
+      +'<p class="sub" style="margin-top:16px"><button class="linkbtn" data-act="auth-signup">← Back</button></p>';
+    }
+  }else{ /* forgot */
+    if(ui.authStep===1){
+      body='<h2>Reset Password To Continue Using</h2><p class="sub">Signup-er Gmail din — reset code diye notun password bosate parben.</p>'
+      +'<div class="field"><label>Gmail</label><div class="pill-in"><input id="fg-email" type="email" placeholder="you@gmail.com"></div></div>'
+      +'<button class="btn" data-act="forgot-step1">Send Reset Code</button>'
+      +'<p class="sub" style="margin-top:18px">Mone pore geche? <button class="linkbtn" data-act="auth-login">Sign in</button></p>';
+    }else{
+      body='<h2>Set New Password</h2><p class="sub">Code bosiye notun password din.</p>'
+      +'<div class="codebox">Local reset code — email server nai bole code ekhanei dekhano hocche, email pathano hoy ni.<b>'+esc(ui.pendingCode)+"</b></div>"
+      +'<div class="field"><label>Reset Code</label><div class="pill-in"><input id="fg-code" inputmode="numeric" placeholder="6-digit code"></div></div>'
+      +passField("fg-pass","New Password")
+      +'<button class="btn" data-act="forgot-step2">Reset Password</button>'
+      +'<p class="sub" style="margin-top:16px"><button class="linkbtn" data-act="auth-forgot">← Back</button></p>';
+    }
+  }
+  return '<div class="auth"><div class="auth-card"><div class="auth-logo">'+logoMark()+'<h1>MEX Tanim Esports<br>Point Table</h1><p>Standings • Scorecard • Poster Generator</p></div>'+body
+  +'<p class="sub" style="margin-top:20px;font-size:12px">Account ar data ei browser-ei save thake. Onno phone-e nite Profile theke backup export/import korun.</p></div></div>';
+}
+function makeCode(){return String(Math.floor(100000+Math.random()*900000))}
+function validEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
+function doLogin(){
+  const email=document.getElementById("li-email").value.trim().toLowerCase();
+  const pass=document.getElementById("li-pass").value;
+  const remember=document.getElementById("li-remember").checked;
+  const u=db.users.find(x=>x.email===email);
+  if(!u||u.passHash!==hashStr(u.salt+pass)){toast("Username/password thik na");return}
+  if(remember){db.session=u.id;sessionStorage.removeItem("mexpt_session")}else{db.session=null;sessionStorage.setItem("mexpt_session",u.id)}
+  saveDB();ui.view="home";render();toast("Welcome back, "+u.name+" Sir");
+}
+function signupStep1(){
+  const name=document.getElementById("su-name").value.trim();
+  const email=document.getElementById("su-email").value.trim().toLowerCase();
+  const pass=document.getElementById("su-pass").value;
+  if(name.length<2)return toast("Nam din Sir");
+  if(!validEmail(email))return toast("Sothik Gmail din");
+  if(pass.length<6)return toast("Password kompokkhe 6 character din");
+  if(db.users.some(u=>u.email===email))return toast("Ei Gmail-e account ache, login korun");
+  ui.pendingUser={name,email,pass};ui.pendingCode=makeCode();ui.authStep=2;render();
+}
+function signupStep2(){
+  const code=document.getElementById("su-code").value.trim();
+  if(code!==ui.pendingCode)return toast("Code mile ni, abar dekhe bosan");
+  const salt=uid();
+  const u={id:uid(),name:ui.pendingUser.name,email:ui.pendingUser.email,salt,passHash:hashStr(salt+ui.pendingUser.pass),avatar:null,balance:0,plan:"free",planUntil:null,created:Date.now()};
+  db.users.push(u);db.session=u.id;saveDB();
+  ui.pendingUser=null;ui.pendingCode=null;ui.authStep=1;ui.view="home";render();toast("Account toiri hoyeche Sir 🎉");
+}
+function forgotStep1(){
+  const email=document.getElementById("fg-email").value.trim().toLowerCase();
+  const u=db.users.find(x=>x.email===email);
+  if(!u)return toast("Ei Gmail-e account paoa jay ni");
+  ui.pendingUser={email};ui.pendingCode=makeCode();ui.authStep=2;render();
+}
+function forgotStep2(){
+  const code=document.getElementById("fg-code").value.trim();
+  const pass=document.getElementById("fg-pass").value;
+  if(code!==ui.pendingCode)return toast("Code mile ni");
+  if(pass.length<6)return toast("Password kompokkhe 6 character din");
+  const u=db.users.find(x=>x.email===ui.pendingUser.email);
+  u.salt=uid();u.passHash=hashStr(u.salt+pass);saveDB();
+  ui.pendingUser=null;ui.pendingCode=null;ui.authStep=1;ui.authMode="login";render();toast("Password reset hoyeche, login korun Sir");
+}
+function logout(){db.session=null;sessionStorage.removeItem("mexpt_session");ui.ownerAuthed=false;saveDB();ui.view="home";ui.authMode="login";render();toast("Logout hoyeche Sir")}
+/* ================= Shell ================= */
+function shellHTML(inner){
+  const u=me();
+  const nav=[["home","Home"],["calculate","Calculate"],["tables","Tables"],["wallet","Wallet"]];
+  return '<header class="top"><div class="top-in">'
+  +'<button class="brand" data-act="brand-tap" title="MEX Tanim Esports Point Table">'+logoMark()+'<span style="text-align:left"><b>MEX Tanim Esports</b><span>Point Table</span></span></button>'
+  +'<nav class="main">'+nav.map(n=>'<button data-act="nav" data-view="'+n[0]+'" class="'+(ui.view===n[0]?"on":"")+'">'+n[1]+"</button>").join("")+"</nav>"
+  +'<button class="balance-pill" data-act="nav" data-view="wallet">৳'+(Number(u.balance)||0)+"</button>"
+  +'<button class="avatar" data-act="nav" data-view="profile" title="Profile">'+(u.avatar?'<img src="'+u.avatar+'" alt="">':initials(u.name))+"</button>"
+  +'</div></header><main class="wrap">'+inner+"</main>"
+  +(ui.view==="home"?'<button class="fab" data-act="create-tour">＋ Create</button>':"");
+}
+const PROMOS=[
+ {t:"🏆 Point Table Poster Ready",p:"Match score bosan, standings poster download kore group-e share korun.",bg:"linear-gradient(120deg,#6d28d9,#db2777)"},
+ {t:"📸 AI Scan Scorecard",p:"Result screenshot upload korun — placement ar kill auto-fill hobe, review kore save korun.",bg:"linear-gradient(120deg,#1d4ed8,#7c3aed)"},
+ {t:"👑 Warheads &amp; Fraggers",p:"Top fragger poster, slot list ar certificate — sob generator ek jaygay.",bg:"linear-gradient(120deg,#9d174d,#b45309)"},
+ {t:"💳 Wallet &amp; Premium",p:"Balance add kore premium poster unlock korun — footer chara clean design.",bg:"linear-gradient(120deg,#065f46,#1d4ed8)"}
+];
+setInterval(()=>{if(me()&&ui.view==="home"&&!db.promoClosed){ui.promoIdx=(ui.promoIdx+1)%PROMOS.length;const el=document.getElementById("promo-box");if(el)el.outerHTML=promoHTML()}},4500);
+function promoHTML(){
+  if(db.promoClosed)return "";
+  const p=PROMOS[ui.promoIdx%PROMOS.length];
+  return '<div class="promo" id="promo-box"><div class="promo-slide" style="background:'+p.bg+'"><h3>'+p.t+"</h3><p>"+p.p+'</p></div>'
+  +'<button class="x" data-act="promo-close" aria-label="Close">✕</button><div class="dots">'+PROMOS.map((_,i)=>'<i class="'+(i===ui.promoIdx%PROMOS.length?"on":"")+'"></i>').join("")+"</div></div>";
+}
+function tourCardHTML(t){
+  const rows=computeStandings(t);
+  const open=ui.expanded===t.id;
+  const acts=[["calculate","🧮","Calculate"],["teams","👥","Teams"],["warheads","👑","Warheads"],["fraggers","🎯","Fraggers"],["team","🛡️","Team Poster"],["slot","📋","Slot List"],["certificate","🏅","Certificate"],["share","↗️","Share"],["edit","✏️","Edit"]];
+  return '<div class="card"><div class="tcard">'
+  +'<div class="tlogo">'+(t.logo?'<img src="'+t.logo+'" alt="">':initials(t.name))+"</div>"
+  +'<div style="flex:1;min-width:0"><h3>'+esc(t.name)+'</h3><div class="meta">'+esc(t.game)+" • "+esc(t.organiser||"MEX Tanim Esports")+(t.event?" • "+esc(t.event):"")+(t.week?" • "+esc(t.week):"")+(t.day?" • "+esc(t.day):"")+"</div>"
+  +'<div><span class="chip">'+t.teams.length+'/12 Teams</span><span class="chip">'+t.matches.length+' Matches</span>'+(rows.length&&rows[0].total>0?'<span class="chip gold">🥇 '+esc(rows[0].team.name)+" — "+rows[0].total+" pts</span>":"")+"</div></div>"
+  +'<button class="iconbtn" data-act="expand-tour" data-id="'+t.id+'" title="Actions">'+(open?"▴":"▾")+"</button>"
+  +'<button class="iconbtn" data-act="delete-tour" data-id="'+t.id+'" title="Delete">🗑️</button></div>'
+  +(open?'<div class="actions">'+acts.map(a=>'<button data-act="tour-action" data-id="'+t.id+'" data-kind="'+a[0]+'"><i>'+a[1]+"</i>"+a[2]+"</button>").join("")+"</div>":"")
+  +"</div>";
+}
+function homeHTML(){
+  const u=me();const list=myTournaments().filter(t=>!ui.search||(t.name+" "+t.game+" "+(t.organiser||"")).toLowerCase().includes(ui.search.toLowerCase()));
+  return '<div class="banner"><h2>Assalamu Alaikum, '+esc(u.name.split(" ")[0])+' Sir 👋</h2><p>MEX Tanim Esports Point Table-e sagotom. Tournament banan, match score bosan, premium standings poster download korun.</p></div>'
+  +promoHTML()
+  +'<h2 class="page" style="margin-top:14px">Quick Actions</h2><div class="grid q">'
+  +'<button class="quick" data-act="quick-scan"><span class="ic">📸</span>New Scan<span>Screenshot theke score</span></button>'
+  +'<button class="quick" data-act="quick-teams"><span class="ic">👥</span>Team Details<span>12 slot, player, bonus</span></button>'
+  +'<button class="quick" data-act="nav" data-view="tables"><span class="ic">🏆</span>Point Table<span>Poster download/share</span></button>'
+  +'<button class="quick" data-act="download-app"><span class="ic">📱</span>App<span>Phone-e install korun</span></button></div>'
+  +'<h2 class="page">My Tournaments</h2><p class="mut" style="margin-top:0">Tournament khujun, card expand kore sob generator pan.</p>'
+  +'<input class="search" id="home-search" placeholder="🔎 Tournament search korun..." value="'+esc(ui.search)+'">'
+  +(list.length?list.map(tourCardHTML).join(""):'<div class="card empty"><span class="big">🏟️</span>'+(ui.search?"Ei name-e tournament nai Sir.":"Ekhono tournament nai Sir.<br>Nicher <b>Create</b> button diye prothom tournament banan.")+"</div>");
+}
+/* ================= Modal helpers ================= */
+function openModal(html){document.getElementById("modal-root").innerHTML='<div class="modal-bg" data-act="modal-bg"><div class="modal">'+html+"</div></div>"}
+function closeModal(){document.getElementById("modal-root").innerHTML=""}
+let confirmCb=null;
+function confirmBox(title,msg,cb){confirmCb=cb;openModal("<h3>"+esc(title)+'</h3><p class="mut">'+esc(msg)+'</p><div class="row"><button class="btn ghost" data-act="close-modal">Cancel</button><button class="btn danger" data-act="confirm-yes">Yes, Confirm</button></div>')}
+function infoBox(title,html){openModal("<h3>"+esc(title)+'</h3><div class="mut" style="line-height:1.65">'+html+'</div><button class="btn purple" data-act="close-modal">Bujhlam Sir</button>')}
+/* ================= Tournament create/edit/teams ================= */
+let tourLogoDraft=null;
+function tourFormHTML(t){
+  tourLogoDraft=t?t.logo:null;
+  return "<h3>"+(t?"Edit Tournament":"Create Tournament")+'</h3><p class="mut">Tournament-er tottho din Sir.</p>'
+  +'<div class="f"><label class="lbl">Tournament Name *</label><input class="inp" id="tf-name" placeholder="e.g. Daily Champion Rush" value="'+esc(t?t.name:"")+'"></div>'
+  +'<div class="grid two"><div class="f"><label class="lbl">Game</label><select class="inp" id="tf-game"><option'+(t&&t.game==="Free Fire"?" selected":"")+'>Free Fire</option><option'+(t&&t.game==="BGMI"?" selected":"")+'>BGMI</option></select></div>'
+  +'<div class="f"><label class="lbl">Scrims / Organiser</label><input class="inp" id="tf-org" placeholder="MEX Tanim Esports" value="'+esc(t?t.organiser:"")+'"></div></div>'
+  +'<div class="grid three"><div class="f"><label class="lbl">Event</label><input class="inp" id="tf-event" placeholder="Weekly Series" value="'+esc(t?t.event:"")+'"></div>'
+  +'<div class="f"><label class="lbl">Week</label><input class="inp" id="tf-week" placeholder="Week 1" value="'+esc(t?t.week:"")+'"></div>'
+  +'<div class="f"><label class="lbl">Day</label><input class="inp" id="tf-day" placeholder="Day 1" value="'+esc(t?t.day:"")+'"></div></div>'
+  +'<div class="f"><label class="lbl">Tournament Logo (optional)</label><label class="filebtn">🖼️ Logo Upload<input type="file" accept="image/*" class="hidden" id="tf-logo"></label> <span class="meta" id="tf-logo-name">'+(t&&t.logo?"Logo ache ✓":"")+"</span></div>"
+  +'<div class="row"><button class="btn ghost" data-act="close-modal">Cancel</button><button class="btn purple" data-act="save-tour" data-id="'+(t?t.id:"")+'">'+(t?"Save Changes":"Continue →")+"</button></div>";
+}
+function saveTour(id){
+  const name=document.getElementById("tf-name").value.trim();
+  if(name.length<2)return toast("Tournament name din Sir");
+  const data={name,game:document.getElementById("tf-game").value,organiser:document.getElementById("tf-org").value.trim()||"MEX Tanim Esports",
+    event:document.getElementById("tf-event").value.trim(),week:document.getElementById("tf-week").value.trim(),day:document.getElementById("tf-day").value.trim(),logo:tourLogoDraft};
+  if(id){Object.assign(tourById(id),data);saveDB();closeModal();render();toast("Tournament update hoyeche Sir");return}
+  const t=Object.assign({id:uid(),ownerId:me().id,teams:[],matches:[],rules:JSON.parse(JSON.stringify(DEFAULT_RULES)),settings:{sort:"total",autoSort:true,autoFit:true},created:Date.now()},data);
+  db.tournaments.unshift(t);ui.currentTid=t.id;ui.calcTid=t.id;ui.tableTid=t.id;ui.genTid=t.id;saveDB();closeModal();
+  openTeams(t.id);toast("Tournament toiri — ekhon team add korun Sir");
+}
+function openTeams(tid){
+  const t=tourById(tid);if(!t)return;ui.currentTid=tid;
+  const rows=t.teams.map((team,i)=>'<div class="card" style="margin:10px 0;padding:13px"><div class="row"><div class="tlogo" style="width:46px;height:46px;flex-basis:46px">'+(team.logo?'<img src="'+team.logo+'" alt="">':initials(team.name))+'</div>'
+  +'<div style="flex:1;min-width:0"><b>Slot '+(i+1)+": "+esc(team.name)+'</b><div class="meta">'+(team.players.length?team.players.map(p=>esc(p.name)).join(", "):"Player nai")+"</div></div>"
+  +'<button class="iconbtn" data-act="edit-team" data-tid="'+t.id+'" data-id="'+team.id+'">✏️</button>'
+  +'<button class="iconbtn" data-act="remove-team" data-tid="'+t.id+'" data-id="'+team.id+'">🗑️</button></div></div>').join("");
+  openModal("<h3>👥 Teams — "+esc(t.name)+'</h3><p class="mut">'+t.teams.length+'/12 slot bhora. Team, player, bonus/penalty ekhane sajan Sir.</p>'
+  +(rows||'<div class="empty"><span class="big">👥</span>Ekhono team nai Sir.</div>')
+  +(t.teams.length<12?'<div class="f"><label class="lbl">New Team Name</label><div class="row"><input class="inp" id="new-team-name" placeholder="Team name"><button class="btn purple small" data-act="add-team" data-tid="'+t.id+'">＋ Add</button></div></div>':"")
+  +'<div class="row"><button class="btn ghost" data-act="close-modal">Close</button><button class="btn purple" data-act="goto-calc" data-id="'+t.id+'">Calculate →</button></div>');
+}
+let teamLogoDraft=null,teamPlayersDraft=[];
+function editTeamHTML(t,team){
+  teamLogoDraft=team.logo;teamPlayersDraft=JSON.parse(JSON.stringify(team.players||[]));
+  return "<h3>✏️ Edit Team</h3>"
+  +'<div class="f"><label class="lbl">Team Name</label><input class="inp" id="et-name" value="'+esc(team.name)+'"></div>'
+  +'<div class="f"><label class="lbl">Team Logo</label><label class="filebtn">🖼️ Logo Upload<input type="file" accept="image/*" class="hidden" id="et-logo"></label> <span class="meta" id="et-logo-name">'+(team.logo?"Logo ache ✓":"")+"</span></div>"
+  +'<label class="lbl">Players (nam + total kill, fragger poster-er jonno)</label><div id="et-players">'+playersDraftHTML()+'</div>'
+  +'<button class="btn ghost small" data-act="add-player-draft" style="margin-bottom:14px">＋ Add Player</button>'
+  +'<div class="grid two"><div class="f"><label class="lbl">Bonus Points</label><input class="inp" id="et-bonus" type="number" value="'+(team.bonus||0)+'"></div>'
+  +'<div class="f"><label class="lbl">Penalty Points</label><input class="inp" id="et-penalty" type="number" value="'+(team.penalty||0)+'"></div></div>'
+  +'<div class="grid two"><div class="f"><label class="lbl">Bonus Reason</label><input class="inp" id="et-bonus-r" value="'+esc(team.bonusReason||"")+'" placeholder="Reason"></div>'
+  +'<div class="f"><label class="lbl">Penalty Reason</label><input class="inp" id="et-penalty-r" value="'+esc(team.penaltyReason||"")+'" placeholder="Reason"></div></div>'
+  +'<div class="row"><button class="btn ghost" data-act="open-teams" data-id="'+t.id+'">← Teams</button><button class="btn purple" data-act="save-team" data-tid="'+t.id+'" data-id="'+team.id+'">Save Team</button></div>';
+}
+function playersDraftHTML(){
+  if(!teamPlayersDraft.length)return '<p class="meta">Player nai — Add Player chap din.</p>';
+  return teamPlayersDraft.map((p,i)=>'<div class="row" style="margin-bottom:8px"><input class="inp pd-name" data-i="'+i+'" placeholder="Player name" value="'+esc(p.name)+'" style="flex:2"><input class="inp pd-kills" data-i="'+i+'" type="number" min="0" placeholder="Kills" value="'+(p.kills||0)+'" style="flex:1"><button class="iconbtn" data-act="remove-player-draft" data-i="'+i+'">✕</button></div>').join("");
+}
+function syncPlayersDraft(){
+  document.querySelectorAll(".pd-name").forEach(el=>{teamPlayersDraft[Number(el.dataset.i)].name=el.value});
+  document.querySelectorAll(".pd-kills").forEach(el=>{teamPlayersDraft[Number(el.dataset.i)].kills=Number(el.value)||0});
+}
+/* ================= Calculate ================= */
+function calcTour(){return tourById(ui.calcTid)||myTournaments()[0]||null}
+function calculateHTML(){
+  const tours=myTournaments();
+  if(!tours.length)return '<h2 class="page">🧮 Calculate</h2><div class="card empty"><span class="big">🏟️</span>Age tournament banan Sir.<br><br><button class="btn purple" data-act="create-tour" style="width:auto">＋ Create Tournament</button></div>';
+  const t=calcTour();ui.calcTid=t.id;
+  if(ui.calcMatch<1)ui.calcMatch=1;
+  const existing=t.matches.find(m=>m.number===ui.calcMatch);
+  const res=existing?existing.results:{};
+  const rows=computeStandings(t);
+  const scoreRows=t.teams.map((team,i)=>{
+    const r=res[team.id]||{placement:0,kills:0,playerKills:{}};
+    const opts=['<option value="0">—</option>'].concat(Array.from({length:12},(_,k)=>'<option value="'+(k+1)+'"'+(Number(r.placement)===k+1?" selected":"")+">"+(k+1)+"</option>")).join("");
+    const pk=(team.players||[]).map(p=>'<div class="row" style="margin-top:6px"><span class="meta" style="flex:2">'+esc(p.name)+'</span><input class="num pk-in" data-team="'+team.id+'" data-player="'+esc(p.name)+'" type="number" min="0" placeholder="Kill" value="'+((r.playerKills&&r.playerKills[p.name])||"")+'"></div>').join("");
+    return '<tr><td class="l"><b>'+(i+1)+". "+esc(team.name)+'</b>'+(pk?'<details><summary class="meta" style="cursor:pointer">Player kills</summary>'+pk+"</details>":"")+'</td>'
+    +'<td><select class="num sc-place" data-team="'+team.id+'">'+opts+'</select></td>'
+    +'<td><input class="num sc-kill" data-team="'+team.id+'" type="number" min="0" value="'+(r.kills||0)+'"></td></tr>';
+  }).join("");
+  return '<h2 class="page">🧮 Calculate</h2><p class="mut" style="margin-top:0">Match score bosan Sir — placement + kill point auto jog hobe.</p>'
+  +'<div class="card"><div class="grid two"><div class="f"><label class="lbl">Tournament</label><select class="inp" id="calc-tour-sel">'+tours.map(x=>'<option value="'+x.id+'"'+(x.id===t.id?" selected":"")+">"+esc(x.name)+"</option>").join("")+'</select></div>'
+  +'<div class="f"><label class="lbl">Match Number</label><input class="inp" id="calc-match-num" type="number" min="1" value="'+ui.calcMatch+'"></div></div>'
+  +'<div class="seg"><button data-act="calc-mode" data-mode="manual" class="'+(ui.calcMode==="manual"?"on":"")+'">✍️ Manual Entry</button><button data-act="calc-mode" data-mode="scan" class="'+(ui.calcMode==="scan"?"on":"")+'">📸 Try AI Scan</button></div>'
+  +'<div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn ghost small" data-act="open-teams" data-id="'+t.id+'">👥 Teams ('+t.teams.length+'/12)</button>'
+  +'<button class="btn ghost small" data-act="rules-editor" data-id="'+t.id+'">⚙️ Point Rules</button>'
+  +'<button class="btn ghost small" data-act="nav" data-view="tables">🏆 Tables</button></div></div>'
+  +(ui.calcMode==="scan"?scanHTML(t):"")
+  +'<div class="card"><div class="row between"><h3 style="margin:0">Match '+ui.calcMatch+' Scorecard</h3><span class="chip gold">'+(existing?"Saved match — edit kore abar save korun":"Notun match")+"</span></div>"
+  +(t.teams.length?'<div style="overflow-x:auto"><table><tr><th class="l">Team</th><th>Placement</th><th>Kills</th></tr>'+scoreRows+"</table></div>"
+    :'<div class="empty"><span class="big">👥</span>Age team add korun Sir.<br><br><button class="btn purple" data-act="open-teams" data-id="'+t.id+'" style="width:auto">👥 Add Teams</button></div>')
+  +'<div class="row" style="margin-top:14px"><button class="btn ghost" data-act="nav" data-view="home">← Back</button>'
+  +'<button class="btn purple" data-act="save-match">💾 Save Match</button>'
+  +'<button class="btn alt" data-act="next-match" style="background:#1a0d40;color:#fff;border-color:var(--line)">Next Match →</button></div></div>'
+  +'<div class="card"><h3 style="margin-top:0">📊 Live Standings</h3>'+standingsTableHTML(rows,t)+"</div>";
+}
+function standingsTableHTML(rows,t){
+  if(!rows.length)return '<div class="empty">Team add korlei standings dekhabe Sir.</div>';
+  if(!t.matches.length)return '<div class="empty">📭 Ekhono match save hoy ni Sir — score bosiye Save Match chap din.</div>';
+  return '<div style="overflow-x:auto"><table><tr><th>Rank</th><th class="l">Team Name</th><th>Wins</th><th>Match</th><th>Place</th><th>Kill</th><th>Total</th></tr>'
+  +rows.map(r=>'<tr class="'+(r.rank===1?"top1":"")+'"><td>'+(r.rank===1?"🥇":r.rank===2?"🥈":r.rank===3?"🥉":r.rank)+'</td><td class="l"><b>'+esc(r.team.name)+"</b>"+(r.cr?' <span class="chip gold">CR ✓</span>':"")+"</td><td>"+r.wins+"</td><td>"+r.matches+"</td><td>"+r.placePts+"</td><td>"+r.kills+"</td><td><b>"+r.total+"</b></td></tr>").join("")+"</table></div>";
+}
+function readScorecard(){
+  const results={};
+  document.querySelectorAll(".sc-place").forEach(el=>{const id=el.dataset.team;results[id]=results[id]||{placement:0,kills:0,playerKills:{}};results[id].placement=Number(el.value)||0});
+  document.querySelectorAll(".sc-kill").forEach(el=>{const id=el.dataset.team;results[id]=results[id]||{placement:0,kills:0,playerKills:{}};results[id].kills=Math.max(0,Number(el.value)||0)});
+  document.querySelectorAll(".pk-in").forEach(el=>{const id=el.dataset.team;results[id]=results[id]||{placement:0,kills:0,playerKills:{}};const v=Number(el.value)||0;if(v>0)results[id].playerKills[el.dataset.player]=v});
+  Object.values(results).forEach(r=>{r.played=r.placement>0||r.kills>0});
+  return results;
+}
+function saveMatch(next){
+  const t=calcTour();if(!t)return;
+  if(!t.teams.length)return toast("Age team add korun Sir");
+  const results=readScorecard();
+  if(!Object.values(results).some(r=>r.played))return toast("Komokkhhe ekta team-er placement ba kill bosan Sir");
+  const numEl=document.getElementById("calc-match-num");if(numEl)ui.calcMatch=Math.max(1,Number(numEl.value)||ui.calcMatch);
+  const ex=t.matches.find(m=>m.number===ui.calcMatch);
+  if(ex)ex.results=results;else t.matches.push({id:uid(),number:ui.calcMatch,results});
+  t.matches.sort((a,b)=>a.number-b.number);saveDB();
+  if(next){ui.calcMatch=Math.max(...t.matches.map(m=>m.number))+1;render();toast("Match save — ekhon Match "+ui.calcMatch+" Sir")}
+  else{render();toast("Match "+ui.calcMatch+" save hoyeche Sir ✅")}
+}
+function rulesHTML(t){
+  const r=t.rules;
+  return "<h3>⚙️ Point Rules — "+esc(t.name)+'</h3><p class="mut">Placement point, kill point ar Champion Rush threshold nijer moto sajan Sir. Total = Placement + Kill + Bonus − Penalty.</p>'
+  +'<label class="lbl">Placement Points (Rank 1–12)</label><div class="grid three" style="grid-template-columns:repeat(4,1fr)">'
+  +r.placement.map((p,i)=>'<div class="f"><label class="lbl">#'+(i+1)+'</label><input class="inp rule-place" data-i="'+i+'" type="number" value="'+p+'"></div>').join("")+"</div>"
+  +'<div class="grid two"><div class="f"><label class="lbl">Kill Point (per kill)</label><input class="inp" id="rule-kill" type="number" step="0.5" value="'+r.kill+'"></div>'
+  +'<div class="f"><label class="lbl">Champion Rush Threshold</label><input class="inp" id="rule-cr" type="number" value="'+r.cr+'"></div></div>'
+  +'<div class="f"><label class="lbl">Sort Preference</label><select class="inp" id="rule-sort"><option value="total"'+(t.settings.sort==="total"?" selected":"")+'>Total first</option><option value="placement"'+(t.settings.sort==="placement"?" selected":"")+'>Placement first</option><option value="kills"'+(t.settings.sort==="kills"?" selected":"")+'>Kills first</option></select></div>'
+  +'<div class="row between" style="padding:8px 0"><span><b>Auto-sort standings</b><br><span class="meta">Score save holei rank sajabe</span></span><label class="switch"><input type="checkbox" id="set-autosort" '+(t.settings.autoSort?"checked":"")+'><i></i></label></div>'
+  +'<div class="row between" style="padding:8px 0"><span><b>Auto-fit long text</b><br><span class="meta">Poster-e lomba team name choto font-e bosbe</span></span><label class="switch"><input type="checkbox" id="set-autofit" '+(t.settings.autoFit?"checked":"")+'><i></i></label></div>'
+  +'<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="close-modal">Cancel</button><button class="btn purple" data-act="save-rules" data-id="'+t.id+'">Save Rules</button></div>';
+}
+/* ================= AI Scan (free in-browser OCR) ================= */
+function scanHTML(t){
+  let review="";
+  if(ui.scanReview){
+    review='<h4>Review Scan Result</h4><p class="meta">OCR bhul hote pare Sir — placement/kill thik kore tarpor Apply korun. Apply korlei save hobe na, scorecard-e bosbe.</p>'
+    +'<div style="overflow-x:auto"><table><tr><th class="l">Team</th><th>Placement</th><th>Kills</th></tr>'
+    +t.teams.map(team=>{const r=ui.scanReview[team.id]||{placement:0,kills:0};
+      const opts=['<option value="0">—</option>'].concat(Array.from({length:12},(_,k)=>'<option value="'+(k+1)+'"'+(Number(r.placement)===k+1?" selected":"")+">"+(k+1)+"</option>")).join("");
+      return '<tr><td class="l"><b>'+esc(team.name)+'</b></td><td><select class="num rv-place" data-team="'+team.id+'">'+opts+'</select></td><td><input class="num rv-kill" data-team="'+team.id+'" type="number" min="0" value="'+(r.kills||0)+'"></td></tr>'}).join("")
+    +'</table></div><button class="btn purple" data-act="apply-scan" style="margin-top:12px">✓ Apply to Scorecard</button>';
+  }
+  return '<div class="card"><h3 style="margin-top:0">📸 AI Scan — Result Screenshot</h3>'
+  +'<p class="mut">Match result-er screenshot upload korun. Free in-browser OCR (Tesseract) diye placement/kill pora hobe — internet lagbe OCR engine load hote. Scan kokhono auto-save hoy na Sir.</p>'
+  +'<label class="filebtn">🖼️ Screenshot Upload<input type="file" accept="image/*" class="hidden" id="scan-file"></label>'
+  +(ui.scanImg?'<div style="margin-top:12px"><img class="scan-img" src="'+ui.scanImg+'" alt="Result screenshot"></div>':"")
+  +(ui.scanMsg?'<p class="mut">'+esc(ui.scanMsg)+"</p>":"")
+  +(ui.scanBusy?'<div class="progress"><i id="scan-bar" style="width:15%"></i></div><p class="meta">Scan cholche Sir, ektu wait korun...</p>':"")
+  +(ui.scanImg&&!ui.scanBusy?'<button class="btn purple" data-act="run-scan" style="margin-top:12px">🔍 Scan Now</button>':"")
+  +review+"</div>";
+}
+async function runScan(){
+  const t=calcTour();if(!t||!ui.scanImg)return;
+  ui.scanBusy=true;ui.scanMsg="";render();
+  try{
+    if(!window.Tesseract){
+      await new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)});
+    }
+    const out=await window.Tesseract.recognize(ui.scanImg,"eng",{logger:m=>{const bar=document.getElementById("scan-bar");if(bar&&m.progress)bar.style.width=Math.round(m.progress*100)+"%"}});
+    const parsed=parseScanText(out.data.text,t.teams);
+    ui.scanReview=parsed;
+    ui.scanMsg=Object.keys(parsed).length?Object.keys(parsed).length+" ta team match hoyeche — review kore Apply korun Sir.":"Team name match hoy ni Sir — niche manually bosiye Apply korun, ba clear screenshot din.";
+  }catch(e){
+    ui.scanReview={};t.teams.forEach(team=>ui.scanReview[team.id]={placement:0,kills:0});
+    ui.scanMsg="OCR load/run hoy ni (internet check korun Sir). Screenshot dekhe niche manually placement/kill bosiye Apply korun — kaj theme thakbe na.";
+  }
+  ui.scanBusy=false;render();
+}
+/* ================= Poster canvas engine (original designs) ================= */
+const THEMES=[
+ {name:"Royal Purple",a:"#2a145e",b:"#7c3aed",acc:"#ffd166",row:"#ffffff14",head:"#ec4899"},
+ {name:"Midnight Blue",a:"#0b1e4b",b:"#2563eb",acc:"#7dd3fc",row:"#ffffff12",head:"#38bdf8"},
+ {name:"Emerald Arena",a:"#052e22",b:"#059669",acc:"#a7f3d0",row:"#ffffff12",head:"#34d399"},
+ {name:"Crimson Strike",a:"#3b0a14",b:"#dc2626",acc:"#fca5a5",row:"#ffffff12",head:"#f97316"},
+ {name:"Golden Champion",a:"#2e1f04",b:"#b45309",acc:"#fde68a",row:"#ffffff14",head:"#f59e0b"},
+ {name:"Neon Pink",a:"#33082a",b:"#db2777",acc:"#f9a8d4",row:"#ffffff12",head:"#a78bfa"},
+ {name:"Carbon Black",a:"#0a0a0f",b:"#374151",acc:"#e5e7eb",row:"#ffffff10",head:"#facc15"},
+ {name:"Ocean Teal",a:"#042f2e",b:"#0d9488",acc:"#99f6e4",row:"#ffffff12",head:"#2dd4bf"}
+];
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function fitFont(ctx,text,maxW,base,weight){let s=base;ctx.font=(weight||800)+" "+s+"px Arial";while(ctx.measureText(text).width>maxW&&s>13){s-=2;ctx.font=(weight||800)+" "+s+"px Arial"}return s}
+function drawPoster(canvas,o){
+  const W=1080,H=o.height||1350;canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext("2d");const th=THEMES[o.theme||0];const d=o.design||0;
+  const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,th.a);grad.addColorStop(1,th.b);
+  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  const finish=()=>{
+    /* decorative original shapes by variant */
+    ctx.save();ctx.globalAlpha=0.16;ctx.fillStyle="#ffffff";
+    if(d%4===0){for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(W-90-i*46,70+i*30,120-i*16,0,7);ctx.fill()}}
+    else if(d%4===1){ctx.rotate(-0.5);for(let i=0;i<6;i++)ctx.fillRect(W-260+i*70,-260,26,620)}
+    else if(d%4===2){for(let i=0;i<26;i++){ctx.beginPath();ctx.arc((i*173)%W,(i*289)%H,4+(i%4)*3,0,7);ctx.fill()}}
+    else{ctx.strokeStyle="#ffffff";ctx.lineWidth=3;for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(W/2,-160,320+i*90,0,7);ctx.stroke()}}
+    ctx.restore();
+    /* header */
+    ctx.textAlign="center";
+    ctx.fillStyle=th.acc;ctx.font="900 34px Arial";
+    ctx.fillText("MEX TANIM ESPORTS",W/2,78);
+    ctx.fillStyle="#ffffff";fitFont(ctx,o.title,W-140,o.titleSize||64,900);
+    ctx.fillText(o.title,W/2,152);
+    if(o.subtitle){ctx.fillStyle="#e9e2ff";fitFont(ctx,o.subtitle,W-160,30,600);ctx.fillText(o.subtitle,W/2,198)}
+    ctx.fillStyle=th.head;rr(ctx,W/2-130,222,260,8,4);ctx.fill();
+    let y=272;
+    if(o.bigText){ctx.fillStyle=th.acc;fitFont(ctx,o.bigText,W-160,92,900);ctx.fillText(o.bigText,W/2,y+70);y+=130}
+    const rows=o.rows||[];const cols=o.cols||[];
+    const x0=56,x1=W-56,tableW=x1-x0;
+    if(cols.length){
+      const colW=cols.map(c=>c.w*tableW);
+      ctx.fillStyle="#00000055";rr(ctx,x0,y,tableW,56,14);ctx.fill();
+      ctx.fillStyle=th.acc;ctx.font="800 25px Arial";
+      let cx=x0;cols.forEach((c,i)=>{ctx.textAlign=c.left?"left":"center";ctx.fillText(c.label,c.left?cx+18:cx+colW[i]/2,y+37);cx+=colW[i]});
+      y+=68;
+      const avail=H-y-110;const rh=rows.length?Math.min(76,avail/rows.length):76;
+      rows.forEach((row,ri)=>{
+        if(ri===0){ctx.fillStyle="#ffd16630";rr(ctx,x0,y,tableW,rh-8,14);ctx.fill();ctx.strokeStyle=th.acc;ctx.lineWidth=2;rr(ctx,x0,y,tableW,rh-8,14);ctx.stroke()}
+        else if(ri%2===0){ctx.fillStyle=th.row;rr(ctx,x0,y,tableW,rh-8,14);ctx.fill()}
+        let px=x0;
+        row.forEach((cell,ci)=>{
+          ctx.fillStyle=ci===row.length-1?th.acc:"#ffffff";
+          const fs=o.autoFit===false?30:fitFont(ctx,String(cell),colW[ci]-24,30,ci===1||ci===row.length-1?900:700);
+          ctx.font=(ci===1||ci===row.length-1?900:700)+" "+fs+"px Arial";
+          ctx.textAlign=cols[ci].left?"left":"center";
+          ctx.fillText(String(cell),cols[ci].left?px+18:px+colW[ci]/2,y+rh/2+4);
+          px+=colW[ci];
+        });
+        y+=rh;
+      });
+    }
+    if(o.note){ctx.textAlign="center";ctx.fillStyle="#e9e2ff";fitFont(ctx,o.note,W-160,29,600);ctx.fillText(o.note,W/2,H-118)}
+    ctx.textAlign="center";ctx.fillStyle="#ffffffcc";ctx.font="700 26px Arial";
+    ctx.fillText(o.footer||"MEX Tanim Esports Point Table",W/2,H-52);
+  };
+  if(o.bg){const img=new Image();img.onload=()=>{const s=Math.max(W/img.width,H/img.height);ctx.globalAlpha=0.5;ctx.drawImage(img,(W-img.width*s)/2,(H-img.height*s)/2,img.width*s,img.height*s);ctx.globalAlpha=1;ctx.fillStyle="#14092e88";ctx.fillRect(0,0,W,H);finish()};img.onerror=finish;img.src=o.bg}
+  else finish();
+}
+function canvasPNG(canvas,name){return new Promise(res=>canvas.toBlob(b=>{if(b)downloadBlob(b,name);res(b)},"image/png"))}
+async function shareCanvas(canvas,name,title){
+  const blob=await new Promise(r=>canvas.toBlob(r,"image/png"));
+  const file=new File([blob],name,{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title});return}catch(e){if(e.name==="AbortError")return}}
+  downloadBlob(blob,name);toast("Share support nai — PNG download hoyeche Sir");
+}
+async function shareText(title,text){
+  if(navigator.share){try{await navigator.share({title,text});return}catch(e){if(e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(text);toast("Copy hoyeche — jekhane khushi paste korun Sir")}catch(e){infoBox(title,"<p>"+esc(text)+"</p>")}
+}
+/* ================= Tables ================= */
+const TABLE_TEMPLATES=8;
+function tableTour(){return tourById(ui.tableTid)||myTournaments()[0]||null}
+function tablesHTML(){
+  const tours=myTournaments().filter(t=>!ui.tableSearch||t.name.toLowerCase().includes(ui.tableSearch.toLowerCase()));
+  if(!myTournaments().length)return '<h2 class="page">🏆 Tables</h2><div class="card empty"><span class="big">🏟️</span>Age tournament banan Sir.<br><br><button class="btn purple" data-act="create-tour" style="width:auto">＋ Create Tournament</button></div>';
+  const t=tableTour()||tours[0];if(t)ui.tableTid=t.id;
+  return '<h2 class="page">🏆 Standings Tables</h2><p class="mut" style="margin-top:0">Template, colour ar background sajiye poster download/share korun Sir.</p>'
+  +'<input class="search" id="table-search" placeholder="🔎 Tournament search..." value="'+esc(ui.tableSearch)+'">'
+  +'<div class="card"><div class="f"><label class="lbl">Tournament</label><select class="inp" id="table-tour-sel">'
+  +myTournaments().map(x=>'<option value="'+x.id+'"'+(t&&x.id===t.id?" selected":"")+">"+esc(x.name)+"</option>").join("")+"</select></div>"
+  +(t?'<div class="row between"><span class="meta">'+esc(t.game)+" • "+t.teams.length+" teams • "+t.matches.length+' matches</span><button class="btn ghost small" data-act="table-info">ℹ️ Design Info</button></div>':"")
+  +'</div>'
+  +(t&&t.matches.length?
+    '<div class="row between"><button class="iconbtn" data-act="tpl-prev">‹</button><b>Template '+(ui.tableTemplate+1)+" / "+TABLE_TEMPLATES+'</b><button class="iconbtn" data-act="tpl-next">›</button></div>'
+    +'<div style="margin:12px 0"><canvas class="poster" id="table-canvas" width="1080" height="1350"></canvas></div>'
+    +'<div class="card"><label class="lbl">🎨 Color Theme</label><div class="swatches">'+THEMES.map((th,i)=>'<button class="sw'+(ui.tableColor===i?" on":"")+'" data-act="table-color" data-i="'+i+'" title="'+th.name+'" style="background:linear-gradient(145deg,'+th.a+","+th.b+')"></button>').join("")+'</div>'
+    +'<div class="row" style="margin-top:14px;flex-wrap:wrap"><label class="filebtn">🖼️ Background Upload<input type="file" accept="image/*" class="hidden" id="table-bg-file"></label>'
+    +(ui.tableBg?'<button class="btn ghost small" data-act="table-bg-clear">Background Remove</button>':"")
+    +'<button class="btn ghost small" data-act="more-toggle">⋯ More</button></div>'
+    +(ui.moreOpen?moreHTML(t):"")
+    +'<label class="lbl" style="margin-top:16px">Poster Type</label><div class="seg">'
+    +[["free","Free"],["premium","Premium"],["custom","Custom"]].map(m=>'<button data-act="table-mode" data-mode="'+m[0]+'" class="'+(ui.tableMode===m[0]?"on":"")+'">'+m[1]+"</button>").join("")+"</div>"
+    +'<p class="meta">'+(ui.tableMode==="free"?"Free poster-e niche MEX footer thakbe.":ui.tableMode==="premium"?"Premium-e footer thakbe na — subscription ba wallet balance lagbe.":"Custom-e nijer footer text + background — subscription ba wallet balance lagbe.")+"</p>"
+    +(ui.tableMode==="custom"?'<div class="f"><label class="lbl">Custom Footer Text</label><input class="inp" id="custom-footer" placeholder="e.g. MEX Tanim Esports — Official" value="'+esc(ui.customFooter)+'"></div>':"")
+    +'<div class="grid two"><button class="btn purple" data-act="download-table">⬇ Download PNG</button><button class="btn alt" data-act="share-table" style="background:#1a0d40;color:#fff;border-color:var(--line)">↗ Share</button></div>'
+    +'<button class="btn ghost" data-act="export-csv" style="margin-top:10px">📄 Export CSV</button></div>'
+  :'<div class="card empty"><span class="big">📭</span>Ekhono match save hoy ni Sir — age Calculate theke score bosan.<br><br><button class="btn purple" data-act="goto-calc" data-id="'+(t?t.id:"")+'" style="width:auto">🧮 Calculate</button></div>');
+}
+function moreHTML(t){
+  return '<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px"><label class="lbl">⋯ More Options</label>'
+  +'<div class="f"><label class="lbl">Sort Preference</label><select class="inp" id="more-sort"><option value="total"'+(t.settings.sort==="total"?" selected":"")+'>Total first</option><option value="placement"'+(t.settings.sort==="placement"?" selected":"")+'>Placement first</option><option value="kills"'+(t.settings.sort==="kills"?" selected":"")+'>Kills first</option></select></div>'
+  +'<div class="f"><label class="lbl">Champion Rush Threshold (CR unlock)</label><input class="inp" id="more-cr" type="number" value="'+t.rules.cr+'"></div>'
+  +'<div class="row" style="flex-wrap:wrap"><button class="btn ghost small" data-act="more-save" data-id="'+t.id+'">Save Sort + CR</button>'
+  +'<button class="btn ghost small" data-act="edit-tour" data-id="'+t.id+'">✏️ Event Details</button>'
+  +'<button class="btn ghost small" data-act="open-teams" data-id="'+t.id+'">👥 Add/Remove Team</button>'
+  +'<button class="btn ghost small" data-act="export-csv">📄 Export CSV</button></div></div>';
+}
+function tablePosterOpts(t){
+  const rows=computeStandings(t);
+  const footer=ui.tableMode==="free"?"MEX Tanim Esports Point Table":ui.tableMode==="custom"?(ui.customFooter||"MEX Tanim Esports"):"";
+  return {title:"OVERALL STANDINGS",subtitle:t.name+" • "+t.game+(t.event?" • "+t.event:"")+(t.week?" • "+t.week:"")+(t.day?" • "+t.day:""),
+    cols:[{label:"RANK",w:.11},{label:"TEAM NAME",w:.37,left:true},{label:"WINS",w:.1},{label:"MATCH",w:.11},{label:"PLACE",w:.11},{label:"KILL",w:.09},{label:"TOTAL",w:.11}],
+    rows:rows.map(r=>[r.rank,r.team.name+(r.cr?" ★":""),r.wins,r.matches,r.placePts,r.kills,r.total]),
+    theme:ui.tableColor,design:ui.tableTemplate,bg:ui.tableBg,footer,autoFit:t.settings.autoFit,
+    note:"★ = Champion Rush unlocked ("+(t.rules.cr)+"+ pts)"};
+}
+function modeUnlocked(mode){
+  if(mode==="free")return true;
+  const u=me();return planActive(u);
+}
+function gateMode(mode,proceed){
+  if(modeUnlocked(mode)){proceed();return}
+  const price=db.owner.prices[mode];
+  const u=me();
+  openModal("<h3>👑 "+(mode==="premium"?"Premium":"Custom")+' Poster</h3><p class="mut">Ei poster unlock korte subscription othoba wallet balance lagbe Sir. Real taka ekhane kata hoy na — balance age theke add kore owner approve korle tobei khoroch hobe.</p>'
+  +'<div class="kv"><span>Your Balance</span><b>৳'+(Number(u.balance)||0)+"</b></div>"
+  +'<div class="kv"><span>Per-download Price</span><b>'+(price==null?"Owner price set koren nai":"৳"+price)+"</b></div>"
+  +'<div class="row" style="margin-top:16px;flex-wrap:wrap"><button class="btn ghost" data-act="close-modal">Cancel</button>'
+  +'<button class="btn alt" data-act="nav" data-view="wallet" style="background:#1a0d40;color:#fff;border-color:var(--line)">💳 Wallet / Subscribe</button>'
+  +(price!=null?'<button class="btn purple" data-act="pay-download" data-mode="'+mode+'">Balance diye Unlock (৳'+price+")</button>":"")
+  +"</div>");
+  gateMode._proceed=proceed;
+}
+/* ================= Generators ================= */
+const GEN_TYPES={warheads:{label:"👑 Warheads",count:18},fraggers:{label:"🎯 Fraggers",count:16},team:{label:"🛡️ Team Poster",count:17},slot:{label:"📋 Slot List",count:15},certificate:{label:"🏅 Certificate",count:18}};
+function genTour(){return tourById(ui.genTid)||myTournaments()[0]||null}
+function generatorsHTML(){
+  const tours=myTournaments();
+  if(!tours.length)return '<h2 class="page">🎨 Generators</h2><div class="card empty"><span class="big">🏟️</span>Age tournament banan Sir.</div>';
+  const t=genTour();ui.genTid=t.id;
+  const g=GEN_TYPES[ui.genType];
+  return '<h2 class="page">🎨 Poster Generators</h2><p class="mut" style="margin-top:0">Tournament-er real data diye poster banan Sir.</p>'
+  +'<div class="seg" style="overflow-x:auto">'+Object.keys(GEN_TYPES).map(k=>'<button data-act="gen-type" data-type="'+k+'" class="'+(ui.genType===k?"on":"")+'" style="white-space:nowrap">'+GEN_TYPES[k].label+"</button>").join("")+"</div>"
+  +'<div class="card"><div class="f"><label class="lbl">Tournament</label><select class="inp" id="gen-tour-sel">'+tours.map(x=>'<option value="'+x.id+'"'+(x.id===t.id?" selected":"")+">"+esc(x.name)+"</option>").join("")+"</select></div>"
+  +(ui.genType==="team"?'<div class="f"><label class="lbl">Team</label><select class="inp" id="gen-team-sel">'+t.teams.map(x=>'<option value="'+x.id+'"'+(x.id===ui.genTeamId?" selected":"")+">"+esc(x.name)+"</option>").join("")+"</select></div>":"")
+  +(ui.genType==="certificate"?'<div class="f"><label class="lbl">Certificate Rank</label><div class="seg">'+[1,2,3,4,5].map(r=>'<button data-act="cert-rank" data-rank="'+r+'" class="'+(ui.certRank===r?"on":"")+'">'+["1st","2nd","3rd","4th","5th"][r-1]+"</button>").join("")+"</div></div>":"")
+  +'<label class="lbl">Design ('+g.count+' ta) — Design '+(ui.genDesign+1)+'</label><div class="designs">'
+  +Array.from({length:g.count},(_,i)=>'<button data-act="gen-design" data-i="'+i+'" class="'+(ui.genDesign===i?"on":"")+'">'+(i+1)+"</button>").join("")+"</div>"
+  +'<label class="lbl" style="margin-top:14px">🎨 Color Theme</label><div class="swatches">'+THEMES.map((th,i)=>'<button class="sw'+(ui.genColor===i?" on":"")+'" data-act="gen-color" data-i="'+i+'" title="'+th.name+'" style="background:linear-gradient(145deg,'+th.a+","+th.b+')"></button>').join("")+'</div>'
+  +'<div class="row" style="margin-top:14px;flex-wrap:wrap"><label class="filebtn">🖼️ Background Upload<input type="file" accept="image/*" class="hidden" id="gen-bg-file"></label>'
+  +(ui.genBg?'<button class="btn ghost small" data-act="gen-bg-clear">Background Remove</button>':"")+"</div></div>"
+  +'<canvas class="poster" id="gen-canvas" width="1080" height="1350"></canvas>'
+  +'<div class="grid two" style="margin-top:14px"><button class="btn purple" data-act="download-gen">⬇ Download PNG</button><button class="btn alt" data-act="share-gen" style="background:#1a0d40;color:#fff;border-color:var(--line)">↗ Share</button></div>'
+  +(ui.genType==="certificate"?'<button class="btn ghost" data-act="download-certs-all" style="margin-top:10px">🏅 Download All (1st–5th)</button>':"");
+}
+function genPosterOpts(t,certRank){
+  const base={theme:ui.genColor,design:ui.genDesign,bg:ui.genBg,footer:"MEX Tanim Esports Point Table",autoFit:t.settings.autoFit};
+  const sub=t.name+" • "+t.game;
+  if(ui.genType==="fraggers"||ui.genType==="warheads"){
+    const fr=fraggerRows(t);
+    const rows=(ui.genType==="warheads"?fr.slice(0,10):fr.slice(0,12));
+    return Object.assign(base,{title:ui.genType==="warheads"?"TOP WARHEADS":"TOP FRAGGERS",subtitle:sub,
+      cols:[{label:"RANK",w:.13},{label:rows.some(r=>r.teamOnly)?"TEAM":"PLAYER",w:.42,left:true},{label:"TEAM",w:.28,left:true},{label:"KILLS",w:.17}],
+      rows:rows.map(r=>[r.rank,r.name,r.team,r.kills]),
+      note:rows.length?"":"Match score bosale fragger data asbe Sir"});
+  }
+  if(ui.genType==="slot"){
+    return Object.assign(base,{title:"SLOT LIST",subtitle:sub,
+      cols:[{label:"SLOT",w:.16},{label:"TEAM NAME",w:.84,left:true}],
+      rows:t.teams.map((team,i)=>[i+1,team.name]),note:t.teams.length+"/12 slots filled"});
+  }
+  if(ui.genType==="team"){
+    const team=t.teams.find(x=>x.id===ui.genTeamId)||t.teams[0];
+    if(!team)return Object.assign(base,{title:"TEAM POSTER",subtitle:sub,cols:[],rows:[],note:"Age team add korun Sir"});
+    const row=computeStandings(t).find(r=>r.team.id===team.id);
+    return Object.assign(base,{title:team.name.toUpperCase(),subtitle:sub+" • Official Team",
+      bigText:row?("#"+row.rank+"  •  "+row.total+" PTS"):"",
+      cols:[{label:"PLAYER",w:.7,left:true},{label:"KILLS",w:.3}],
+      rows:(team.players.length?team.players:[{name:"Player list khali",kills:0}]).map(p=>[p.name,p.kills||0]),
+      note:row?("Wins "+row.wins+" • Matches "+row.matches+" • Team Kills "+row.kills):""});
+  }
+  /* certificate */
+  const rank=certRank||ui.certRank;
+  const row=computeStandings(t)[rank-1];
+  const label=["1st","2nd","3rd","4th","5th"][rank-1];
+  return Object.assign(base,{title:"CERTIFICATE",subtitle:"of Achievement • "+sub,
+    bigText:row?row.team.name.toUpperCase():"—",
+    cols:[],rows:[],
+    note:row?("Congratulations! "+label+" Place • "+row.total+" Points • "+row.wins+" Wins • "+row.kills+" Kills"):"Match result bosale certificate toiri hobe Sir"});
+}
+function postRender(){
+  const tc=document.getElementById("table-canvas");
+  if(tc){const t=tableTour();if(t)drawPoster(tc,tablePosterOpts(t))}
+  const gc=document.getElementById("gen-canvas");
+  if(gc){const t=genTour();if(t)drawPoster(gc,genPosterOpts(t))}
+  const hs=document.getElementById("home-search");
+  if(hs&&ui._focusSearch){hs.focus();hs.setSelectionRange(hs.value.length,hs.value.length);ui._focusSearch=false}
+  const ts=document.getElementById("table-search");
+  if(ts&&ui._focusTableSearch){ts.focus();ts.setSelectionRange(ts.value.length,ts.value.length);ui._focusTableSearch=false}
+}
+/* ================= Wallet / Owner ================= */
+let walletAmt=100,walletMethod="bKash";
+function walletHTML(){
+  const u=me();
+  const txs=db.transactions.filter(x=>x.userId===u.id).slice().reverse();
+  const mp=db.owner.prices.monthly;
+  return '<h2 class="page">💳 Wallet</h2><p class="mut" style="margin-top:0">Balance add korun, premium poster unlock korun Sir.</p>'
+  +'<div class="banner"><p style="margin:0">Current Balance</p><div class="big-balance">৳'+(Number(u.balance)||0)+'</div><span class="chip '+(planActive(u)?"gold":"")+'">'+(planActive(u)?"👑 Premium Plan Active":"Free Plan")+"</span>"
+  +(planActive(u)&&u.planUntil?'<span class="chip">Until '+fmtDate(u.planUntil)+"</span>":"")+"</div>"
+  +'<div class="card"><h3 style="margin-top:0">➕ Add Balance</h3>'
+  +'<p class="mut">Payment kore sender number ar Transaction ID din. Owner approve korle balance jog hobe — ekhane real taka auto kata/joma hoy na Sir.</p>'
+  +'<label class="lbl">Amount (৳)</label><div class="amt-chips">'+[50,100,200,500].map(a=>'<button data-act="amt-chip" data-amt="'+a+'" class="'+(walletAmt===a?"on":"")+'">৳'+a+"</button>").join("")+"</div>"
+  +'<div class="f" style="margin-top:12px"><label class="lbl">Custom Amount</label><input class="inp" id="w-amt" type="number" min="1" value="'+walletAmt+'"></div>'
+  +'<div class="f"><label class="lbl">Payment Method</label><div class="seg">'+["bKash","Nagad","Rocket"].map(m=>'<button data-act="wallet-method" data-m="'+m+'" class="'+(walletMethod===m?"on":"")+'">'+m+"</button>").join("")+"</div></div>"
+  +'<div class="grid two"><div class="f"><label class="lbl">Sender Number</label><input class="inp" id="w-sender" inputmode="tel" placeholder="01XXXXXXXXX"></div>'
+  +'<div class="f"><label class="lbl">Transaction ID</label><input class="inp" id="w-trxid" placeholder="TrxID"></div></div>'
+  +'<button class="btn purple" data-act="submit-balance">Submit for Approval</button></div>'
+  +'<div class="card"><h3 style="margin-top:0">👑 Premium Subscription (30 days)</h3>'
+  +(mp==null?'<p class="mut">Owner ekhono subscription price set koren nai Sir. Price set hole ekhan theke balance diye subscribe kora jabe.</p>'
+    :'<div class="kv"><span>Price</span><b>৳'+mp+'</b></div><div class="kv"><span>Your Balance</span><b>৳'+(Number(u.balance)||0)+'</b></div>'
+     +'<button class="btn purple" data-act="subscribe" style="margin-top:12px" '+(planActive(u)?"disabled":"")+">"+(planActive(u)?"Premium Active ✓":"Balance diye Subscribe korun")+"</button>")
+  +'<p class="meta">Premium-e footer chara poster, Custom design ar sob template unlock thakbe.</p></div>'
+  +'<div class="card"><h3 style="margin-top:0">🧾 Recent Transactions</h3>'
+  +(txs.length?txs.map(x=>'<div class="tx"><div><b>'+(x.type==="spend"?"−":"+")+"৳"+x.amount+"</b> • "+esc(x.method||x.type)+'<div class="meta">'+fmtDate(x.created)+(x.trxid?" • TrxID: "+esc(x.trxid):"")+(x.note?" • "+esc(x.note):"")+'</div></div><span class="chip '+(x.status==="approved"?"green":x.status==="rejected"?"":"gold")+'">'+x.status+"</span></div>").join("")
+    :'<div class="empty">Ekhono transaction nai Sir.</div>')
+  +"</div>";
+}
+function ownerHTML(){
+  if(!db.owner.pinHash){
+    return "<h3>🔐 Owner Setup</h3><p class=\"mut\">Prothombar owner PIN set korun Sir. Ei PIN diye pending balance approve ar price set hobe. PIN karo sathe share korben na.</p>"
+    +'<div class="f"><label class="lbl">New Owner PIN (4–8 digit)</label><input class="inp" id="owner-pin" type="password" inputmode="numeric" placeholder="••••"></div>'
+    +'<div class="f"><label class="lbl">PIN Abar Din</label><input class="inp" id="owner-pin2" type="password" inputmode="numeric" placeholder="••••"></div>'
+    +'<div class="row"><button class="btn ghost" data-act="close-modal">Cancel</button><button class="btn purple" data-act="owner-set-pin">PIN Set Korun</button></div>';
+  }
+  if(!ui.ownerAuthed){
+    return "<h3>🔐 Owner Panel</h3><p class=\"mut\">Owner PIN din Sir.</p>"
+    +'<div class="f"><label class="lbl">Owner PIN</label><input class="inp" id="owner-pin" type="password" inputmode="numeric" placeholder="••••"></div>'
+    +'<div class="row"><button class="btn ghost" data-act="close-modal">Cancel</button><button class="btn purple" data-act="owner-login">Unlock</button></div>';
+  }
+  const pending=db.transactions.filter(x=>x.status==="pending");
+  const p=db.owner.prices;
+  return "<h3>🔐 Owner Panel</h3><p class=\"mut\">Pending balance approve/reject korun, price set korun Sir.</p>"
+  +'<label class="lbl">Pending Approvals ('+pending.length+")</label>"
+  +(pending.length?pending.map(x=>{const usr=db.users.find(u=>u.id===x.userId);return '<div class="tx"><div><b>৳'+x.amount+"</b> • "+esc(x.method)+'<div class="meta">'+esc(usr?usr.name+" ("+usr.email+")":"Unknown")+"<br>Sender: "+esc(x.sender)+" • TrxID: "+esc(x.trxid)+"<br>"+fmtDate(x.created)+'</div></div><div class="row"><button class="btn purple small" data-act="owner-approve" data-id="'+x.id+'">Approve</button><button class="btn danger small" data-act="owner-reject" data-id="'+x.id+'">Reject</button></div></div>'}).join("")
+    :'<p class="meta">Pending kichu nai Sir ✓</p>')
+  +'<label class="lbl" style="margin-top:16px">Prices (৳) — khali rakhle public-e price dekhabe na</label>'
+  +'<div class="grid three"><div class="f"><label class="lbl">Premium / download</label><input class="inp" id="price-premium" type="number" min="0" value="'+(p.premium==null?"":p.premium)+'"></div>'
+  +'<div class="f"><label class="lbl">Custom / download</label><input class="inp" id="price-custom" type="number" min="0" value="'+(p.custom==null?"":p.custom)+'"></div>'
+  +'<div class="f"><label class="lbl">Subscription / 30d</label><input class="inp" id="price-monthly" type="number" min="0" value="'+(p.monthly==null?"":p.monthly)+'"></div></div>'
+  +'<button class="btn purple" data-act="owner-save-prices">Save Prices</button>'
+  +'<label class="lbl" style="margin-top:18px">Change Owner PIN</label>'
+  +'<div class="row"><input class="inp" id="owner-new-pin" type="password" inputmode="numeric" placeholder="Notun PIN"><button class="btn ghost small" data-act="owner-change-pin">Change</button></div>'
+  +'<button class="btn ghost" data-act="owner-lock" style="margin-top:16px">🔒 Lock Owner Panel</button>';
+}
+/* ================= Profile / Backup ================= */
+function profileHTML(){
+  const u=me();
+  return '<h2 class="page">👤 Profile</h2>'
+  +'<div class="card" style="text-align:center"><div class="avatar" style="width:84px;height:84px;font-size:30px;margin:6px auto">'+(u.avatar?'<img src="'+u.avatar+'" alt="">':initials(u.name))+"</div>"
+  +"<h3 style=\"margin:8px 0 2px\">"+esc(u.name)+'</h3><div class="meta">'+esc(u.email)+'</div><div style="margin-top:8px"><span class="chip '+(planActive(u)?"gold":"")+'">'+(planActive(u)?"👑 Premium":"Free Plan")+'</span><span class="chip">৳'+(Number(u.balance)||0)+'</span><span class="chip">'+myTournaments().length+" Tournaments</span></div></div>"
+  +'<div class="card"><div class="kv"><span>Name</span><b>'+esc(u.name)+'</b></div><div class="kv"><span>Email</span><b>'+esc(u.email)+'</b></div>'
+  +'<div class="kv"><span>Plan</span><b>'+(planActive(u)?"Premium":"Free")+'</b></div><div class="kv"><span>Balance</span><b>৳'+(Number(u.balance)||0)+'</b></div>'
+  +'<div class="kv"><span>Tournaments</span><b>'+myTournaments().length+"</b></div>"
+  +'<div class="f" style="margin-top:14px"><label class="lbl">Edit Name</label><div class="row"><input class="inp" id="pf-name" value="'+esc(u.name)+'"><button class="btn purple small" data-act="save-profile">Save</button></div></div>'
+  +'<label class="filebtn">🖼️ Avatar Upload<input type="file" accept="image/*" class="hidden" id="pf-avatar"></label></div>'
+  +'<div class="card"><h3 style="margin-top:0">💾 Backup &amp; Data</h3><p class="mut">Data ei browser-e thake Sir. Backup JSON download kore rakhle onno phone/browser-e import kore sob ferot paben. Backup file private rakhben — ete account tottho thake.</p>'
+  +'<div class="grid two"><button class="btn purple" data-act="export-backup">⬇ Export Backup</button>'
+  +'<label class="btn alt" style="background:#1a0d40;color:#fff;border-color:var(--line);text-align:center">⬆ Import Backup<input type="file" accept="application/json,.json" class="hidden" id="import-file"></label></div>'
+  +'<button class="btn danger" data-act="reset-data" style="margin-top:12px">🗑️ Reset All Data</button></div>'
+  +'<button class="btn alt" data-act="logout" style="background:#1a0d40;color:#fff;border-color:var(--line)">🚪 Logout</button>';
+}
+/* ================= Download App ================= */
+async function downloadApp(){
+  if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice;if(r&&r.outcome==="accepted"){toast("App install hocche Sir 🎉");deferredInstall=null;return}}
+  const html="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+  downloadBlob(new Blob([html],{type:"text/html"}),"mex-tanim-esports-point-table.html");
+  infoBox("📱 App Install","<p>Standalone app file download hoyeche Sir — file-ta phone-e khullei website cholbe, internet charao (AI scan chara).</p><p><b>Home screen-e app banate:</b> browser menu (⋮) → <b>Add to Home screen / Install app</b> chap din. Published link theke khulle install option shohoje asbe.</p>");
+}
+/* ================= Render ================= */
+function render(){
+  const app=document.getElementById("app");
+  if(!me()){app.innerHTML=authHTML();return}
+  let inner="";
+  if(ui.view==="home")inner=homeHTML();
+  else if(ui.view==="calculate")inner=calculateHTML();
+  else if(ui.view==="tables")inner=tablesHTML();
+  else if(ui.view==="generators")inner=generatorsHTML();
+  else if(ui.view==="wallet")inner=walletHTML();
+  else if(ui.view==="profile")inner=profileHTML();
+  else inner=homeHTML();
+  app.innerHTML=shellHTML(inner);
+  postRender();
+}
+/* ================= Events ================= */
+document.addEventListener("click",async e=>{
+  const el=e.target.closest("[data-act]");if(!el)return;
+  const act=el.dataset.act,id=el.dataset.id;
+  const u=me();
+  switch(act){
+    case "toggle-pass":ui.showPass=!ui.showPass;render();break;
+    case "auth-login":ui.authMode="login";ui.authStep=1;render();break;
+    case "auth-signup":ui.authMode="signup";ui.authStep=1;render();break;
+    case "auth-forgot":ui.authMode="forgot";ui.authStep=1;render();break;
+    case "do-login":doLogin();break;
+    case "signup-step1":signupStep1();break;
+    case "signup-step2":signupStep2();break;
+    case "forgot-step1":forgotStep1();break;
+    case "forgot-step2":forgotStep2();break;
+    case "google-info":infoBox("Continue with Google","<p>Google login chalu korte owner-ke Google Cloud-e OAuth Client ID baniye website-e bosate hobe Sir — key chara Google login fake kore dekhano hobe na.</p><p>Totodin Gmail + password diye login/signup korun, sob feature-i cholbe.</p>");break;
+    case "download-app":downloadApp();break;
+    case "logout":logout();break;
+    case "nav":closeModal();ui.view=el.dataset.view;render();window.scrollTo({top:0});break;
+    case "brand-tap":ui.brandTaps++;clearTimeout(ui._tapT);ui._tapT=setTimeout(()=>ui.brandTaps=0,1600);
+      if(ui.brandTaps>=5){ui.brandTaps=0;openModal(ownerHTML())}break;
+    case "promo-close":db.promoClosed=true;saveDB();render();break;
+    case "create-tour":ui.editTid=null;openModal(tourFormHTML(null));break;
+    case "edit-tour":closeModal();openModal(tourFormHTML(tourById(id)));break;
+    case "save-tour":saveTour(id||null);break;
+    case "expand-tour":ui.expanded=ui.expanded===id?null:id;render();break;
+    case "delete-tour":{const t=tourById(id);confirmBox("Delete Tournament?","\""+t.name+"\" ar tar sob team/match data muche jabe Sir. Undo hobe na.",()=>{
+      db.tournaments=db.tournaments.filter(x=>x.id!==id);saveDB();closeModal();render();toast("Tournament delete hoyeche")});break}
+    case "tour-action":{const t=tourById(id);ui.currentTid=id;ui.calcTid=id;ui.tableTid=id;ui.genTid=id;const kind=el.dataset.kind;
+      if(kind==="calculate"){ui.view="calculate";render()}
+      else if(kind==="teams")openTeams(id);
+      else if(kind==="share"){const rows=computeStandings(t);shareText(t.name,t.name+" — "+t.game+"\n"+(rows.length&&t.matches.length?rows.slice(0,5).map(r=>"#"+r.rank+" "+r.team.name+" — "+r.total+" pts").join("\n"):"Point table ready hocche")+"\n— MEX Tanim Esports Point Table")}
+      else if(kind==="edit")openModal(tourFormHTML(t));
+      else{ui.genType=kind;ui.genDesign=0;ui.view="generators";render()}
+      window.scrollTo({top:0});break}
+    case "quick-scan":ui.calcMode="scan";ui.view="calculate";render();break;
+    case "quick-teams":{const t=currentTour();if(t)openTeams(t.id);else toast("Age tournament banan Sir");break}
+    case "goto-calc":closeModal();ui.calcTid=id;ui.currentTid=id;ui.view="calculate";render();break;
+    case "open-teams":openTeams(id);break;
+    case "add-team":{const t=tourById(el.dataset.tid);const name=document.getElementById("new-team-name").value.trim();
+      if(name.length<1)return toast("Team name din Sir");
+      if(t.teams.length>=12)return toast("12 slot full Sir");
+      t.teams.push({id:uid(),name,logo:null,players:[],bonus:0,penalty:0,bonusReason:"",penaltyReason:""});saveDB();openTeams(t.id);toast("Team add hoyeche: "+name);break}
+    case "remove-team":{const t=tourById(el.dataset.tid);const team=t.teams.find(x=>x.id===id);
+      confirmBox("Remove Team?","\""+team.name+"\" slot theke sorano hobe Sir.",()=>{t.teams=t.teams.filter(x=>x.id!==id);saveDB();openTeams(t.id);toast("Team remove hoyeche")});break}
+    case "edit-team":{const t=tourById(el.dataset.tid);openModal(editTeamHTML(t,t.teams.find(x=>x.id===id)));break}
+    case "add-player-draft":syncPlayersDraft();teamPlayersDraft.push({name:"",kills:0});document.getElementById("et-players").innerHTML=playersDraftHTML();break;
+    case "remove-player-draft":syncPlayersDraft();teamPlayersDraft.splice(Number(el.dataset.i),1);document.getElementById("et-players").innerHTML=playersDraftHTML();break;
+    case "save-team":{syncPlayersDraft();const t=tourById(el.dataset.tid);const team=t.teams.find(x=>x.id===id);
+      team.name=document.getElementById("et-name").value.trim()||team.name;team.logo=teamLogoDraft;
+      team.players=teamPlayersDraft.filter(p=>p.name.trim()).map(p=>({name:p.name.trim(),kills:Number(p.kills)||0}));
+      team.bonus=Number(document.getElementById("et-bonus").value)||0;team.penalty=Number(document.getElementById("et-penalty").value)||0;
+      team.bonusReason=document.getElementById("et-bonus-r").value.trim();team.penaltyReason=document.getElementById("et-penalty-r").value.trim();
+      saveDB();openTeams(t.id);toast("Team save hoyeche Sir");break}
+    case "calc-mode":ui.calcMode=el.dataset.mode;render();break;
+    case "save-match":saveMatch(false);break;
+    case "next-match":saveMatch(true);break;
+    case "rules-editor":openModal(rulesHTML(tourById(id)));break;
+    case "save-rules":{const t=tourById(id);
+      document.querySelectorAll(".rule-place").forEach(x=>t.rules.placement[Number(x.dataset.i)]=Number(x.value)||0);
+      t.rules.kill=Number(document.getElementById("rule-kill").value)||0;
+      t.rules.cr=Number(document.getElementById("rule-cr").value)||80;
+      t.settings.sort=document.getElementById("rule-sort").value;
+      t.settings.autoSort=document.getElementById("set-autosort").checked;
+      t.settings.autoFit=document.getElementById("set-autofit").checked;
+      saveDB();closeModal();render();toast("Point rules save hoyeche Sir");break}
+    case "run-scan":runScan();break;
+    case "apply-scan":{document.querySelectorAll(".rv-place").forEach(x=>{const s=document.querySelector('.sc-place[data-team="'+x.dataset.team+'"]');if(s)s.value=x.value});
+      document.querySelectorAll(".rv-kill").forEach(x=>{const s=document.querySelector('.sc-kill[data-team="'+x.dataset.team+'"]');if(s)s.value=x.value});
+      toast("Scorecard-e boseche — check kore Save Match chap din Sir");window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});break}
+    case "tpl-prev":ui.tableTemplate=(ui.tableTemplate+TABLE_TEMPLATES-1)%TABLE_TEMPLATES;render();break;
+    case "tpl-next":ui.tableTemplate=(ui.tableTemplate+1)%TABLE_TEMPLATES;render();break;
+    case "table-color":ui.tableColor=Number(el.dataset.i);render();break;
+    case "table-bg-clear":ui.tableBg=null;render();break;
+    case "table-mode":ui.tableMode=el.dataset.mode;render();break;
+    case "more-toggle":ui.moreOpen=!ui.moreOpen;render();break;
+    case "more-save":{const t=tourById(id);t.settings.sort=document.getElementById("more-sort").value;t.rules.cr=Number(document.getElementById("more-cr").value)||80;saveDB();render();toast("Sort + CR save hoyeche Sir");break}
+    case "table-info":infoBox("Design Info","<p><b>Template:</b> "+(ui.tableTemplate+1)+" / "+TABLE_TEMPLATES+"<br><b>Theme:</b> "+THEMES[ui.tableColor].name+"<br><b>Size:</b> 1080 × 1350 PNG (poster ratio)<br><b>Columns:</b> Rank, Team Name, Wins, Match, Place, Kill, Total</p><p>★ chinno mane Champion Rush threshold par hoyeche. Free poster-e MEX footer thake, Premium/Custom-e thake na.</p>");break;
+    case "download-table":{const t=tableTour();const cf=document.getElementById("custom-footer");if(cf)ui.customFooter=cf.value;
+      gateMode(ui.tableMode,async()=>{render();await new Promise(r=>setTimeout(r,60));const c=document.getElementById("table-canvas");await canvasPNG(c,"mex-standings-"+t.name.replace(/\s+/g,"-").toLowerCase()+".png");toast("Poster download hoyeche Sir 🎉")});break}
+    case "share-table":{const t=tableTour();const cf=document.getElementById("custom-footer");if(cf)ui.customFooter=cf.value;
+      gateMode(ui.tableMode,async()=>{render();await new Promise(r=>setTimeout(r,60));await shareCanvas(document.getElementById("table-canvas"),"mex-standings.png",t.name+" Standings")});break}
+    case "pay-download":{const mode=el.dataset.mode;const price=db.owner.prices[mode];
+      if(price==null)return toast("Owner price set koren nai Sir");
+      if((Number(u.balance)||0)<price)return toast("Balance kom Sir — age balance add korun");
+      u.balance-=price;db.transactions.push({id:uid(),userId:u.id,type:"spend",amount:price,method:mode+" poster",status:"approved",created:Date.now(),note:"Per-download unlock"});
+      saveDB();closeModal();toast("Unlock hoyeche Sir 👑");if(gateMode._proceed)gateMode._proceed();break}
+    case "export-csv":{const t=tableTour()||calcTour();if(!t)return toast("Tournament nai Sir");
+      downloadBlob(new Blob(["\ufeff"+standingsCSV(t)],{type:"text/csv"}),"mex-standings-"+t.name.replace(/\s+/g,"-").toLowerCase()+".csv");toast("CSV download hoyeche Sir");break}
+    case "gen-type":ui.genType=el.dataset.type;ui.genDesign=0;render();break;
+    case "gen-design":ui.genDesign=Number(el.dataset.i);render();break;
+    case "gen-color":ui.genColor=Number(el.dataset.i);render();break;
+    case "gen-bg-clear":ui.genBg=null;render();break;
+    case "cert-rank":ui.certRank=Number(el.dataset.rank);render();break;
+    case "download-gen":{const t=genTour();await canvasPNG(document.getElementById("gen-canvas"),"mex-"+ui.genType+"-design"+(ui.genDesign+1)+".png");toast("Poster download hoyeche Sir 🎉");break}
+    case "share-gen":await shareCanvas(document.getElementById("gen-canvas"),"mex-"+ui.genType+".png","MEX Tanim Esports");break;
+    case "download-certs-all":{const t=genTour();const c=document.createElement("canvas");
+      for(let r=1;r<=5;r++){drawPoster(c,genPosterOpts(t,r));await new Promise(res=>setTimeout(res,120));await canvasPNG(c,"mex-certificate-rank"+r+".png");await new Promise(res=>setTimeout(res,350))}
+      toast("5 ta certificate download hoyeche Sir 🏅");break}
+    case "amt-chip":walletAmt=Number(el.dataset.amt);render();break;
+    case "wallet-method":walletMethod=el.dataset.m;render();break;
+    case "submit-balance":{const amt=Number(document.getElementById("w-amt").value)||0;
+      const sender=document.getElementById("w-sender").value.trim();const trxid=document.getElementById("w-trxid").value.trim();
+      if(amt<1)return toast("Amount din Sir");
+      if(sender.length<6)return toast("Sender number din Sir");
+      if(trxid.length<4)return toast("Transaction ID din Sir");
+      db.transactions.push({id:uid(),userId:u.id,type:"add",amount:amt,method:walletMethod,sender,trxid,status:"pending",created:Date.now()});
+      saveDB();render();toast("Submit hoyeche — owner approve korle balance jog hobe Sir");break}
+    case "subscribe":{const price=db.owner.prices.monthly;
+      if(price==null)return toast("Owner price set koren nai Sir");
+      if((Number(u.balance)||0)<price)return toast("Balance kom Sir — age balance add korun");
+      u.balance-=price;u.plan="premium";u.planUntil=Date.now()+30*24*3600*1000;
+      db.transactions.push({id:uid(),userId:u.id,type:"spend",amount:price,method:"subscription",status:"approved",created:Date.now(),note:"Premium 30 days"});
+      saveDB();render();toast("Premium active hoyeche Sir 👑");break}
+    case "owner-set-pin":{const p1=document.getElementById("owner-pin").value,p2=document.getElementById("owner-pin2").value;
+      if(!/^\d{4,8}$/.test(p1))return toast("PIN 4–8 digit din Sir");
+      if(p1!==p2)return toast("PIN mile ni Sir");
+      db.owner.salt=uid();db.owner.pinHash=hashStr(db.owner.salt+p1);ui.ownerAuthed=true;saveDB();openModal(ownerHTML());toast("Owner PIN set hoyeche Sir 🔐");break}
+    case "owner-login":{const p=document.getElementById("owner-pin").value;
+      if(hashStr(db.owner.salt+p)!==db.owner.pinHash)return toast("PIN bhul Sir");
+      ui.ownerAuthed=true;openModal(ownerHTML());break}
+    case "owner-lock":ui.ownerAuthed=false;closeModal();toast("Owner panel lock hoyeche");break;
+    case "owner-approve":{const x=db.transactions.find(t=>t.id===id);const usr=db.users.find(y=>y.id===x.userId);
+      x.status="approved";if(usr)usr.balance=(Number(usr.balance)||0)+x.amount;saveDB();openModal(ownerHTML());render();toast("Approve hoyeche — ৳"+x.amount+" jog holo");break}
+    case "owner-reject":{const x=db.transactions.find(t=>t.id===id);x.status="rejected";saveDB();openModal(ownerHTML());toast("Reject hoyeche");break}
+    case "owner-save-prices":{const read=k=>{const v=document.getElementById(k).value.trim();return v===""?null:Math.max(0,Number(v)||0)};
+      db.owner.prices={premium:read("price-premium"),custom:read("price-custom"),monthly:read("price-monthly")};
+      saveDB();toast("Price save hoyeche Sir");break}
+    case "owner-change-pin":{const p=document.getElementById("owner-new-pin").value;
+      if(!/^\d{4,8}$/.test(p))return toast("PIN 4–8 digit din Sir");
+      db.owner.salt=uid();db.owner.pinHash=hashStr(db.owner.salt+p);saveDB();toast("Owner PIN change hoyeche Sir");break}
+    case "save-profile":{const name=document.getElementById("pf-name").value.trim();if(name.length<2)return toast("Nam din Sir");
+      u.name=name;saveDB();render();toast("Profile save hoyeche Sir");break}
+    case "export-backup":downloadBlob(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),"mex-point-table-backup.json");toast("Backup download hoyeche — private rakhben Sir");break;
+    case "reset-data":confirmBox("Reset All Data?","Sob account, tournament, wallet data ei browser theke muche jabe Sir. Backup na thakle ferot asbe na.",()=>{
+      db=blankDB();sessionStorage.removeItem("mexpt_session");saveDB();closeModal();ui.view="home";ui.authMode="login";render();toast("Sob data reset hoyeche")});break;
+    case "close-modal":closeModal();break;
+    case "confirm-yes":if(confirmCb)confirmCb();confirmCb=null;break;
+    case "modal-bg":if(e.target===el)closeModal();break;
+  }
+});
+document.addEventListener("change",async e=>{
+  const el=e.target;
+  if(el.id==="calc-tour-sel"){ui.calcTid=el.value;const t=calcTour();ui.calcMatch=t.matches.length?Math.max(...t.matches.map(m=>m.number))+1:1;render()}
+  else if(el.id==="table-tour-sel"){ui.tableTid=el.value;render()}
+  else if(el.id==="gen-tour-sel"){ui.genTid=el.value;ui.genTeamId=null;render()}
+  else if(el.id==="gen-team-sel"){ui.genTeamId=el.value;render()}
+  else if(el.id==="tf-logo"&&el.files[0]){tourLogoDraft=await fileToDataURL(el.files[0],512);document.getElementById("tf-logo-name").textContent="Logo select hoyeche ✓"}
+  else if(el.id==="et-logo"&&el.files[0]){teamLogoDraft=await fileToDataURL(el.files[0],512);document.getElementById("et-logo-name").textContent="Logo select hoyeche ✓"}
+  else if(el.id==="scan-file"&&el.files[0]){ui.scanImg=await fileToDataURL(el.files[0],1600);ui.scanReview=null;ui.scanMsg="";render()}
+  else if(el.id==="table-bg-file"&&el.files[0]){ui.tableBg=await fileToDataURL(el.files[0],1080);render();toast("Background boseche Sir")}
+  else if(el.id==="gen-bg-file"&&el.files[0]){ui.genBg=await fileToDataURL(el.files[0],1080);render();toast("Background boseche Sir")}
+  else if(el.id==="pf-avatar"&&el.files[0]){me().avatar=await fileToDataURL(el.files[0],256);saveDB();render();toast("Avatar update hoyeche Sir")}
+  else if(el.id==="import-file"&&el.files[0]){
+    try{const data=JSON.parse(await el.files[0].text());
+      if(!data||!Array.isArray(data.users)||!Array.isArray(data.tournaments))throw new Error("bad");
+      confirmBox("Import Backup?","Bortoman data backup-er data diye replace hobe Sir.",()=>{db=Object.assign(blankDB(),data);saveDB();closeModal();render();toast("Backup import hoyeche Sir ✅")});
+    }catch(err){toast("Backup file thik nai Sir")}
+  }
+});
+document.addEventListener("input",e=>{
+  if(e.target.id==="home-search"){ui.search=e.target.value;ui._focusSearch=true;render()}
+  else if(e.target.id==="table-search"){ui.tableSearch=e.target.value;ui._focusTableSearch=true;render()}
+  else if(e.target.id==="calc-match-num"){ui.calcMatch=Math.max(1,Number(e.target.value)||1)}
+  else if(e.target.id==="custom-footer"){ui.customFooter=e.target.value}
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!me()){
+    if(ui.authMode==="login")doLogin();
+    else if(ui.authMode==="signup"&&ui.authStep===1)signupStep1();
+    else if(ui.authMode==="signup")signupStep2();
+    else if(ui.authMode==="forgot"&&ui.authStep===1)forgotStep1();
+    else if(ui.authMode==="forgot")forgotStep2();
+  }
+  if(e.key==="Escape")closeModal();
+});
+render();
+</script>
+</body>
+</html>
