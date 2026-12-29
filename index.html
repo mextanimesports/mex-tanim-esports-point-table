@@ -259,7 +259,6 @@ button:active,.card:active{transition:transform .08s}
 .xte-slide-r{animation:xteSR .34s cubic-bezier(.2,.9,.25,1) both}
 @keyframes xteSL{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
 @keyframes xteSR{from{opacity:0;transform:translateX(-46px)}to{opacity:1;transform:none}}
-.xte-sound{position:static;display:block;margin:6px auto 26px;width:42px;height:42px;border-radius:50%;border:1px solid #2e2e34;background:#17171a;color:#fff;font-size:17px}
 
 /* ===== Real MEX TANIM ESPORTS logo (owner Drive PNG, embedded) ===== */
 .mex-logo-img{object-fit:contain;display:block}
@@ -410,6 +409,17 @@ table th{background:#1b1b1f!important;color:#ffb300!important}
 .cat-tx small{font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cat-arrow{font-size:18px}
 @media(max-width:640px){.cat-row{height:60px;min-height:60px;max-height:60px;padding:7px 4px;gap:8px}.cat-tx b{font-size:15.5px}.cat-title{font-size:24px!important}}
+
+/* ===== Create CTA: in-flow below banner, never floating ===== */
+.create-cta{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;box-sizing:border-box;margin:16px 0 4px;padding:17px 20px;border:1px solid #ffffff55;border-radius:18px;background:linear-gradient(100deg,#ff5a1f,#ff8a00 55%,#ffb300);color:#1a1005;font-family:"Hind Siliguri","Noto Sans Bengali",sans-serif;font-size:19px;font-weight:800;letter-spacing:0;text-transform:none;cursor:pointer;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 #ffffffaa,inset 0 -10px 18px #0000002e,0 12px 28px #ff5a1f40;transition:transform .15s,box-shadow .15s;animation:createIn .5s cubic-bezier(.22,1,.36,1) both}
+.create-cta::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(100deg,transparent,#ffffff66,transparent);transform:skewX(-18deg);animation:createShine 3.2s ease-in-out infinite;pointer-events:none}
+.create-cta:active{transform:scale(.98)}
+.create-cta .cta-plus{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:#1a1005;color:#ffb300;font-size:20px;font-weight:800;line-height:1}
+.create-cta .cta-arrow{font-size:20px;font-weight:800}
+@keyframes createIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes createShine{0%,55%{left:-70%}85%,100%{left:130%}}
+@media(max-width:430px){.create-cta{font-size:18px;padding:16px 14px;margin-top:14px}}
+@media(prefers-reduced-motion:reduce){.create-cta,.create-cta::after{animation:none!important}}
 
 /* ===== Professional footer (own MEX details) ===== */
 .mex-foot{margin:38px 0 6px;border-top:2px solid #ff5a1f;background:linear-gradient(180deg,#141416,#0d0d0f);border-radius:20px 20px 0 0;padding:30px 22px 0;font-size:15px;line-height:1.75;color:#d6d0c4}
@@ -1062,20 +1072,20 @@ function initReveal(){
 function homeHTML(){
   const u=me();const list=myTournaments().filter(t=>!ui.search||(t.name+" "+t.game+" "+(t.organiser||"")).toLowerCase().includes(ui.search.toLowerCase()));
   return '<div class="banner">'+mexLogoImg("banner-logo")+'<h2>আসসালামু আলাইকুম, '+esc(bnName(u.name.split(" ")[0]))+' স্যার 👋</h2><p>MEX Tanim Esports পয়েন্ট টেবিলে স্বাগতম স্যার। টুর্নামেন্ট বানান, ম্যাচের স্কোর বসান, প্রিমিয়াম স্ট্যান্ডিং পোস্টার ডাউনলোড করুন।</p></div>'
+  +'<button class="create-cta" data-act="create-tour"><span class="cta-plus">+</span><span>টুর্নামেন্ট তৈরি করুন</span><span class="cta-arrow">→</span></button>'
   +'<div class="cat-head"><span class="eyebrow">সব ফিচার এক জায়গায়</span><h2 class="page cat-title">ক্যাটাগরি</h2></div><div class="cat-list">'
 +'<button class="cat-row hot" style="animation-delay:0ms" data-act="magic-open"><span class="cat-num">01</span><span class="cat-ic">🤖</span><span class="cat-tx"><b>এআই ম্যাজিক পয়েন্ট টেবিল</b><small>টিম তালিকা + ২ স্ক্রিনশট দিন</small></span><span class="cat-arrow">→</span></button>'
 +'<button class="cat-row" style="animation-delay:70ms" data-act="quick-scan"><span class="cat-num">02</span><span class="cat-ic">📸</span><span class="cat-tx"><b>নতুন স্ক্যান</b><small>২টি স্ক্রিনশট থেকে স্কোর বসান</small></span><span class="cat-arrow">→</span></button>'
 +'<button class="cat-row" style="animation-delay:140ms" data-act="quick-teams"><span class="cat-num">03</span><span class="cat-ic">👥</span><span class="cat-tx"><b>টিমের তথ্য</b><small>টিম তালিকা যাচাই, ১২ স্লট</small></span><span class="cat-arrow">→</span></button>'
 +'<button class="cat-row" style="animation-delay:210ms" data-act="nav" data-view="tables"><span class="cat-num">04</span><span class="cat-ic">🏆</span><span class="cat-tx"><b>পয়েন্ট টেবিল</b><small>স্ট্যান্ডিং পোস্টার ডাউনলোড/শেয়ার</small></span><span class="cat-arrow">→</span></button>'
-+'<button class="cat-row" style="animation-delay:280ms" data-act="create-tour"><span class="cat-num">05</span><span class="cat-ic">🏟️</span><span class="cat-tx"><b>টুর্নামেন্ট তৈরি</b><small>নতুন টুর্নামেন্ট বানান স্যার</small></span><span class="cat-arrow">→</span></button>'
-+'<button class="cat-row" style="animation-delay:350ms" data-act="nav" data-view="wallet"><span class="cat-num">06</span><span class="cat-ic">💳</span><span class="cat-tx"><b>ওয়ালেট</b><small>ব্যালেন্স ও প্রিমিয়াম প্ল্যান</small></span><span class="cat-arrow">→</span></button>'
-+'<button class="cat-row" style="animation-delay:420ms" data-act="nav" data-view="profile"><span class="cat-num">07</span><span class="cat-ic">👤</span><span class="cat-tx"><b>প্রোফাইল</b><small>অ্যাকাউন্ট, ব্যাকআপ ও সেটিংস</small></span><span class="cat-arrow">→</span></button>'
++'<button class="cat-row" style="animation-delay:280ms" data-act="nav" data-view="wallet"><span class="cat-num">05</span><span class="cat-ic">💳</span><span class="cat-tx"><b>ওয়ালেট</b><small>ব্যালেন্স ও প্রিমিয়াম প্ল্যান</small></span><span class="cat-arrow">→</span></button>'
++'<button class="cat-row" style="animation-delay:350ms" data-act="nav" data-view="profile"><span class="cat-num">06</span><span class="cat-ic">👤</span><span class="cat-tx"><b>প্রোফাইল</b><small>অ্যাকাউন্ট, ব্যাকআপ ও সেটিংস</small></span><span class="cat-arrow">→</span></button>'
 +'</div>'
 +landingHTML(true)
 +promoHTML()
 +'<h2 class="page">আমার টুর্নামেন্ট</h2><p class="mut" style="margin-top:0">টুর্নামেন্ট খুঁজুন, কার্ড খুলে সব জেনারেটর পান।</p>'
   +'<input class="search" id="home-search" placeholder="🔎 টুর্নামেন্ট খুঁজুন..." value="'+esc(ui.search)+'">'
-  +(list.length?list.map(tourCardHTML).join(""):'<div class="card empty"><span class="big">🏟️</span>'+(ui.search?"এই নামে টুর্নামেন্ট নেই স্যার।":"এখনো টুর্নামেন্ট নেই স্যার।<br>ক্যাটাগরি থেকে <b>টুর্নামেন্ট তৈরি</b> চেপে প্রথম টুর্নামেন্ট বানান।")+"</div>")+footerHTML(true);
+  +(list.length?list.map(tourCardHTML).join(""):'<div class="card empty"><span class="big">🏟️</span>'+(ui.search?"এই নামে টুর্নামেন্ট নেই স্যার।":"এখনো টুর্নামেন্ট নেই স্যার।<br>উপরের <b>+ টুর্নামেন্ট তৈরি করুন</b> বাটন চেপে প্রথম টুর্নামেন্ট বানান।")+"</div>")+footerHTML(true);
 }
 /* ================= Modal helpers ================= */
 function openModal(html){document.getElementById("modal-root").innerHTML='<div class="modal-bg" data-act="modal-bg"><div class="modal">'+html+"</div></div>"}
@@ -2466,23 +2476,48 @@ function trNode(n){
 }
 function translate(){trNode(document.body);}
 var mo=new MutationObserver(function(){mo.disconnect();translate();mo.observe(document.body,{childList:true,subtree:true});});
-/* sound: tiny WebAudio click + swipe, fired exactly on the gesture */
-var AC=null,soundOn=localStorage.getItem("xte_sound")!=="off";
+/* sound effects — exactly two, mutually exclusive, no on/off toggle:
+   tap/click on a button/card/action = ONLY the click sound, fired at the tap;
+   horizontal swipe = ONLY the swipe whoosh, fired when the swipe is detected,
+   and the click that would follow a swipe is suppressed. No other sounds. */
+var AC=null;
 function ctx(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC;}
-function clickSnd(){if(!soundOn)return;try{var a=ctx(),o=a.createOscillator(),g=a.createGain();o.type="triangle";o.frequency.setValueAtTime(880,a.currentTime);o.frequency.exponentialRampToValueAtTime(440,a.currentTime+.05);g.gain.setValueAtTime(.12,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.07);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.08);}catch(e){}}
-function swipeSnd(){if(!soundOn)return;try{var a=ctx(),b=a.createBuffer(1,a.sampleRate*.18,a.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);var src=a.createBufferSource();src.buffer=b;var f=a.createBiquadFilter();f.type="bandpass";f.Q.value=1.2;f.frequency.setValueAtTime(500,a.currentTime);f.frequency.exponentialRampToValueAtTime(2400,a.currentTime+.16);var g=a.createGain();g.gain.value=.16;src.connect(f).connect(g).connect(a.destination);src.start();}catch(e){}}
+function clickSnd(){try{var a=ctx(),o=a.createOscillator(),g=a.createGain();o.type="triangle";o.frequency.setValueAtTime(880,a.currentTime);o.frequency.exponentialRampToValueAtTime(440,a.currentTime+.05);g.gain.setValueAtTime(.12,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.07);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.08);}catch(e){}}
+function swipeSnd(){try{var a=ctx(),b=a.createBuffer(1,a.sampleRate*.18,a.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);var src=a.createBufferSource();src.buffer=b;var f=a.createBiquadFilter();f.type="bandpass";f.Q.value=1.2;f.frequency.setValueAtTime(500,a.currentTime);f.frequency.exponentialRampToValueAtTime(2400,a.currentTime+.16);var g=a.createGain();g.gain.value=.16;src.connect(f).connect(g).connect(a.destination);src.start();}catch(e){}}
+var gest=null,lastSwipeAt=0;
 document.addEventListener("pointerdown",function(e){
-  var el=e.target.closest("button,a,.card,[data-act]");if(!el)return;clickSnd();
-  if(el.tagName==="BUTTON"||el.tagName==="A"){var r=el.getBoundingClientRect(),s=document.createElement("span");s.className="xte-ripple";var d=Math.max(r.width,r.height);s.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(e.clientX-r.left-d/2)+"px;top:"+(e.clientY-r.top-d/2)+"px";if(getComputedStyle(el).position==="static")el.style.position="relative";el.style.overflow="hidden";el.appendChild(s);setTimeout(function(){s.remove();},500);}
+  var el=e.target.closest("button,a,.card,[data-act]");
+  gest={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),el:el,swiped:false};
+  if(el&&(el.tagName==="BUTTON"||el.tagName==="A")){var r=el.getBoundingClientRect(),sp=document.createElement("span");sp.className="xte-ripple";var d=Math.max(r.width,r.height);sp.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(e.clientX-r.left-d/2)+"px;top:"+(e.clientY-r.top-d/2)+"px";if(getComputedStyle(el).position==="static")el.style.position="relative";el.style.overflow="hidden";el.appendChild(sp);setTimeout(function(){sp.remove();},500);}
 },true);
-var tx=0,ty=0;
-document.addEventListener("touchstart",function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
-document.addEventListener("touchend",function(e){var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
-  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){swipeSnd();var m=document.querySelector(".wrap,.main,.magic-wrap")||document.body;m.classList.remove("xte-slide-l","xte-slide-r");void m.offsetWidth;m.classList.add(dx<0?"xte-slide-l":"xte-slide-r");}},{passive:true});
-document.addEventListener("click",function(e){if(e.target.closest("nav,[data-act='nav'],.tabbar,.bottomnav")){swipeSnd();var m=document.querySelector(".wrap,.main")||document.body;setTimeout(function(){m.classList.remove("xte-slide-l");void m.offsetWidth;m.classList.add("xte-slide-l");},30);} },true);
-var btn=document.createElement("button");btn.className="xte-sound";btn.textContent=soundOn?"🔊":"🔇";btn.title="শব্দ চালু/বন্ধ";
-btn.onclick=function(){soundOn=!soundOn;localStorage.setItem("xte_sound",soundOn?"on":"off");btn.textContent=soundOn?"🔊":"🔇";if(soundOn)clickSnd();};
-document.body.appendChild(btn);
+document.addEventListener("pointermove",function(e){
+  if(!gest||e.pointerId!==gest.id||gest.swiped)return;
+  var dx=e.clientX-gest.x,dy=e.clientY-gest.y;
+  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){
+    gest.swiped=true;lastSwipeAt=Date.now();swipeSnd();
+    var m=document.querySelector(".wrap,.main,.magic-wrap")||document.body;
+    m.classList.remove("xte-slide-l","xte-slide-r");void m.offsetWidth;
+    m.classList.add(dx<0?"xte-slide-l":"xte-slide-r");
+  }
+},{passive:true});
+document.addEventListener("pointerup",function(e){
+  if(!gest||e.pointerId!==gest.id)return;
+  var dx=e.clientX-gest.x,dy=e.clientY-gest.y;
+  /* a tap (no swipe, no drag) on a clickable = click sound only, at the tap */
+  if(!gest.swiped&&gest.el&&Math.abs(dx)<12&&Math.abs(dy)<12&&Date.now()-gest.t<800)clickSnd();
+  gest=null;
+},true);
+document.addEventListener("pointercancel",function(){gest=null;},true);
+/* keyboard activation (Enter/Space) has no pointer tap: click sound only.
+   Pointer clicks already sounded on pointerup; a click right after a swipe
+   is suppressed so a swipe never also makes the click sound. */
+document.addEventListener("click",function(e){
+  if(e.detail===0&&Date.now()-lastSwipeAt>500&&e.target.closest("button,a,.card,[data-act]"))clickSnd();
+  if(Date.now()-lastSwipeAt>500&&e.target.closest("nav,[data-act='nav'],.tabbar,.bottomnav")){
+    var m=document.querySelector(".wrap,.main")||document.body;
+    setTimeout(function(){m.classList.remove("xte-slide-l");void m.offsetWidth;m.classList.add("xte-slide-l");},30);
+  }
+},true);
 translate();mo.observe(document.body,{childList:true,subtree:true});
 })();
 </script>
