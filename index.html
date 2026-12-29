@@ -693,6 +693,19 @@ table .inp,table select,table input{max-width:100%;min-width:0!important}
   .magic-head-logo{width:54px!important;flex-basis:54px}
   .avatar{width:36px;height:36px}
 }
+
+/* ===== Banner logo: NO border/badge — transparent logo, premium GLASS animation (2026-12-29) =====
+   Only the welcome-banner logo (beside আসসালামু আলাইকুম): outer border/badge/background/
+   shadow tile removed completely. The logo itself animates: a glass shine sweep masked
+   to the logo's own shape + subtle float/tilt. No AI-type animation. Other logos unchanged. */
+.banner-logo-wrap{float:right;position:relative;width:88px;margin:0 0 6px 14px;background:transparent;border:0;box-shadow:none;transform-origin:50% 55%;animation:mexGlassFloat 4.6s ease-in-out infinite;will-change:transform}
+.banner-logo-wrap .banner-logo{display:block;float:none;width:100%!important;height:auto;margin:0;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:none!important;object-fit:contain;animation:none}
+.banner-logo-shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.18) 42%,rgba(255,255,255,.75) 50%,rgba(210,240,255,.35) 57%,transparent 68%);background-size:260% 100%;background-position:130% 0;-webkit-mask-image:var(--mex-logo);mask-image:var(--mex-logo);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;animation:mexGlassShine 4.6s ease-in-out infinite;will-change:background-position}
+@keyframes mexGlassFloat{0%,100%{transform:translateY(0) rotate(-1.4deg) scale(1)}50%{transform:translateY(-5px) rotate(1.4deg) scale(1.025)}}
+@keyframes mexGlassShine{0%,18%{background-position:135% 0}55%,100%{background-position:-45% 0}}
+@media(max-width:640px){.banner-logo-wrap{width:84px}}
+@media(max-width:380px){.banner-logo-wrap{width:78px;margin-left:10px}}
+@media(prefers-reduced-motion:reduce){.banner-logo-wrap,.banner-logo-shine{animation:none}}
 </style>
 </head>
 <body>
@@ -1325,7 +1338,7 @@ function initReveal(){
 }
 function homeHTML(){
   const u=me();const list=myTournaments().filter(t=>!ui.search||(t.name+" "+t.game+" "+(t.organiser||"")).toLowerCase().includes(ui.search.toLowerCase()));
-  return '<div class="banner">'+mexLogoImg("banner-logo")+'<h2>আসসালামু আলাইকুম, '+esc(bnName(u.name.split(" ")[0]))+' স্যার 👋</h2><p>MEX Tanim Esports পয়েন্ট টেবিলে স্বাগতম স্যার। টুর্নামেন্ট বানান, ম্যাচের স্কোর বসান, প্রিমিয়াম স্ট্যান্ডিং পোস্টার ডাউনলোড করুন।</p></div>'
+  return '<div class="banner"><span class="banner-logo-wrap" style="--mex-logo:url('+MEX_LOGO+')">'+mexLogoImg("banner-logo")+'<span class="banner-logo-shine" aria-hidden="true"></span></span><h2>আসসালামু আলাইকুম, '+esc(bnName(u.name.split(" ")[0]))+' স্যার 👋</h2><p>MEX Tanim Esports পয়েন্ট টেবিলে স্বাগতম স্যার। টুর্নামেন্ট বানান, ম্যাচের স্কোর বসান, প্রিমিয়াম স্ট্যান্ডিং পোস্টার ডাউনলোড করুন।</p></div>'
   +'<button class="create-cta" data-act="create-tour"><span class="cta-plus">+</span><span>টুর্নামেন্ট তৈরি করুন</span><span class="cta-arrow">→</span></button>'
   +'<div class="cat-head"><span class="eyebrow">সব ফিচার এক জায়গায়</span><h2 class="page cat-title">ক্যাটাগরি</h2></div><div class="cat-list">'
 +'<button class="cat-row hot" style="animation-delay:0ms" data-act="magic-open"><span class="cat-num">০১</span><span class="cat-ic">🤖</span><span class="cat-tx"><b>এআই ম্যাজিক পয়েন্ট টেবিল</b><small>টিম তালিকা + ২ স্ক্রিনশট দিন</small></span><span class="cat-arrow">→</span></button>'
