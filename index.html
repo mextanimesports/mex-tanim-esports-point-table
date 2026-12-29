@@ -1775,9 +1775,10 @@ function parseTeamList(text){
     if(m){cur={slot:Number(m[1]),name:clean(m[2]),players:[]};teams.push(cur);return}
     m=line.match(/^TEAM(?:\s*NAME)?\s*[:\-–—]+\s*(.*)$/i);
     if(m&&!cur){cur={slot:teams.length+1,name:clean(m[1]),players:[]};teams.push(cur);return}
-    m=line.match(/^(?:1ST|2ND|3RD|4TH|1|2|3|4)?\s*(?:PLAYER(?:\s*\/\s*LEADER)?|LEADER)(?:\s*NAME)?\s*[:\-–—]*\s*(.*)$/i);
+    m=line.match(/^(?:1ST|2ND|3RD|4TH|1|2|3|4)?\s*(?:PLAYER(?:\s*\/\s*LEADER)?|LEADER)(?:\s*NAME)?\s*(?:1ST|2ND|3RD|4TH|1|2|3|4)?\s*[:\-–—]*\s*(.*)$/i);
     if(m){if(!cur){cur={slot:teams.length+1,name:"",players:[]};teams.push(cur)}
-      const name=clean(m[1]);if(name)cur.players.push({name,kills:0});return}
+      const name=clean(m[1]).replace(/^https?:\/\//i,"").replace(/^(?:1|2|3|4)\s*[:\-–—]\s*/,"");
+      if(name&&!/^[—–\-]+$/.test(name))cur.players.push({name,kills:0});return}
   });
   return teams.filter(t=>t.name||t.players.length).slice(0,12);
 }
@@ -1897,6 +1898,21 @@ function matchSquadsToTeams(squads,teams){
     if(usedSquad.has(c.si)||usedTeam.has(c.teamId))return;
     usedSquad.add(c.si);usedTeam.add(c.teamId);assign[c.si]=c;
   });
+  // Elimination logic (like a human PT maker): 12 squads + 12 listed teams,
+  // leftover squads must belong to leftover teams. Assign by elimination
+  // when counts match exactly, instead of creating duplicate fake teams.
+  const leftoverSquads=(squads||[]).map((sq,si)=>si).filter(si=>!assign[si]);
+  const leftoverTeams=(teams||[]).filter(t=>!usedTeam.has(t.id));
+  if(leftoverSquads.length&&leftoverSquads.length===leftoverTeams.length&&(squads||[]).length>=(teams||[]).length){
+    // Pair by best remaining composite evidence, weakest last.
+    const pairs=[];
+    leftoverSquads.forEach(si=>{leftoverTeams.forEach(team=>{
+      let best=0; (team.players||[]).forEach(lp=>{(squads[si].players||[]).forEach(sp=>{best=Math.max(best,ignScore(lp.name,sp.name))})});
+      pairs.push({si,teamId:team.id,score:Math.max(best,60),composite:best,evidence:0,listed:"",shot:"",eliminated:true});
+    })});
+    pairs.sort((a,b)=>b.composite-a.composite);
+    pairs.forEach(c=>{if(assign[c.si]||usedTeam.has(c.teamId))return;assign[c.si]=c;usedTeam.add(c.teamId);usedSquad.add(c.si)});
+  }
   const rows=(squads||[]).map((sq,si)=>{
     const a=assign[si]||null;
     return {rank:Number(sq.rank)||si+1,players:sq.players||[],
