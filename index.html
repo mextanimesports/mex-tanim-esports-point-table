@@ -1308,6 +1308,35 @@ body.ui-in .create-cta{animation-delay:.1s}body.ui-in .cat-head{animation-delay:
 @keyframes logoPerfect{0%{transform:translate(-50%,-50%) scale(.4) rotate(-160deg);opacity:0}35%{opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(0deg);opacity:1}}
 .open-spark,.open-ring{left:50%;top:40.5%}
 @media(max-width:430px){.open-stage{width:100vw;top:39%}.open-logo{width:92px}}
+
+/* ===== এআই পয়েন্ট টেবিল premium panel (2026-12-29): charcoal-green glass, no cheap blue tunnel ===== */
+.nextgen{isolation:isolate;border-radius:24px;padding:38px 22px 34px;border:1px solid #ffffff1f;
+ background:
+  radial-gradient(420px 200px at 50% -70px,#7cc24f38,transparent 68%),
+  radial-gradient(300px 180px at 88% 112%,#2f6b1630,transparent 70%),
+  linear-gradient(165deg,#18251d 0%,#101a14 46%,#0b120e 100%);
+ box-shadow:0 24px 54px #0b120e59,inset 0 1px 0 #ffffff1a,inset 0 -30px 60px #00000033}
+.nextgen::before{left:50%;top:44%;width:430px;height:430px;border:0;opacity:.5;
+ background:repeating-radial-gradient(circle,transparent 0 52px,#a7d98a14 52px 53px,transparent 53px 106px);
+ -webkit-mask-image:radial-gradient(circle,#000 0 56%,transparent 74%);mask-image:radial-gradient(circle,#000 0 56%,transparent 74%);
+ animation:ngRings 46s linear infinite}
+.nextgen::after{left:0;top:0;width:100%;height:100%;border:0;border-radius:inherit;transform:none;opacity:1;
+ background:
+  linear-gradient(115deg,transparent 32%,#ffffff0d 47%,#ffffff1c 50%,#ffffff0d 53%,transparent 68%),
+  linear-gradient(#ffffff07 1px,transparent 1px),
+  linear-gradient(90deg,#ffffff07 1px,transparent 1px);
+ background-size:260% 100%,26px 26px,26px 26px;background-position:130% 0,0 0,0 0;
+ -webkit-mask-image:radial-gradient(ellipse 92% 86% at 50% 42%,#000 34%,transparent 96%);mask-image:radial-gradient(ellipse 92% 86% at 50% 42%,#000 34%,transparent 96%);
+ animation:ngSweep 7s ease-in-out infinite}
+@keyframes ngRings{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes ngSweep{0%,55%{background-position:130% 0,0 0,0 0}88%,100%{background-position:-130% 0,0 0,0 0}}
+.nextgen .eyebrow{display:inline-block;padding:6px 14px;border-radius:999px;color:#b9e39b;background:#7cc24f14;border:1px solid #7cc24f38;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:12.5px;font-weight:700;letter-spacing:.14em}
+.nextgen h2{font-size:31px;font-weight:800;letter-spacing:.01em;margin:16px 0 12px;text-shadow:0 2px 18px #00000066}
+.nextgen p{color:#c9dccd;font-size:15px;line-height:1.75;max-width:330px}
+.nextgen .hero-chips{gap:9px;margin-top:22px}
+.nextgen .hero-chips span{padding:9px 15px;font-size:13px;color:#eef7e6;background:#ffffff10;border:1px solid #ffffff26;backdrop-filter:blur(10px) saturate(1.3);-webkit-backdrop-filter:blur(10px) saturate(1.3);box-shadow:inset 0 1px 0 #ffffff24,0 8px 20px #00000038}
+@media(max-width:430px){.nextgen{padding:34px 18px 30px}.nextgen h2{font-size:27px}.nextgen p{font-size:14.5px}}
+@media(prefers-reduced-motion:reduce){.nextgen::before,.nextgen::after{animation:none!important}}
 </style>
 </head>
 <body>
