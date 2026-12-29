@@ -2150,9 +2150,13 @@ function loadDB(){try{const raw=localStorage.getItem(DB_KEY);if(raw){const d=JSO
 function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){toast("স্টোরেজ পূর্ণ — বড় ছবি কমান বা ব্যাকআপ নিয়ে রিসেট করুন")}}
 let ui={view:"home",authMode:"signup",authStep:1,pendingUser:null,showPass:false,search:"",expanded:null,showTours:false,currentTid:null,calcTid:null,calcMatch:1,calcMode:"manual",scanImg:null,scanReview:null,scanShots:[null,null],scanRows:null,scanAbsent:[],scanCorrections:[],scanWarnings:[],pendingPlayerKills:{},setup:null,calcMap:"Bermuda",scanBusy:false,scanMsg:"",promoIdx:0,tableTid:null,tableTemplate:0,tableMode:"free",tableSearch:"",genType:"warheads",genDesign:0,genTid:null,genTeamId:null,certRank:1,genColor:6,genBg:null,tableColor:6,tableBg:null,customFooter:"",ownerAuthed:false,brandTaps:0,editTid:null};
 let deferredInstall=null;
-/* mex-no-auto-login-manual-gate: every fresh load/refresh starts locked.
-   Saved session/data stay preserved, but signup/login must be filled manually. */
+/* mex-saved-gmail-auto-login: previously logged-in Gmail/Google/Supabase
+   (or remembered local) session auto-logs in after opening, no login ask.
+   Brand-new/no-session users get the signup form. Manual login/signup
+   still shows success + guide; auto-login goes straight home stable. */
 let mexManualAuthDone=false;
+let mexAuthDone=false;
+let mexAuthChecking=false;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
 function me(){const sid=db.session||sessionStorage.getItem("mexpt_session");return db.users.find(u=>u.id===sid)||null}
 function myTournaments(){const u=me();return u?db.tournaments.filter(t=>t.ownerId===u.id):[]}
@@ -2277,7 +2281,7 @@ async function sbSendOtp(email,name){
 }
 async function sbVerifyOtp(email,token){
   const data=await sbFetch("/auth/v1/verify",{method:"POST",body:JSON.stringify({type:"email",email,token})});
-  if(data&&data.access_token)sbSave({access_token:data.access_token,refresh_token:data.refresh_token,user:data.user});
+  if(data&&data.access_token)sbSave({access_token:data.access_token,refresh_token:data.refresh_token,expires_at:data.expires_at||null,user:data.user});
   return data;
 }
 async function sbSetPassword(pass,name){
@@ -2294,7 +2298,7 @@ function sbErrToast(e,fallback){
 }
 function validEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
 function authSuccess(u,msg){
-  mexManualAuthDone=true;
+  mexManualAuthDone=true;mexAuthDone=true;mexAuthChecking=false;
   ui.pendingUser=null;ui.authStep=1;ui.view="home";
   saveDB();render();toast(msg);
   setTimeout(()=>{try{window.dispatchEvent(new CustomEvent("mex-auth-success"))}catch(e){}},80);
@@ -2307,7 +2311,7 @@ async function doLogin(){
     try{
       const data=await sbFetch("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:contact,password:pass})});
       if(data&&data.access_token){
-        sbSave({access_token:data.access_token,refresh_token:data.refresh_token,user:data.user});
+        sbSave({access_token:data.access_token,refresh_token:data.refresh_token,expires_at:data.expires_at||null,user:data.user});
         const u=sbLinkLocalUser(data.user);
         if(!remember){db.session=null;sessionStorage.setItem("mexpt_session",u.id);saveDB()}
         authSuccess(u,"আবার স্বাগতম, "+bnName(u.name)+" স্যার");return;
@@ -2409,7 +2413,68 @@ async function forgotStep2(){
     ui.pendingUser=null;ui.authStep=1;ui.authMode="login";render();toast("পাসওয়ার্ড বদলেছে, লগ ইন করুন স্যার");
   }catch(e){sbErrToast(e,"কোড মেলেনি স্যার")}
 }
-function logout(){mexManualAuthDone=false;sbSave(null);db.session=null;sessionStorage.removeItem("mexpt_session");ui.ownerAuthed=false;saveDB();ui.view="home";ui.authMode="login";ui.authStep=1;render();toast("লগ আউট হয়েছে স্যার")}
+/* ===== Saved-session auto-login (Gmail/Google/Supabase refresh) ===== */
+function sbAccessStillValid(){
+  try{
+    if(sbSession&&sbSession.expires_at)return Number(sbSession.expires_at)*1000>Date.now()+60000;
+    const part=String((sbSession&&sbSession.access_token)||"").split(".")[1];if(!part)return false;
+    const payload=JSON.parse(atob(part.replace(/-/g,"+").replace(/_/g,"/")));
+    return !!(payload.exp&&payload.exp*1000>Date.now()+60000);
+  }catch(e){return false}
+}
+async function sbRestoreUser(){
+  /* Returns user, false = definitively invalid (clear), null = unknown/offline */
+  if(!sbSession||(!sbSession.refresh_token&&!sbSession.access_token))return null;
+  if(sbAccessStillValid()&&sbSession.user&&sbSession.user.email)return sbSession.user;
+  try{
+    if(sbSession.refresh_token&&!sbAccessStillValid()){
+      const r=await fetch(SB_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:sbSession.refresh_token})});
+      let data=null;try{data=await r.json()}catch(e){}
+      if(r.ok&&data&&data.access_token){
+        sbSave({access_token:data.access_token,refresh_token:data.refresh_token||sbSession.refresh_token,expires_at:data.expires_at||null,user:data.user||sbSession.user});
+        return sbSession.user;
+      }
+      if(r.status===400||r.status===401||r.status===403)return false;
+      return sbSession.user||null; /* transient: keep saved login */
+    }
+    const r=await fetch(SB_URL+"/auth/v1/user",{method:"GET",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sbSession.access_token}});
+    let data=null;try{data=await r.json()}catch(e){}
+    if(r.ok&&data&&data.email){sbSave(Object.assign({},sbSession,{user:data}));return data}
+    if(r.status===401||r.status===403)return false;
+    return sbSession.user||null;
+  }catch(e){return sbSession.user||null} /* offline: keep saved login */
+}
+function autoLoginHome(u){
+  mexAuthDone=true;mexAuthChecking=false;mexManualAuthDone=false;
+  ui.pendingUser=null;ui.authStep=1;ui.view="home";saveDB();render();
+  try{window.scrollTo(0,0)}catch(e){}
+  try{window.dispatchEvent(new CustomEvent("mex-auto-login"))}catch(e){}
+}
+async function restoreSavedAuth(){
+  if((location.hash||"").indexOf("access_token=")>-1){render();return} /* Google return handles itself */
+  const usable=u=>u&&u.id!=="guide-demo-user"&&u.email!=="demo@mex.local";
+  const localUser=db.users.find(u=>u.id===db.session&&usable(u))||null;
+  let tabUser=null;try{tabUser=db.users.find(u=>u.id===sessionStorage.getItem("mexpt_session")&&usable(u))||null}catch(e){}
+  if(sbSession&&(sbSession.refresh_token||sbSession.access_token)){
+    mexAuthChecking=true;render(); /* logo-only checking, never a login form */
+    const sbUser=await sbRestoreUser();
+    if(sbUser===false){
+      sbSave(null);db.session=null;try{sessionStorage.removeItem("mexpt_session")}catch(e){}
+      mexAuthChecking=false;mexAuthDone=false;ui.authMode="signup";ui.authStep=1;saveDB();render();return;
+    }
+    if(sbUser&&sbUser.email){autoLoginHome(sbLinkLocalUser(sbUser));return}
+    if(localUser&&validEmail(localUser.contact||localUser.email||"")){autoLoginHome(localUser);return}
+    mexAuthChecking=false;ui.authMode="signup";ui.authStep=1;render();return;
+  }
+  const u=localUser||tabUser;
+  if(u){autoLoginHome(u);return}
+  ui.authMode="signup";ui.authStep=1;render(); /* brand-new: signup form */
+}
+function logout(){
+  const at=sbSession&&sbSession.access_token;
+  if(at){try{fetch(SB_URL+"/auth/v1/logout",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+at}}).catch(function(){})}catch(e){}}
+  mexManualAuthDone=false;mexAuthDone=false;mexAuthChecking=false;sbSave(null);db.session=null;sessionStorage.removeItem("mexpt_session");ui.ownerAuthed=false;saveDB();ui.view="home";ui.authMode="signup";ui.authStep=1;render();toast("লগ আউট হয়েছে স্যার")
+}
 function categoriesHTML(){return '<button class="cat-row hot" data-act="my-tours"><span class="cat-num">🏟️</span><span class="cat-ic">🏆</span><span class="cat-tx"><b>আমার টুর্নামেন্ট</b><small>ছোট সিরিয়াল লিস্ট</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row hot" style="animation-delay:0ms" data-act="magic-open"><span class="cat-num">০১</span><span class="cat-ic">🤖</span><span class="cat-tx"><b>এআই ম্যাজিক পয়েন্ট টেবিল</b><small>টিম তালিকা + ২ স্ক্রিনশট দিন</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row hot" style="animation-delay:70ms" data-act="pshot-open"><span class="cat-num">০২</span><span class="cat-ic">🖼️</span><span class="cat-tx"><b>প্লেয়ার স্ক্রিনশট PT</b><small>হোস্ট ভুললে টিমের স্ক্রিনশট</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row hot" style="animation-delay:140ms" data-act="fixer-open"><span class="cat-num">০৩</span><span class="cat-ic">🧠</span><span class="cat-tx"><b>অটো অল প্রবলেম ফিক্সার</b><small>AI সব সমস্যা ঠিক করবে</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:280ms" data-act="nav" data-view="tables"><span class="cat-num">০৪</span><span class="cat-ic">🏆</span><span class="cat-tx"><b>পয়েন্ট টেবিল</b><small>স্ট্যান্ডিং পোস্টার ডাউনলোড/শেয়ার</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:350ms" data-act="nav" data-view="wallet"><span class="cat-num">০৫</span><span class="cat-ic">💳</span><span class="cat-tx"><b>ওয়ালেট</b><small>ব্যালেন্স ও প্রিমিয়াম প্ল্যান</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:420ms" data-act="nav" data-view="profile"><span class="cat-num">০৬</span><span class="cat-ic">👤</span><span class="cat-tx"><b>প্রোফাইল</b><small>অ্যাকাউন্ট, ব্যাকআপ ও সেটিংস</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:490ms" data-act="support-open"><span class="cat-num">০৭</span><span class="cat-ic">🛟</span><span class="cat-tx"><b>সাপোর্ট</b><small>ডেভেলপারের সাথে যোগাযোগ</small></span><span class="cat-arrow">→</span></button>'+'';}
 /* ================= Shell ================= */
 function shellHTML(inner){
@@ -4867,7 +4932,8 @@ function playerShotHTML(){
 /* ================= Render ================= */
 function render(){
   const app=document.getElementById("app");
-  if(!me()||!mexManualAuthDone){app.innerHTML=authHTML();initReveal();return}
+  if(mexAuthChecking&&!mexAuthDone){app.innerHTML='<div class="auth mex-auth-checking"><div class="auth-card"><div class="auth-logo">'+logoMark()+'<h1>MEX Tanim Esports</h1><p>স্বাগতম স্যার…</p></div></div></div>';return}
+  if(!me()||!mexAuthDone){app.innerHTML=authHTML();initReveal();return}
   let inner="";
   if(ui.view==="home")inner=homeHTML();
   else if(ui.view==="calculate")inner=calculateHTML();
@@ -5025,7 +5091,7 @@ case "google-login":case "google-info":googleLogin();break;
       u.name=name;saveDB();render();toast("প্রোফাইল সেভ হয়েছে স্যার");break}
     case "export-backup":downloadBlob(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),"mex-point-table-backup.json");toast("ব্যাকআপ ডাউনলোড হয়েছে — গোপন রাখবেন স্যার");break;
     case "reset-data":confirmBox("সব তথ্য রিসেট করবেন?","সব অ্যাকাউন্ট, টুর্নামেন্ট ও ওয়ালেটের তথ্য এই ব্রাউজার থেকে মুছে যাবে স্যার। ব্যাকআপ না থাকলে ফেরত আসবে না।",()=>{
-      db=blankDB();sessionStorage.removeItem("mexpt_session");saveDB();closeModal();ui.view="home";ui.authMode="login";render();toast("সব তথ্য রিসেট হয়েছে")});break;
+      db=blankDB();sbSave(null);mexManualAuthDone=false;mexAuthDone=false;mexAuthChecking=false;sessionStorage.removeItem("mexpt_session");saveDB();closeModal();ui.view="home";ui.authMode="signup";render();toast("সব তথ্য রিসেট হয়েছে")});break;
     case "magic-open":closeModal();magicOpen();break;
     case "magic-close":magicClose();break;
     case "magic-voice":if(magic){magic.voice=!magic.voice;renderMagic();if(magic.voice)magicSay(magic.sayText);else if("speechSynthesis" in window)speechSynthesis.cancel();toast(magic.voice?"ভয়েস চালু স্যার 🔊":"ভয়েস বন্ধ স্যার 🔇")}break;
@@ -5178,12 +5244,12 @@ document.addEventListener("keydown",e=>{
     var h=location.hash||"";
     if(h.indexOf("access_token=")>-1){
       var q=new URLSearchParams(h.slice(1));
-      var at=q.get("access_token"),rt=q.get("refresh_token");
+      var at=q.get("access_token"),rt=q.get("refresh_token"),exp=q.get("expires_at");
       history.replaceState(null,"",location.pathname+location.search);
       if(at){
-        sbSave({access_token:at,refresh_token:rt,user:null});
+        sbSave({access_token:at,refresh_token:rt,expires_at:exp?Number(exp):null,user:null});
         sbFetch("/auth/v1/user",{method:"GET",headers:{"Authorization":"Bearer "+at}}).then(function(user){
-          sbSave({access_token:at,refresh_token:rt,user:user});
+          sbSave({access_token:at,refresh_token:rt,expires_at:exp?Number(exp):null,user:user});
           var u=sbLinkLocalUser(user);
           authSuccess(u,"আবার স্বাগতম, "+bnName(u.name)+" স্যার");
         }).catch(function(){toast("Google লগ ইন হয়নি স্যার, আবার চেষ্টা করুন")});
@@ -5194,7 +5260,7 @@ document.addEventListener("keydown",e=>{
     }
   }catch(e){}
 })();
-render();
+restoreSavedAuth();
 </script>
 
 <script>
@@ -5357,6 +5423,7 @@ document.addEventListener('gesturechange',function(e){e.preventDefault();},{pass
  /* autoplay blocked: first tap on login form (or anywhere after opening) unlocks and joins */
  document.addEventListener('pointerdown',function(){if(musicBlocked&&!musicPlaying&&!musicStopped&&!document.querySelector('.open-overlay'))startMusic(null);},true);
  window.addEventListener('mex-auth-success',function(){if(!musicStopped&&!musicPlaying)startMusic(null);});
+ var autoHome=false;window.addEventListener('mex-auto-login',function(){autoHome=true;if(!playing)stopMusicForGuide();});
  function playOpening(){
   var myGen=++gen;playing=true;
   document.querySelectorAll('.open-overlay').forEach(function(o){o.remove();});
@@ -5386,7 +5453,7 @@ document.addEventListener('gesturechange',function(e){e.preventDefault();},{pass
     }
    }catch(e){}
   }
-  function finish(){if(done||myGen!==gen)return;done=true;playing=false;if(musicHint){musicHint.remove();musicHint=null;}if(musicPlaying&&!musicStopped)fadeMusic(0.45,900,false); /* duck under login, keep playing */ov.classList.add('done');document.body.classList.remove('opening');document.body.classList.add('ui-in');
+  function finish(){if(done||myGen!==gen)return;done=true;playing=false;if(musicHint){musicHint.remove();musicHint=null;}if(autoHome){stopMusicForGuide();}else if(musicPlaying&&!musicStopped)fadeMusic(0.45,900,false); /* duck under login, keep playing; auto-login home: fade out */ov.classList.add('done');document.body.classList.remove('opening');document.body.classList.add('ui-in');
    restore();requestAnimationFrame(restore);
    setTimeout(function(){ov.remove();restore();},600);try{window.dispatchEvent(new CustomEvent('mex-opening-done'));}catch(e){}}
   ov.addEventListener('pointerdown',function(){if(musicBlocked&&!musicPlaying&&!musicStopped){musicBlocked=false;startMusic(ov);return;}setTimeout(finish,60);});
@@ -6150,7 +6217,7 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
    requestAnimationFrame(function(){resetViewport();window.scrollTo(0,y);setTimeout(function(){window.scrollTo(0,y)},80)});
  }
  function openGuide(force){
-   if(typeof me!=='function'||!me()||typeof mexManualAuthDone==='undefined'||!mexManualAuthDone)return; /* guide only after manual login/signup this load */
+   if(typeof me!=='function'||!me()||typeof mexAuthDone==='undefined'||!mexAuthDone)return; if(!force&&(typeof mexManualAuthDone==='undefined'||!mexManualAuthDone))return; /* auto-login: home stable, no guide; manual login/signup + replay: guide */
    if(overlay||(!force&&(shown||doneSession())))return;
    shown=true;voiceOn=true;started=false;waitingTap=false;demoDone={};demoTid=null;savedScroll=window.scrollY||0;try{snapDB=localStorage.getItem('mexpt_v1')}catch(e){snapDB=null}try{snapObj=JSON.stringify(db);snapView=ui.view}catch(e){}demoEnsureUser();
    /* stable perfect start: home view, page stopped at top, no drift */
@@ -6466,8 +6533,8 @@ body.ui-in .auth-logo .mex-logo-img{animation:logoSlideIn .65s cubic-bezier(.2,.
 .auth-card.mex-login-play .btn,.auth-card.mex-login-play .linkrow,.auth-card.mex-login-play .auth-switch{animation:mexLoginItem .55s .74s ease both!important}
 </style>
 <script id="mex-login-anim-fix-js">
-/* mex-no-auto-login-manual-gate: opening -> manual signup/login card only.
-   Never creates welcome/success/guide from a saved session. */
+/* Saved Gmail auto-login goes home (no card/success/guide);
+   brand-new users get signup card animation after opening. */
 (function(){
  var played=false;
  function playLogin(){
@@ -6588,7 +6655,25 @@ body.guide-open.mex-page-open #app{visibility:visible!important;pointer-events:a
 })();
 </script>
 <!-- mex-gmail-otp-google-isolation -->
-<!-- mex-opening-reverted-pre-circuit -->
+<style id="mex-opening-original-hands">
+/* Original hand animation restored exact (677309c perfect alignment):
+   human left + robot right halves, translate-only slide, meet at logo.
+   No circuit/suit hands, no electricity. White Chrome Grid bg preserved. */
+.open-stage{width:min(100vw,560px)!important;top:40%!important}
+.open-hand.left,.open-hand.right{inset:auto!important;top:0!important;width:57.4074%!important;height:100%!important;object-fit:fill!important;clip-path:none!important;-webkit-mask-image:none!important;mask-image:none!important;opacity:0}
+.open-hand.left{left:0!important;right:auto!important;transform:translateX(-55%)}
+.open-hand.right{right:0!important;left:auto!important;transform:translateX(55%)}
+.open-overlay.play .open-hand.left{animation:handPerfectL 1.9s .15s cubic-bezier(.22,.82,.24,1) forwards!important}
+.open-overlay.play .open-hand.right{animation:handPerfectR 1.9s .15s cubic-bezier(.22,.82,.24,1) forwards!important}
+@keyframes handPerfectL{0%{transform:translateX(-55%);opacity:0}16%{opacity:1}100%{transform:translateX(0);opacity:1}}
+@keyframes handPerfectR{0%{transform:translateX(55%);opacity:0}16%{opacity:1}100%{transform:translateX(0);opacity:1}}
+.open-logo{left:50%!important;top:40.5%!important;width:96px}
+.open-overlay.play .open-logo{animation:logoPerfect 1.15s 1.35s cubic-bezier(.2,.9,.25,1) forwards!important}
+@keyframes logoPerfect{0%{transform:translate(-50%,-50%) scale(.4) rotate(-160deg);opacity:0}35%{opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(0deg);opacity:1}}
+.open-spark,.open-ring{left:50%!important;top:40.5%!important}
+@media(max-width:430px){.open-stage{width:100vw!important;top:39%!important}.open-logo{width:92px}}
+</style>
+<!-- mex-saved-gmail-auto-login mex-opening-original-hands-677309c -->
 
 </body>
 </html>
