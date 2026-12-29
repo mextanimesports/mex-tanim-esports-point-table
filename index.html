@@ -2465,7 +2465,7 @@ function setupContinue(){
 }
 function openTeams(tid){
   const t=tourById(tid);if(!t)return;ui.currentTid=tid;
-  const rows=t.teams.map((team,i)=>'<div class="card" style="margin:10px 0;padding:13px"><div class="row"><div class="tlogo" style="width:46px;height:46px;flex-basis:46px">'+(team.logo?'<img src="'+team.logo+'" alt="">':initials(team.name))+'</div>'
+  const rows=t.teams.map((team,i)=>'<div class="card" style="margin:10px 0;padding:13px"><div class="row">'+(team.logo?'<div class="tlogo" style="width:46px;height:46px;flex-basis:46px"><img src="'+team.logo+'" alt=""></div>':'')
   +'<div style="flex:1;min-width:0"><b>Slot '+(i+1)+": "+esc(dn(team))+(team.name?'':' <span class="chip red">নাম খালি</span>')+'</b><div class="meta">'+(team.players.length?team.players.map(p=>esc(p.name)).join(", "):"খেলোয়াড় নেই")+"</div></div>"
   +'<button class="iconbtn" data-act="edit-team" data-tid="'+t.id+'" data-id="'+team.id+'">✏️</button>'
   +'<button class="iconbtn" data-act="remove-team" data-tid="'+t.id+'" data-id="'+team.id+'">🗑️</button></div></div>').join("");
@@ -2797,10 +2797,79 @@ const THEMES=[
  {name:"গোল্ডেন চ্যাম্পিয়ন",a:"#2e1f04",b:"#b45309",acc:"#fde68a",row:"#ffffff14",head:"#f59e0b"},
  {name:"নিয়ন গোলাপি",a:"#33082a",b:"#db2777",acc:"#f9a8d4",row:"#ffffff12",head:"#a78bfa"},
  {name:"কার্বন কালো",a:"#0a0a0f",b:"#374151",acc:"#e5e7eb",row:"#ffffff10",head:"#facc15"},
- {name:"ওশান টিল",a:"#042f2e",b:"#0d9488",acc:"#99f6e4",row:"#ffffff12",head:"#2dd4bf"}
+ {name:"ওশান টিল",a:"#042f2e",b:"#0d9488",acc:"#99f6e4",row:"#ffffff12",head:"#2dd4bf"},
+ {name:"পিংক রেড PT",a:"#ff5a76",b:"#5e122e",acc:"#ffffff",row:"#ffffff",head:"#ff416c",pt:1,titleCol:"#ffffff",subCol:"#ffffff",headTeam:"#ff416c",topA:"#ff8fa3",topB:"#b84a6e",rowBg:"#ffffff",rowText:"#111111",dateCol:"#ffffff"},
+ {name:"ডার্ক মেরুন PT",a:"#2b0510",b:"#571126",acc:"#ffffff",row:"#141824",head:"#ff5a76",pt:1,titleCol:"#ffffff",subCol:"#ffffff",headTeam:"#ff7a92",topA:"#ffb3c1",topB:"#ff416c",rowBg:"#141824",rowText:"#ffffff",dateCol:"#ffb3c1"},
+ {name:"অরেঞ্জ পিংক PT",a:"#ffc46b",b:"#ff5da2",acc:"#111111",row:"#ffffff",head:"#ffb3c8",pt:1,titleCol:"#111111",subCol:"#111111",headTeam:"#ffd1a8",topA:"#ffe0b2",topB:"#ff8fb8",rowBg:"#ffffff",rowText:"#111111",dateCol:"#5b21b6"},
+ {name:"পার্পল ব্লু PT",a:"#d8a7ff",b:"#2f5bff",acc:"#111111",row:"#ffffff",head:"#e879f9",pt:1,titleCol:"#111111",subCol:"#111111",headTeam:"#f0abfc",topA:"#e9d5ff",topB:"#818cf8",rowBg:"#ffffff",rowText:"#111111",dateCol:"#111111"},
+ {name:"ডার্ক গ্রিন নিয়ন PT",a:"#02150d",b:"#063d24",acc:"#39ff5a",row:"#0b1220",head:"#39ff5a",pt:1,titleCol:"#ffffff",subCol:"#ffffff",headTeam:"#39ff5a",topA:"#7CFC6b",topB:"#16a34a",rowBg:"#0b1220",rowText:"#ffffff",dateCol:"#39ff5a"}
 ];
 function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function fitFont(ctx,text,maxW,base,weight){let s=base;ctx.font=(weight||800)+" "+s+"px Arial";while(ctx.measureText(text).width>maxW&&s>13){s-=2;ctx.font=(weight||800)+" "+s+"px Arial"}return s}
+
+function drawPTPoster(ctx,W,H,o,th,teamImgs){
+  const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,th.a);grad.addColorStop(1,th.b);
+  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.globalAlpha=.18;ctx.fillStyle="#ffffff";
+  for(let x=18;x<W;x+=28)for(let y=18;y<H;y+=28){ctx.beginPath();ctx.arc(x,y,2.2,0,7);ctx.fill()}
+  ctx.restore();
+  ctx.textAlign="center";
+  const date=o.ptDate||new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase();
+  ctx.strokeStyle=th.dateCol;ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(W/2-210,62);ctx.lineTo(W/2-130,62);ctx.moveTo(W/2+130,62);ctx.lineTo(W/2+210,62);ctx.stroke();
+  ctx.fillStyle=th.dateCol;ctx.font="700 30px Arial";ctx.fillText(date,W/2,72);
+  ctx.fillStyle=th.titleCol;fitFont(ctx,o.ptTitle||o.title,W-90,72,900);
+  ctx.fillText((o.ptTitle||o.title||"").toUpperCase(),W/2,152);
+  ctx.fillStyle=th.subCol;ctx.font="italic 700 62px Georgia, 'Segoe Script', cursive";
+  ctx.fillText(o.ptSub||"Point Table",W/2,232);
+  const x0=54,tableW=W-108;let y=272;
+  const cols=o.cols||[];const colW=cols.map(c=>c.w*tableW);
+  // header segments
+  let cx=x0;
+  cols.forEach((c,i)=>{
+    ctx.fillStyle=i===0?"#ffffff":i===1?th.headTeam:"#111318";
+    rr(ctx,cx,y,colW[i]+2,62,10);ctx.fill();
+    ctx.fillStyle=i<2?"#111111":"#ffffff";ctx.textAlign=c.left?"left":"center";
+    const lab=c.label;let fs=24;ctx.font="900 "+fs+"px Arial";
+    while(ctx.measureText(lab).width>colW[i]-14&&fs>13){fs-=2;ctx.font="900 "+fs+"px Arial"}
+    // two-line for PLACEMENT POINT
+    if(lab.includes(" " )&&colW[i]<170){const parts=lab.split(" ");ctx.font="900 19px Arial";ctx.fillText(parts[0],cx+colW[i]/2,y+26);ctx.fillText(parts.slice(1).join(" "),cx+colW[i]/2,y+50);}
+    else ctx.fillText(lab,c.left?cx+18:cx+colW[i]/2,y+40);
+    cx+=colW[i];
+  });
+  y+=74;
+  const rows=o.rows||[];const avail=H-y-84;const rh=rows.length?Math.min(78,avail/rows.length):78;
+  rows.forEach((row,ri)=>{
+    const top=ri<4;
+    if(top){const g=ctx.createLinearGradient(x0,y,x0+tableW,y);g.addColorStop(0,th.topA);g.addColorStop(1,th.topB);ctx.fillStyle=g;}
+    else ctx.fillStyle=th.rowBg;
+    rr(ctx,x0,y,tableW,rh-8,12);ctx.fill();
+    // rank cell
+    ctx.fillStyle=top?"#0b0b10":(th.rowText==="#ffffff"?"#0b1220":"#f1f5f9");
+    rr(ctx,x0,y,colW[0],rh-8,12);ctx.fill();
+    let px=x0;
+    row.forEach((cell,ci)=>{
+      const txt=String(cell)+(top&&ci===1?"  👑":"");
+      ctx.fillStyle=ci===0?(top?"#ffffff":th.rowText):(top?"#111111":th.rowText);
+      ctx.textAlign=cols[ci].left?"left":"center";
+      let tx=cols[ci].left?px+18:px+colW[ci]/2;
+      let maxW=colW[ci]-22;
+      if(ci===1&&teamImgs&&teamImgs[ri]){
+        const img=teamImgs[ri],ls=Math.min(46,rh-18);
+        ctx.save();rr(ctx,px+14,y+(rh-8-ls)/2,ls,ls,10);ctx.clip();
+        ctx.drawImage(img,px+14,y+(rh-8-ls)/2,ls,ls);ctx.restore();
+        tx=px+14+ls+12;maxW=colW[ci]-ls-38;
+      }
+      const fs=fitFont(ctx,txt,maxW,30,ci===1||ci===row.length-1?900:800);
+      ctx.font=(ci===1||ci===row.length-1?900:800)+" "+fs+"px Arial";
+      ctx.fillText(txt,tx,y+rh/2+3);
+      px+=colW[ci];
+    });
+    y+=rh;
+  });
+  ctx.textAlign="center";ctx.fillStyle=th.titleCol;ctx.globalAlpha=.92;ctx.font="700 25px Arial";
+  ctx.fillText(o.footer||"MEX TANIM ESPORTS — Point Table",W/2,H-34);ctx.globalAlpha=1;
+}
 function drawPoster(canvas,o){
   const W=1080,H=o.height||1350;canvas.width=W;canvas.height=H;
   const ctx=canvas.getContext("2d");const th=THEMES[o.theme||0];const d=o.design||0;
@@ -2855,8 +2924,9 @@ function drawPoster(canvas,o){
   };
   let logoImg=null;
   const loadImg=src=>new Promise(res=>{if(!src)return res(null);const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
-  Promise.all([loadImg(o.bg),loadImg(o.logo||MEX_LOGO)]).then(([bgImg,li])=>{
+  Promise.all([loadImg(o.bg),loadImg(o.logo||MEX_LOGO),Promise.all((o.teamLogos||[]).map(loadImg))]).then(([bgImg,li,teamImgs])=>{
     logoImg=li;
+    if(th.pt&&o.pt){drawPTPoster(ctx,W,H,o,th,teamImgs);return}
     if(bgImg){const s=Math.max(W/bgImg.width,H/bgImg.height);ctx.globalAlpha=0.5;ctx.drawImage(bgImg,(W-bgImg.width*s)/2,(H-bgImg.height*s)/2,bgImg.width*s,bgImg.height*s);ctx.globalAlpha=1;ctx.fillStyle="#0a0a0b88";ctx.fillRect(0,0,W,H)}
     finish();
   });
@@ -2914,9 +2984,10 @@ function moreHTML(t){
 function tablePosterOpts(t){
   const rows=computeStandings(t);
   const footer=ui.tableMode==="free"?"MEX Tanim Esports পয়েন্ট টেবিল":ui.tableMode==="custom"?(ui.customFooter||"MEX Tanim Esports"):"";
-  return {title:"সার্বিক স্ট্যান্ডিং",subtitle:t.name+" • "+t.game+(t.event?" • "+t.event:"")+(t.week?" • "+t.week:"")+(t.day?" • "+t.day:""),
-    cols:[{label:"র‍্যাংক",w:.11},{label:"টিমের নাম",w:.37,left:true},{label:"জয়",w:.1},{label:"ম্যাচ",w:.11},{label:"প্লেসমেন্ট",w:.11},{label:"কিল",w:.09},{label:"মোট",w:.11}],
-    rows:rows.map(r=>[r.rank,dn(r.team)+(r.champion?" 🏆":r.crEligible?" ★":""),r.wins,r.matches,r.placePts,r.kills,r.total]),
+  const isPT=THEMES[ui.tableColor]&&THEMES[ui.tableColor].pt;
+  return {title:"সার্বিক স্ট্যান্ডিং",pt:!!isPT,ptTitle:t.name,ptSub:(t.format==="cr"?"Champion Rush":t.format==="scrim"?"Daily Scrim":"Point Table"),ptDate:new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase(),teamLogos:rows.map(r=>r.team.logo||null),subtitle:t.name+" • "+t.game+(t.event?" • "+t.event:"")+(t.week?" • "+t.week:"")+(t.day?" • "+t.day:""),
+    cols:isPT?[{label:"RANK",w:.1},{label:"TEAM NAME",w:.36,left:true},{label:"WIN",w:.09},{label:"PLACEMENT POINT",w:.17},{label:"FINISH POINT",w:.15},{label:"TOTAL POINT",w:.13}]:[{label:"র‍্যাংক",w:.11},{label:"টিমের নাম",w:.37,left:true},{label:"জয়",w:.1},{label:"ম্যাচ",w:.11},{label:"প্লেসমেন্ট",w:.11},{label:"কিল",w:.09},{label:"মোট",w:.11}],
+    rows:isPT?rows.map(r=>[String(r.rank).padStart(2,"0"),dn(r.team)+(r.champion?" 🏆":""),r.wins,r.placePts,r.kills,r.total]):rows.map(r=>[r.rank,dn(r.team)+(r.champion?" 🏆":r.crEligible?" ★":""),r.wins,r.matches,r.placePts,r.kills,r.total]),
     theme:ui.tableColor,design:ui.tableTemplate,bg:ui.tableBg,logo:t.logo||MEX_LOGO,footer,autoFit:t.settings.autoFit,
     note:(rows.find(r=>r.champion)?"🏆 চ্যাম্পিয়ন: "+dn(rows.find(r=>r.champion).team):"★ = Champion Rush-এর যোগ্য ("+(t.rules.cr)+"+ pts)")};
 }
