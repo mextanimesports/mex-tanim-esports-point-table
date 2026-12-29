@@ -2148,7 +2148,7 @@ function blankDB(){return {users:[],session:null,tournaments:[],transactions:[],
 function normalizeDB(d){if(!d._xteDefault){d._xteDefault=1;if(d.ui){if(d.ui.tableColor===0)d.ui.tableColor=6;if(d.ui.genColor===0)d.ui.genColor=6}}(d.tournaments||[]).forEach(t=>{t.game="Free Fire";(t.teams||[]).forEach(team=>{delete team.bonus;delete team.penalty;delete team.bonusReason;delete team.penaltyReason});(t.matches||[]).forEach(m=>Object.values(m.results||{}).forEach(r=>{delete r.penalty;delete r.penaltyReason}));if(!t.rules)t.rules=JSON.parse(JSON.stringify(DEFAULT_RULES));if(JSON.stringify(t.rules.placement)==="[12,9,7,5,4,3,2,1,0,0,0,0]")t.rules.placement=DEFAULT_RULES.placement.slice();if(!t.rules.preset)t.rules.preset="Garena/Free Fire Esports";if(!t.format)t.format="normal";if(!t.matchCount)t.matchCount=6;if(!t.mapRotation)t.mapRotation="B/P/K/N/S/R";if(t.event==null)t.event="";if(t.week==null)t.week="";if(t.day==null)t.day="";});return d}
 function loadDB(){try{const raw=localStorage.getItem(DB_KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.users))return normalizeDB(Object.assign(blankDB(),d));}}catch(e){}return blankDB()}
 function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){toast("স্টোরেজ পূর্ণ — বড় ছবি কমান বা ব্যাকআপ নিয়ে রিসেট করুন")}}
-let ui={view:"home",authMode:"signup",authStep:1,pendingCode:null,pendingUser:null,showPass:false,search:"",expanded:null,showTours:false,currentTid:null,calcTid:null,calcMatch:1,calcMode:"manual",scanImg:null,scanReview:null,scanShots:[null,null],scanRows:null,scanAbsent:[],scanCorrections:[],scanWarnings:[],pendingPlayerKills:{},setup:null,calcMap:"Bermuda",scanBusy:false,scanMsg:"",promoIdx:0,tableTid:null,tableTemplate:0,tableMode:"free",tableSearch:"",genType:"warheads",genDesign:0,genTid:null,genTeamId:null,certRank:1,genColor:6,genBg:null,tableColor:6,tableBg:null,customFooter:"",ownerAuthed:false,brandTaps:0,editTid:null};
+let ui={view:"home",authMode:"signup",authStep:1,pendingUser:null,showPass:false,search:"",expanded:null,showTours:false,currentTid:null,calcTid:null,calcMatch:1,calcMode:"manual",scanImg:null,scanReview:null,scanShots:[null,null],scanRows:null,scanAbsent:[],scanCorrections:[],scanWarnings:[],pendingPlayerKills:{},setup:null,calcMap:"Bermuda",scanBusy:false,scanMsg:"",promoIdx:0,tableTid:null,tableTemplate:0,tableMode:"free",tableSearch:"",genType:"warheads",genDesign:0,genTid:null,genTeamId:null,certRank:1,genColor:6,genBg:null,tableColor:6,tableBg:null,customFooter:"",ownerAuthed:false,brandTaps:0,editTid:null};
 let deferredInstall=null;
 /* mex-no-auto-login-manual-gate: every fresh load/refresh starts locked.
    Saved session/data stay preserved, but signup/login must be filled manually. */
@@ -2204,35 +2204,35 @@ function authHTML(){
     +'<div class="linkrow"><label class="check"><input type="checkbox" id="li-remember" checked> মনে রাখুন</label><button class="linkbtn" data-act="auth-forgot">পাসওয়ার্ড ভুলে গেছেন?</button></div>'
     +'<button class="btn auth-primary" data-act="do-login">লগ ইন</button>'
     +'<div class="or">অথবা</div>'
+    +googleBtnHTML()
     +'<button class="btn alt auth-secondary" data-act="auth-signup">সাইন আপ করুন</button>'
     +'<p class="auth-switch">অ্যাকাউন্ট নেই? <button class="linkbtn" data-act="auth-signup">সাইন আপ</button></p>';
   }else if(m==="signup"){
     const st=ui.authStep, contact=pending.contact||pending.email||"";
     /* mex-login-fields-visible-clickable: ALL fields clickable/typable immediately.
        No locked, faded, disabled or readonly field at any step. */
-    const primary='<button class="btn auth-primary auth-send-code" id="su-send-code" data-act="signup-send-code" '+(validContact(contact)&&st<3?"":"hidden")+'>কোড পাঠান</button>'
-    +(st===3?'<button class="btn auth-primary auth-verify-code" data-act="signup-verify-code">কোড যাচাই করুন</button>':'')
-    +'<button class="btn auth-primary auth-signup-main" data-act="signup-create">সাইন আপ</button>';
+    /* Exact serial layout: 1 Name 2 Gmail/number 3 Code field,
+       below code field: Code পাঠান button, 4 Password, 5 Sign up,
+       6 below: Continue with Google. Code NEVER shown on screen. */
     body=authSteps(st)
     +'<div class="field auth-f1"><div class="pill-in"><input id="su-name" placeholder="আপনার নাম" autocomplete="name" value="'+esc(pending.name||"")+'"></div></div>'
     +'<div class="field auth-f2"><div class="pill-in"><input id="su-contact" placeholder="Gmail অথবা নম্বর" autocomplete="username" inputmode="email" value="'+esc(contact)+'"></div></div>'
-    +(st>=3&&ui.pendingCode?'<div class="codebox auth-codebox">কোড স্ক্রিনেই দেখানো হচ্ছে — Gmail/নম্বরে পাঠানো হয়নি<b>'+esc(ui.pendingCode||"")+'</b></div>':'')
-    +'<div class="field auth-f3"><div class="pill-in"><input id="su-code" inputmode="numeric" autocomplete="one-time-code" placeholder="যাচাই কোড" value="'+esc(pending.codeDraft||"")+'"></div></div>'
+    +'<div class="field auth-f3"><div class="pill-in"><input id="su-code" inputmode="numeric" autocomplete="one-time-code" placeholder="Gmail-এর যাচাই কোড" value="'+esc(pending.codeDraft||"")+'"></div></div>'
+    +(st>=3&&validEmail(contact)?'<p class="auth-code-sent">📩 কোড আপনার Gmail-এ পাঠানো হয়েছে স্যার — Gmail থেকে কোডটা উপরে বসান</p>':'')
+    +'<button class="btn auth-primary auth-send-code" id="su-send-code" data-act="signup-send-code" '+(validEmail(contact)?"":"hidden")+'>'+(st>=3?"আবার কোড পাঠান":"কোড পাঠান")+'</button>'
     +'<div class="field auth-f4"><div class="pill-in"><input id="su-pass" type="'+(ui.showPass?"text":"password")+'" placeholder="পাসওয়ার্ড" autocomplete="new-password" value="'+esc(pending.passDraft||"")+'"><button class="eye" data-act="toggle-pass" aria-label="পাসওয়ার্ড দেখান বা লুকান">'+(ui.showPass?"🙈":"👁️")+'</button></div></div>'
-    +primary
+    +'<button class="btn auth-primary auth-signup-main" data-act="signup-create">সাইন আপ</button>'
     +'<div class="or">অথবা</div>'
-    +'<button class="btn alt auth-secondary" data-act="auth-login">লগ ইন করুন</button>'
-    +'<p class="auth-switch">আগেই অ্যাকাউন্ট আছে? <button class="linkbtn" data-act="auth-login">লগ ইন</button></p>'
-    +(st>=3?'<p class="auth-back"><button class="linkbtn" data-act="signup-resend">নতুন কোড</button></p>':'');
+    +googleBtnHTML()
+    +'<p class="auth-switch">আগেই অ্যাকাউন্ট আছে? <button class="linkbtn" data-act="auth-login">লগ ইন</button></p>';
   }else{
     if(ui.authStep===1){
-      body='<h2>পাসওয়ার্ড রিসেট</h2><p class="sub">সাইন আপের Gmail অথবা নম্বর দিন</p>'
-      +'<div class="field"><div class="pill-in"><input id="fg-contact" placeholder="Gmail অথবা নম্বর" autocomplete="username" inputmode="email"></div></div>'
-      +'<button class="btn" data-act="forgot-step1">রিসেট কোড দেখান</button>'
+      body='<h2>পাসওয়ার্ড রিসেট</h2><p class="sub">সাইন আপের Gmail দিন — কোড Gmail-এ যাবে</p>'
+      +'<div class="field"><div class="pill-in"><input id="fg-contact" placeholder="Gmail" autocomplete="username" inputmode="email"></div></div>'
+      +'<button class="btn" data-act="forgot-step1">কোড পাঠান</button>'
       +'<p class="auth-switch">মনে পড়েছে? <button class="linkbtn" data-act="auth-login">লগ ইন করুন</button></p>';
     }else{
-      body='<h2>নতুন পাসওয়ার্ড</h2><p class="sub">কোড বসিয়ে পাসওয়ার্ড দিন</p>'
-      +'<div class="codebox">কোড স্ক্রিনেই দেখানো হচ্ছে — Gmail/নম্বরে পাঠানো হয়নি<b>'+esc(ui.pendingCode||"")+'</b></div>'
+      body='<h2>নতুন পাসওয়ার্ড</h2><p class="sub">📩 কোড Gmail-এ পাঠানো হয়েছে — Gmail থেকে কোডটা বসান স্যার</p>'
       +'<div class="field"><div class="pill-in"><input id="fg-code" inputmode="numeric" autocomplete="one-time-code" placeholder="৬ সংখ্যার কোড"></div></div>'
       +passField("fg-pass","নতুন পাসওয়ার্ড")
       +'<button class="btn" data-act="forgot-step2">পাসওয়ার্ড বদলান</button>'
@@ -2240,22 +2240,82 @@ function authHTML(){
     }
   }
   return '<div class="auth"><div class="auth-card"><div class="auth-logo">'+logoMark()+'<h1>MEX Tanim Esports</h1><p>পয়েন্ট টেবিল</p></div>'+body
-  +'<p class="auth-note">অ্যাকাউন্ট এই ব্রাউজারেই সেভ থাকে স্যার</p></div></div>';
+  +'<p class="auth-note">যাচাই কোড শুধু আপনার Gmail-এ যাবে স্যার</p></div></div>';
 }
-function makeCode(){return String(Math.floor(100000+Math.random()*900000))}
+
+/* ===== Supabase Auth (Gmail OTP + Google) — code only ever goes to Gmail ===== */
+const SB_URL="https://oqtkrunqyukexzalcacu.supabase.co";
+const SB_KEY="sb_publishable_iJOCOY7K0HBTJw3M4A0SgQ_M0NxtDlV";
+let sbSession=null;try{sbSession=JSON.parse(localStorage.getItem("mexpt_sb")||"null")}catch(e){}
+function sbSave(sess){sbSession=sess||null;try{sess?localStorage.setItem("mexpt_sb",JSON.stringify(sess)):localStorage.removeItem("mexpt_sb")}catch(e){}}
+async function sbFetch(path,opts){
+  opts=opts||{};const h=Object.assign({"apikey":SB_KEY,"Content-Type":"application/json"},opts.headers||{});
+  const r=await fetch(SB_URL+path,Object.assign({},opts,{headers:h}));
+  let data=null;try{data=await r.json()}catch(e){}
+  if(!r.ok){const msg=(data&&(data.msg||data.message||data.error_description||data.error))||("HTTP "+r.status);throw new Error(msg)}
+  return data;
+}
+function googleBtnHTML(){
+  return '<button class="btn alt auth-google" data-act="google-login"><span class="g-ic" aria-hidden="true"><svg viewBox="0 0 48 48" width="22" height="22"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-4.8C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 4.8C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg></span>Continue with Google</button>';
+}
+function googleLogin(){
+  const redirect=location.origin+location.pathname;
+  location.href=SB_URL+"/auth/v1/authorize?provider=google&redirect_to="+encodeURIComponent(redirect);
+}
+function sbLinkLocalUser(sbUser,nameHint){
+  const email=normalizeContact((sbUser&&sbUser.email)||"");
+  const meta=(sbUser&&sbUser.user_metadata)||{};
+  const name=nameHint||meta.full_name||meta.name||(email?email.split("@")[0]:"স্যার");
+  let u=email?findUserByContact(email):null;
+  if(!u){const salt=uid();u={id:uid(),name,email,contact:email,salt,passHash:"",avatar:meta.avatar_url||meta.picture||null,balance:0,plan:"free",planUntil:null,created:Date.now(),sbId:sbUser&&sbUser.id};db.users.push(u)}
+  else{u.sbId=sbUser&&sbUser.id;if(nameHint)u.name=nameHint;if(!u.avatar&&(meta.avatar_url||meta.picture))u.avatar=meta.avatar_url||meta.picture}
+  db.session=u.id;sessionStorage.removeItem("mexpt_session");saveDB();
+  return u;
+}
+async function sbSendOtp(email,name){
+  await sbFetch("/auth/v1/otp",{method:"POST",body:JSON.stringify({email,create_user:true,data:{name:name||""}})});
+}
+async function sbVerifyOtp(email,token){
+  const data=await sbFetch("/auth/v1/verify",{method:"POST",body:JSON.stringify({type:"email",email,token})});
+  if(data&&data.access_token)sbSave({access_token:data.access_token,refresh_token:data.refresh_token,user:data.user});
+  return data;
+}
+async function sbSetPassword(pass,name){
+  if(!sbSession||!sbSession.access_token)throw new Error("session নেই");
+  const data=await sbFetch("/auth/v1/user",{method:"PUT",headers:{"Authorization":"Bearer "+sbSession.access_token},body:JSON.stringify({password:pass,data:{name:name||""}})});
+  return data;
+}
+function sbErrToast(e,fallback){
+  const m=String((e&&e.message)||e||"");
+  if(/rate|too many|429/i.test(m))return toast("একটু পরে আবার কোড পাঠান স্যার");
+  if(/expired|invalid|otp|token/i.test(m))return toast("কোড মেলেনি বা মেয়াদ শেষ — Gmail দেখে আবার বসান স্যার");
+  if(/password/i.test(m))return toast("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন স্যার");
+  toast(fallback||"হয়নি স্যার, আবার চেষ্টা করুন");
+}
 function validEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
 function authSuccess(u,msg){
   mexManualAuthDone=true;
-  ui.pendingUser=null;ui.pendingCode=null;ui.authStep=1;ui.view="home";
+  ui.pendingUser=null;ui.authStep=1;ui.view="home";
   saveDB();render();toast(msg);
   setTimeout(()=>{try{window.dispatchEvent(new CustomEvent("mex-auth-success"))}catch(e){}},80);
 }
-function doLogin(){
+async function doLogin(){
   const contact=normalizeContact(document.getElementById("li-contact").value);
   const pass=document.getElementById("li-pass").value;
   const remember=document.getElementById("li-remember").checked;
+  if(validEmail(contact)){
+    try{
+      const data=await sbFetch("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:contact,password:pass})});
+      if(data&&data.access_token){
+        sbSave({access_token:data.access_token,refresh_token:data.refresh_token,user:data.user});
+        const u=sbLinkLocalUser(data.user);
+        if(!remember){db.session=null;sessionStorage.setItem("mexpt_session",u.id);saveDB()}
+        authSuccess(u,"আবার স্বাগতম, "+bnName(u.name)+" স্যার");return;
+      }
+    }catch(e){/* fall through to local account (phone / older local signup) */}
+  }
   const u=findUserByContact(contact);
-  if(!u||u.passHash!==hashStr(u.salt+pass)){toast("Gmail/নম্বর অথবা পাসওয়ার্ড ঠিক নয়");return}
+  if(!u||!u.passHash||u.passHash!==hashStr(u.salt+pass)){toast("Gmail/নম্বর অথবা পাসওয়ার্ড ঠিক নয়");return}
   if(remember){db.session=u.id;sessionStorage.removeItem("mexpt_session")}else{db.session=null;sessionStorage.setItem("mexpt_session",u.id)}
   authSuccess(u,"আবার স্বাগতম, "+bnName(u.name)+" স্যার");
 }
@@ -2276,53 +2336,80 @@ function signupNameNext(){
   ui.authStep=2;render();
   setTimeout(()=>{const el=document.getElementById("su-contact");if(el)el.focus()},60);
 }
-function signupSendCode(){
+async function signupSendCode(){
   const d=captureSignupDraft();const contact=d.contact;
   if(!d.name||d.name.length<2){ui.authStep=1;render();return toast("আগে নাম দিন স্যার")}
-  if(!validContact(contact))return toast("সঠিক Gmail অথবা নম্বর দিন");
-  if(findUserByContact(contact))return toast("এই Gmail/নম্বরে অ্যাকাউন্ট আছে, লগ ইন করুন");
-  ui.pendingUser=Object.assign({},d,{contact,email:contact,verified:false});
-  ui.pendingCode=makeCode();ui.pendingCodeContact=contact;ui.authStep=3;render();
-  setTimeout(()=>{const el=document.getElementById("su-code");if(el)el.focus()},60);
+  if(!validEmail(contact))return toast("কোড Gmail-এ যাবে স্যার — সঠিক Gmail দিন, অথবা নম্বর দিয়ে সরাসরি সাইন আপ করুন");
+  if(ui._otpBusy)return;ui._otpBusy=true;
+  try{
+    await sbSendOtp(contact,d.name);
+    ui.pendingUser=Object.assign({},d,{contact,email:contact,verified:false});
+    ui.pendingCodeContact=contact;ui.authStep=3;render();
+    toast("📩 কোড আপনার Gmail-এ পাঠানো হয়েছে স্যার");
+    setTimeout(()=>{const el=document.getElementById("su-code");if(el)el.focus()},60);
+  }catch(e){sbErrToast(e,"কোড পাঠানো যায়নি স্যার")}
+  ui._otpBusy=false;
 }
-function signupVerifyCode(){
-  const d=captureSignupDraft();const code=d.codeDraft;
-  if(!ui.pendingCode)return toast("আগে Gmail/নম্বর দিয়ে কোড পাঠান স্যার");
-  if(code!==ui.pendingCode)return toast("কোড মেলেনি, আবার দেখে বসান");
-  ui.pendingUser.verified=true;ui.authStep=4;render();
-  setTimeout(()=>{const el=document.getElementById("su-pass");if(el)el.focus()},60);
+async function signupVerifyCode(){
+  const d=captureSignupDraft();const code=(d.codeDraft||"").trim();
+  if(!ui.pendingCodeContact||ui.pendingCodeContact!==d.contact)return toast("আগে Gmail দিয়ে কোড পাঠান স্যার");
+  if(code.length<6)return toast("Gmail-এর ৬ সংখ্যার কোডটা বসান স্যার");
+  if(ui._otpBusy)return false;ui._otpBusy=true;
+  try{
+    const data=await sbVerifyOtp(d.contact,code);
+    ui.pendingUser.verified=true;ui.pendingUser.sbUser=data&&data.user;ui.authStep=4;render();
+    toast("✅ Gmail যাচাই হয়েছে স্যার — এখন পাসওয়ার্ড দিয়ে সাইন আপ করুন");
+    setTimeout(()=>{const el=document.getElementById("su-pass");if(el)el.focus()},60);
+    ui._otpBusy=false;return true;
+  }catch(e){sbErrToast(e,"কোড মেলেনি স্যার");ui._otpBusy=false;return false}
 }
-function signupCreate(){
+async function signupCreate(){
   const d=captureSignupDraft();const pass=d.passDraft;
   if(!d.name||d.name.length<2){ui.authStep=1;render();return toast("নাম দিন স্যার")}
   if(!validContact(d.contact)){ui.authStep=2;render();return toast("সঠিক Gmail অথবা নম্বর দিন")}
-  if(!ui.pendingCode||ui.pendingCodeContact!==d.contact){ui.authStep=2;render();return toast("আগে কোড পাঠান স্যার")}
-  if(!d.verified&&d.codeDraft===ui.pendingCode)d.verified=true;
-  if(!d.verified){ui.authStep=3;render();return toast("আগে কোড যাচাই করুন স্যার")}
   if(pass.length<6)return toast("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন");
-  if(findUserByContact(ui.pendingUser.contact))return toast("এই Gmail/নম্বরে অ্যাকাউন্ট আছে, লগ ইন করুন");
+  if(validEmail(d.contact)){
+    /* Gmail: code must come from Gmail — verify first (never shown on screen) */
+    if(!d.verified){
+      if(!ui.pendingCodeContact||ui.pendingCodeContact!==d.contact){ui.authStep=3;render();return toast("আগে ‘কোড পাঠান’ চাপুন স্যার — কোড Gmail-এ যাবে")}
+      const ok=await signupVerifyCode();if(!ok)return;
+    }
+    try{await sbSetPassword(pass,d.name)}catch(e){return sbErrToast(e,"পাসওয়ার্ড সেট হয়নি স্যার")}
+    const sbUser=(ui.pendingUser&&ui.pendingUser.sbUser)||(sbSession&&sbSession.user)||{email:d.contact};
+    const u=sbLinkLocalUser(sbUser,d.name);
+    const salt=uid();u.salt=salt;u.passHash=hashStr(salt+pass);saveDB();
+    authSuccess(u,"অ্যাকাউন্ট তৈরি হয়েছে স্যার 🎉");return;
+  }
+  /* Phone number: manual local account, no code anywhere */
+  if(findUserByContact(d.contact))return toast("এই নম্বরে অ্যাকাউন্ট আছে, লগ ইন করুন");
   const salt=uid();
-  const u={id:uid(),name:ui.pendingUser.name,email:ui.pendingUser.contact,contact:ui.pendingUser.contact,salt,passHash:hashStr(salt+pass),avatar:null,balance:0,plan:"free",planUntil:null,created:Date.now()};
+  const u={id:uid(),name:d.name,email:d.contact,contact:d.contact,salt,passHash:hashStr(salt+pass),avatar:null,balance:0,plan:"free",planUntil:null,created:Date.now()};
   db.users.push(u);db.session=u.id;sessionStorage.removeItem("mexpt_session");
   authSuccess(u,"অ্যাকাউন্ট তৈরি হয়েছে স্যার 🎉");
 }
-function forgotStep1(){
+async function forgotStep1(){
   const contact=normalizeContact(document.getElementById("fg-contact").value);
-  const u=findUserByContact(contact);
-  if(!u)return toast("এই Gmail/নম্বরে অ্যাকাউন্ট পাওয়া যায়নি");
-  ui.pendingUser={contact,email:contact};ui.pendingCode=makeCode();ui.authStep=2;render();
+  if(!validEmail(contact))return toast("রিসেট কোড Gmail-এ যাবে স্যার — সঠিক Gmail দিন");
+  try{
+    await sbSendOtp(contact,"");
+    ui.pendingUser={contact,email:contact};ui.pendingCodeContact=contact;ui.authStep=2;render();
+    toast("📩 কোড আপনার Gmail-এ পাঠানো হয়েছে স্যার");
+  }catch(e){sbErrToast(e,"কোড পাঠানো যায়নি স্যার")}
 }
-function forgotStep2(){
+async function forgotStep2(){
   const code=document.getElementById("fg-code").value.trim();
   const pass=document.getElementById("fg-pass").value;
-  if(code!==ui.pendingCode)return toast("কোড মেলেনি");
+  if(code.length<6)return toast("Gmail-এর ৬ সংখ্যার কোডটা বসান স্যার");
   if(pass.length<6)return toast("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন");
-  const u=findUserByContact(ui.pendingUser.contact||ui.pendingUser.email);
-  if(!u)return toast("অ্যাকাউন্ট পাওয়া যায়নি");
-  u.salt=uid();u.passHash=hashStr(u.salt+pass);saveDB();
-  ui.pendingUser=null;ui.pendingCode=null;ui.authStep=1;ui.authMode="login";render();toast("পাসওয়ার্ড বদলেছে, লগ ইন করুন স্যার");
+  try{
+    const data=await sbVerifyOtp(ui.pendingUser.contact,code);
+    await sbSetPassword(pass,"");
+    const u=sbLinkLocalUser((data&&data.user)||{email:ui.pendingUser.contact});
+    const salt=uid();u.salt=salt;u.passHash=hashStr(salt+pass);saveDB();
+    ui.pendingUser=null;ui.authStep=1;ui.authMode="login";render();toast("পাসওয়ার্ড বদলেছে, লগ ইন করুন স্যার");
+  }catch(e){sbErrToast(e,"কোড মেলেনি স্যার")}
 }
-function logout(){mexManualAuthDone=false;db.session=null;sessionStorage.removeItem("mexpt_session");ui.ownerAuthed=false;saveDB();ui.view="home";ui.authMode="login";ui.authStep=1;render();toast("লগ আউট হয়েছে স্যার")}
+function logout(){mexManualAuthDone=false;sbSave(null);db.session=null;sessionStorage.removeItem("mexpt_session");ui.ownerAuthed=false;saveDB();ui.view="home";ui.authMode="login";ui.authStep=1;render();toast("লগ আউট হয়েছে স্যার")}
 function categoriesHTML(){return '<button class="cat-row hot" data-act="my-tours"><span class="cat-num">🏟️</span><span class="cat-ic">🏆</span><span class="cat-tx"><b>আমার টুর্নামেন্ট</b><small>ছোট সিরিয়াল লিস্ট</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row hot" style="animation-delay:0ms" data-act="magic-open"><span class="cat-num">০১</span><span class="cat-ic">🤖</span><span class="cat-tx"><b>এআই ম্যাজিক পয়েন্ট টেবিল</b><small>টিম তালিকা + ২ স্ক্রিনশট দিন</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row hot" style="animation-delay:70ms" data-act="pshot-open"><span class="cat-num">০২</span><span class="cat-ic">🖼️</span><span class="cat-tx"><b>প্লেয়ার স্ক্রিনশট PT</b><small>হোস্ট ভুললে টিমের স্ক্রিনশট</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row hot" style="animation-delay:140ms" data-act="fixer-open"><span class="cat-num">০৩</span><span class="cat-ic">🧠</span><span class="cat-tx"><b>অটো অল প্রবলেম ফিক্সার</b><small>AI সব সমস্যা ঠিক করবে</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:280ms" data-act="nav" data-view="tables"><span class="cat-num">০৪</span><span class="cat-ic">🏆</span><span class="cat-tx"><b>পয়েন্ট টেবিল</b><small>স্ট্যান্ডিং পোস্টার ডাউনলোড/শেয়ার</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:350ms" data-act="nav" data-view="wallet"><span class="cat-num">০৫</span><span class="cat-ic">💳</span><span class="cat-tx"><b>ওয়ালেট</b><small>ব্যালেন্স ও প্রিমিয়াম প্ল্যান</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:420ms" data-act="nav" data-view="profile"><span class="cat-num">০৬</span><span class="cat-ic">👤</span><span class="cat-tx"><b>প্রোফাইল</b><small>অ্যাকাউন্ট, ব্যাকআপ ও সেটিংস</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:490ms" data-act="support-open"><span class="cat-num">০৭</span><span class="cat-ic">🛟</span><span class="cat-tx"><b>সাপোর্ট</b><small>ডেভেলপারের সাথে যোগাযোগ</small></span><span class="cat-arrow">→</span></button>'+'';}
 /* ================= Shell ================= */
 function shellHTML(inner){
@@ -3950,8 +4037,8 @@ const FIXER_KB=[
   s:"সমান হলে <b>জয় → কিল → পজিশন পয়েন্ট → শেষ ম্যাচ</b>।",
   acts:[["🏆 টেবিল দেখুন","tables"]]},
  {k:["লগ ইন","login","পাসওয়ার্ড","password","অ্যাকাউন্ট","account","signup","সাইন আপ","google","dhukte parchi na","ঢুকতে পারছি না"],
-  a:"<b>লগ ইন স্যার:</b>\n১) Gmail/পাসওয়ার্ড ঠিক দিন, “মনে রাখুন” চালু রাখুন।\n২) নতুন হলে অ্যাকাউন্ট খুলুন — কোড স্ক্রিনেই দেখাবে।\n৩) ভুলে গেলে “পাসওয়ার্ড ভুলে গেছেন?” থেকে রিসেট করুন।",
-  s:"Gmail/পাসওয়ার্ড ঠিক দিন; নতুন হলে অ্যাকাউন্ট খুলুন, কোড স্ক্রিনেই আসবে।",
+  a:"<b>লগ ইন স্যার:</b>\n১) Gmail/পাসওয়ার্ড ঠিক দিন, “মনে রাখুন” চালু রাখুন।\n২) নতুন হলে অ্যাকাউন্ট খুলুন — কোড আপনার Gmail-এ যাবে।\n৩) ভুলে গেলে “পাসওয়ার্ড ভুলে গেছেন?” থেকে রিসেট করুন।",
+  s:"Gmail/পাসওয়ার্ড ঠিক দিন; নতুন হলে অ্যাকাউন্ট খুলুন, কোড Gmail-এ আসবে।",
   acts:[["👤 প্রোফাইল","profile"],["🛟 সাপোর্ট","support"]]},
  {k:["ওয়ালেট","wallet","ব্যালেন্স","balance","প্রিমিয়াম","premium","পেমেন্ট","payment","bkash","nagad","taka pathabo","টাকা পাঠাবো"],
   a:"<b>ওয়ালেট স্যার:</b> পরিমাণ বেছে bKash/Nagad/Rocket-এ পাঠিয়ে নম্বর + লেনদেন আইডি জমা দিন।\nমালিক অনুমোদন করলেই <b>ব্যালেন্স যোগ</b> হবে।",
@@ -4811,11 +4898,11 @@ document.addEventListener("click",async e=>{
     case "signup-send-code":signupSendCode();break;
     case "signup-verify-code":signupVerifyCode();break;
     case "signup-create":signupCreate();break;
-    case "signup-resend":captureSignupDraft();ui.pendingCode=makeCode();ui.pendingUser.verified=false;render();break;
+    case "signup-resend":signupSendCode();break;
     case "auth-back":ui.authStep=Math.max(1,ui.authStep-1);render();break;
     case "forgot-step1":forgotStep1();break;
     case "forgot-step2":forgotStep2();break;
-    case "google-info":infoBox("Google দিয়ে চালিয়ে যান",'<div class="info-pills"><div class="info-pill note"><b>Google লগ ইন এখনো চালু হয়নি স্যার</b></div><div class="info-pill"><span>এখন</span><b>Gmail ও পাসওয়ার্ডে লগ ইন করুন</b></div></div>');break;
+case "google-login":case "google-info":googleLogin();break;
     case "download-app":downloadApp();break;
     case "logout":logout();break;
     case "nav":closeModal();ui.view=el.dataset.view;render();window.scrollTo({top:0});break;
@@ -5056,7 +5143,7 @@ document.addEventListener("input",e=>{
   if(e.target.id==="su-contact"||e.target.id==="su-name"||e.target.id==="su-code"||e.target.id==="su-pass"){
     captureSignupDraft();
     const b=document.getElementById("su-send-code");
-    if(b&&ui.authStep<3)b.hidden=!validContact(document.getElementById("su-contact").value);
+    if(b)b.hidden=!validEmail(normalizeContact(document.getElementById("su-contact").value));
     const nameOk=(document.getElementById("su-name").value.trim().length>=2);
     const contactOk=validContact(document.getElementById("su-contact").value);
     const cur=ui.authStep>=3?ui.authStep:(contactOk?2:(nameOk?2:1));
@@ -5085,6 +5172,28 @@ document.addEventListener("input",e=>{
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){if(magic)magicClose();else closeModal()}
 });
+/* Google OAuth return: #access_token=... -> session -> success -> guide */
+(function(){
+  try{
+    var h=location.hash||"";
+    if(h.indexOf("access_token=")>-1){
+      var q=new URLSearchParams(h.slice(1));
+      var at=q.get("access_token"),rt=q.get("refresh_token");
+      history.replaceState(null,"",location.pathname+location.search);
+      if(at){
+        sbSave({access_token:at,refresh_token:rt,user:null});
+        sbFetch("/auth/v1/user",{method:"GET",headers:{"Authorization":"Bearer "+at}}).then(function(user){
+          sbSave({access_token:at,refresh_token:rt,user:user});
+          var u=sbLinkLocalUser(user);
+          authSuccess(u,"আবার স্বাগতম, "+bnName(u.name)+" স্যার");
+        }).catch(function(){toast("Google লগ ইন হয়নি স্যার, আবার চেষ্টা করুন")});
+      }
+    }else if(h.indexOf("error")>-1){
+      history.replaceState(null,"",location.pathname+location.search);
+      setTimeout(function(){toast("Google লগ ইন বাতিল হয়েছে স্যার")},600);
+    }
+  }catch(e){}
+})();
 render();
 </script>
 
@@ -6355,5 +6464,44 @@ body.ui-in .auth-logo .mex-logo-img{animation:logoSlideIn .65s cubic-bezier(.2,.
 .auth .auth-switch{color:#2c5226!important}
 .auth .linkbtn{background:#ffffff!important;border:2px solid #8fbf7d!important;border-radius:999px!important;padding:4px 14px!important;box-shadow:0 5px 12px rgba(46,94,32,.20)!important}
 </style>
+
+<style id="mex-gmail-otp-google">
+/* Serial: Gmail OTP (code only in Gmail, never on screen) + Continue with Google */
+.auth-code-sent{margin:0 4px 16px!important;text-align:center;color:#245c12;font-weight:800;font-size:13.5px;line-height:1.5;background:#ffffff;border:2px solid #8fbf7d;border-radius:18px;padding:10px 14px;box-shadow:0 8px 18px rgba(46,94,32,.20)}
+.auth .btn.auth-send-code{margin:0 0 26px!important}
+.auth .btn.auth-google{width:100%!important;min-height:62px!important;margin:0 0 16px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:12px!important;background:#ffffff!important;color:#173d0b!important;border:2px solid #6fae5c!important;border-radius:999px!important;font-size:16.5px!important;font-weight:850!important;box-shadow:0 10px 22px rgba(46,94,32,.28)!important;animation:mexFieldIn .55s 1.4s cubic-bezier(.2,.9,.25,1) both!important}
+.auth .btn.auth-google .g-ic{display:inline-flex;flex:0 0 auto}
+.auth .codebox{display:none!important}
+</style>
+<style id="mex-page-isolation-inert">
+/* Page isolation: new page opaque, previous page hidden + inert (no visible/working
+   elements behind), smooth transform/opacity only, no blur lag. Guide demo excepted. */
+.magic-bg,.modal-bg{position:fixed!important;inset:0!important;z-index:9000;background:linear-gradient(165deg,#ffffff,#eef7e8)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overscroll-behavior:contain}
+body.mex-page-open #app,body.mex-page-open .fixer-fab,body.mex-page-open .support-fab{visibility:hidden!important;pointer-events:none!important}
+body.guide-open.mex-page-open #app{visibility:visible!important;pointer-events:auto!important}
+.modal,.magic-wrap{animation:pmPop .26s cubic-bezier(.2,.9,.25,1) both!important}
+.wrap>*{animation-duration:.26s!important}
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+</style>
+<script id="mex-page-isolation-inert-js">
+(function(){
+  function sync(){
+    var open=!!document.querySelector('.magic-bg,.modal-bg');
+    document.body.classList.toggle('mex-page-open',open);
+    var app=document.getElementById('app');
+    if(app){
+      var guide=document.body.classList.contains('guide-open');
+      if(open&&!guide){app.setAttribute('inert','');app.setAttribute('aria-hidden','true');}
+      else{app.removeAttribute('inert');app.removeAttribute('aria-hidden');}
+    }
+    document.querySelectorAll('.fixer-fab,.support-fab').forEach(function(b){
+      if(open){b.setAttribute('inert','');}else{b.removeAttribute('inert');}
+    });
+  }
+  new MutationObserver(function(){requestAnimationFrame(sync)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  sync();
+})();
+</script>
+<!-- mex-gmail-otp-google-isolation -->
 </body>
 </html>
