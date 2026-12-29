@@ -1454,6 +1454,30 @@ body.ui-in .create-cta{animation-delay:.1s}body.ui-in .cat-head{animation-delay:
 @keyframes supRise{from{opacity:0;transform:translate3d(0,20px,0) scale(.97)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
 @media(max-width:430px){.support-fab .sf-ic,.support-fab .sf-ic .sup-svg{width:32px;height:32px}.sup-head-ic{flex-basis:58px;width:58px;height:58px}.sup-head-ic .sup-svg{width:42px;height:42px}.sup-head h3{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.support-fab .sf-ic,.sup-head,.sup-sub,.sup-close,.sup-head-ic .sup-svg,.sup-head-ic::before,.sup-head-ic::after,.modal-bg.support-pop,.modal-bg.support-pop .modal,.modal-bg.support-pop .sup-row{animation:none!important;will-change:auto}}
+
+/* ===== Fixer popup: one phone-ratio page, nothing cut (2026-12-29) =====
+   Header + all tool chips + chat + input visible together; only the chat
+   area scrolls internally. Extra intro paragraphs removed. */
+.modal-bg.fixer-pop-bg{align-items:center;justify-content:center;padding:10px}
+.modal-bg.fixer-pop-bg .modal{width:100%;max-width:430px;height:calc(100dvh - 20px);max-height:calc(100dvh - 20px);border-radius:20px;padding:14px;overflow:hidden;display:flex;flex-direction:column}
+.modal-bg.fixer-pop-bg .modal:before{display:none}
+.fixer-pop{display:flex;flex-direction:column;flex:1;min-height:0;height:100%}
+.fixer-pop .fixer-head{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex:0 0 auto}
+.fixer-pop .fixer-brain-wrap{flex:0 0 48px;width:48px;height:48px}
+.fixer-pop .fixer-brain{width:48px;height:48px}
+.fixer-pop .fixer-ring{inset:-2px}
+.fixer-pop .fixer-head h3{flex:1;min-width:0;margin:0;font-size:17px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fixer-close{flex:0 0 40px;width:40px;height:40px;border-radius:12px;border:1.5px solid #d9e8cf;background:#eef6e9;color:#2f6b16;font-size:17px;font-weight:800;cursor:pointer;display:grid;place-items:center;padding:0}
+.fixer-close:active{transform:scale(.93)}
+.fixer-pop .fixer-chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px;flex:0 0 auto}
+.fixer-pop .fixer-chip{min-height:40px;padding:7px 8px;font-size:12.5px;line-height:1.3;border-radius:14px;width:100%}
+.fixer-pop .fixer-chat{flex:1;min-height:72px;max-height:none;overflow-y:auto;margin:0 0 10px;padding:11px;overscroll-behavior:contain}
+.fixer-pop .fixer-msg{padding:10px 12px;font-size:13.5px;line-height:1.55}
+.fixer-pop .fixer-inputrow{flex:0 0 auto;align-items:center}
+.fixer-pop .fixer-inputrow .inp{height:46px;min-height:46px}
+.fixer-pop .fixer-inputrow .iconbtn{width:46px;height:46px;flex:0 0 46px}
+.fixer-pop .fixer-send{min-height:46px;padding:9px 14px;white-space:nowrap}
+@media(max-height:640px){.fixer-pop .fixer-brain-wrap{flex-basis:40px;width:40px;height:40px}.fixer-pop .fixer-brain{width:40px;height:40px}.fixer-pop .fixer-head h3{font-size:15.5px}.fixer-pop .fixer-chip{min-height:34px;font-size:11.5px;padding:5px 6px}.fixer-pop .fixer-head{margin-bottom:7px}.fixer-pop .fixer-chips{margin-bottom:7px}.fixer-pop .fixer-chat{margin-bottom:7px;padding:9px}}
 </style>
 </head>
 <body>
@@ -3719,21 +3743,19 @@ function fixerAsk(q){
 }
 function fixerHTML(){
   return '<div class="fixer-pop"><div class="fixer-head">'+fixerBrainSVG()
-  +'<span><h3>🧠 অটো অল প্রবলেম ফিক্সার</h3><p class="mut">অটোমেটিক যেকোনো সমস্যা এআই-এর মাধ্যমে সমাধান হবে স্যার</p></span></div>'
-  +'<p class="mut" style="line-height:1.65">আমার ব্রেইনে আছে পয়েন্ট টেবিল তৈরি, Free Fire টুর্নামেন্টের সব নিয়ম আর ওয়েবসাইটের সব সমস্যার সমাধান বস। সমস্যা লিখুন বা বলুন — ধাপে ধাপে সমাধান আর সরাসরি বাটন দিয়ে দেব।</p>'
+  +'<h3>অটো অল প্রবলেম ফিক্সার</h3>'
+  +'<button class="fixer-close" data-act="close-modal" aria-label="বন্ধ করুন" title="বন্ধ করুন">✕</button></div>'
   +'<div class="fixer-chips">'+FIXER_CHIPS.map(c=>'<button class="fixer-chip" data-act="fixer-chip" data-q="'+esc(c[1])+'">'+c[0]+"</button>").join("")+"</div>"
   +'<div class="fixer-chat" id="fixer-chat"></div>'
-  +'<div class="fixer-inputrow"><input class="inp" id="fixer-input" placeholder="সমস্যা লিখুন স্যার... (বাংলা / Banglish / English)">'
-  +'<button class="iconbtn" data-act="fixer-mic" title="ভয়েসে বলুন">🎤</button>'
-  +'<button class="btn primary small fixer-send" data-act="fixer-send">পাঠান ➤</button></div>'
-  +'<button class="btn ghost" data-act="close-modal" style="margin-top:12px">বন্ধ করুন ✕</button></div>';
+  +'<div class="fixer-inputrow"><input class="inp" id="fixer-input" placeholder="সমস্যা লিখুন স্যার...">'
+  +'<button class="iconbtn" data-act="fixer-mic" title="ভয়েসে বলুন" aria-label="ভয়েসে বলুন">🎤</button>'
+  +'<button class="btn primary small fixer-send" data-act="fixer-send">পাঠান ➤</button></div></div>';
 }
 function fixerOpen(){
   if(!fixerMsgs.length){
-    fixerMsgs=[{who:"ai",html:"আসসালামু আলাইকুম স্যার 🥰 আমি <b>অটো অল প্রবলেম ফিক্সার</b> বস।\nযেকোনো সমস্যা বলুন — পয়েন্ট টেবিল, টুর্নামেন্টের নিয়ম, স্ক্যান, টিম, পোস্টার, ওয়ালেট, সব সমাধান আমার ব্রেইনে আছে।\nনিচের অপশন চাপুন, লিখুন, বা 🎤 মাইকে বলুন স্যার।",
-      acts:[["🔍 আমার সমস্যা নিজে খুঁজে দাও","diagnose"]]}];
+    fixerMsgs=[{who:"ai",html:"আসসালামু আলাইকুম স্যার 🥰 সমস্যা বলুন বস — উপরের অপশন চাপুন, লিখুন, বা 🎤 মাইকে বলুন।"}];
   }
-  openModal(fixerHTML());fixerRenderChat();
+  openModal(fixerHTML());const fbg=document.querySelector("#modal-root .modal-bg");if(fbg)fbg.classList.add("fixer-pop-bg");fixerRenderChat();
   const inp=document.getElementById("fixer-input");
   if(inp)inp.addEventListener("keydown",e=>{if(e.key==="Enter"){fixerAsk(inp.value);inp.value=""}});
 }
