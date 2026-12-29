@@ -1841,10 +1841,12 @@ function playerTeamName(players){
   return name||"নতুন টিম";
 }
 function suggestTeamName(players){return playerTeamName(players)}
-function buildTeamsFromSquads(rows,makeId){
-  const created=[];
+function buildTeamsFromSquads(rows,makeId,existing){
+  const created=[];const takenNames=new Set((existing||[]).map(t=>normalizeIGN(t.name||"")));
   (rows||[]).filter(r=>r.unmatched&&(r.players||[]).length).forEach(row=>{
-    const name=String(row.suggestedName||"").trim()||suggestTeamName(row.players);
+    let name=String(row.suggestedName||"").trim()||suggestTeamName(row.players);
+    if(takenNames.has(normalizeIGN(name)))name=name+" #"+row.rank;
+    takenNames.add(normalizeIGN(name));
     const team={id:makeId(),name,logo:null,
       players:(row.players||[]).map(p=>({name:p.name,kills:0})),
       fromScreenshot:true};
@@ -1860,16 +1862,36 @@ function matchSquadsToTeams(squads,teams){
       let best=0,bestListed="",bestShot="";
       (team.players||[]).forEach(lp=>{
         (sq.players||[]).forEach(sp=>{
-          const s=ignScore(lp.name,sp.name);
-          if(s>best){best=s;bestListed=lp.name;bestShot=sp.name}
+          const sc=ignScore(lp.name,sp.name);
+          if(sc>best){best=sc;bestListed=lp.name;bestShot=sp.name}
         });
       });
       let evidence=0;
-      (team.players||[]).forEach(lp=>{if((sq.players||[]).some(sp=>ignScore(lp.name,sp.name)>=IGN_MATCH_THRESHOLD))evidence++});
-      if(best>=IGN_MATCH_THRESHOLD)candidates.push({si,teamId:team.id,score:best,evidence,listed:bestListed,shot:bestShot});
+      (team.players||[]).forEach(lp=>{if((sq.players||[]).some(sp=>ignScore(lp.name,sp.name)>=80))evidence++});
+      // Team-name evidence: IGN clan prefix == team name (IFR-..., EC-..., TLC-...)
+      let nameEvidence=0;
+      const tn=normalizeIGN(team.name||"");
+      if(tn.length>=2&&(sq.players||[]).some(sp=>{const n=normalizeIGN(sp.name);return n.startsWith(tn)&&n.length>tn.length}))nameEvidence=1;
+      // Clan-prefix evidence: listed "SPT SAMPOD" identifies SPT.* squad
+      // even when neither listed player is in the screenshot.
+      let prefixEvidence=0;
+      const prefixes=new Set();
+      (team.players||[]).forEach(lp=>{
+        const m=String(lp.name||"").trim().match(/^([A-Za-z]{2,5})[\s.\-_]/);
+        if(m)prefixes.add(m[1].toLowerCase());
+      });
+      prefixes.forEach(pre=>{
+        const n=(sq.players||[]).filter(sp=>normalizeIGN(sp.name).startsWith(pre)).length;
+        if(n>=2)prefixEvidence=Math.max(prefixEvidence,n);
+      });
+      const composite=best+evidence*18+nameEvidence*12+prefixEvidence*14;
+      // One weak fuzzy hit must not steal a team; two listed players or a
+      // strong hit or clan-prefix evidence is required.
+      if(best>=80||evidence>=2||(best>=65&&nameEvidence)||prefixEvidence>=2)
+        candidates.push({si,teamId:team.id,score:Math.max(best,prefixEvidence>=2?82:0),composite,evidence:evidence+(prefixEvidence>=2?1:0),listed:bestListed,shot:bestShot});
     });
   });
-  candidates.sort((a,b)=>b.score-a.score||(b.evidence||0)-(a.evidence||0));
+  candidates.sort((a,b)=>b.composite-a.composite||b.evidence-a.evidence||b.score-a.score);
   const usedSquad=new Set(),usedTeam=new Set(),assign={};
   candidates.forEach(c=>{
     if(usedSquad.has(c.si)||usedTeam.has(c.teamId))return;
@@ -1883,9 +1905,6 @@ function matchSquadsToTeams(squads,teams){
       unmatched:!a};
   });
   const absent=(teams||[]).filter(t=>!usedTeam.has(t.id));
-  // Blank-player listed team (e.g. DIPC ESPORTS): suggest the remaining
-  // unmatched squad only when counts line up. Never silently assign —
-  // the user confirms in review.
   const blankTeams=absent.filter(t=>!(t.players||[]).length);
   const unmatchedRows=rows.filter(r=>r.unmatched&&(r.players||[]).length);
   if(blankTeams.length&&blankTeams.length===unmatchedRows.length){
@@ -1893,7 +1912,7 @@ function matchSquadsToTeams(squads,teams){
   }
   return {rows,absent};
 }
-function selfCorrectSquads(squads){
+function selfCorrectSquads(squads,teams){
   const corrections=[],warnings=[],byRank={};
   (squads||[]).forEach(sq=>{
     const rank=Number(sq.rank)||0;
@@ -1908,8 +1927,9 @@ function selfCorrectSquads(squads){
   });
   const out=Object.values(byRank).sort((a,b)=>a.rank-b.rank);
   out.forEach(sq=>{
-    if(sq.players.length>4){warnings.push("#"+sq.rank+"-এ ৪-এর বেশি খেলোয়াড় পড়া গেছে — সেরা ৪ কিল রাখা হয়েছে, রিভিউ করুন");
-      sq.players=sq.players.slice().sort((a,b)=>b.kills-a.kills).slice(0,4)}
+    if(sq.players.length>4){warnings.push("#"+sq.rank+"-এ ৪-এর বেশি খেলোয়াড় পড়া গেছে — টিম তালিকার খেলোয়াড় আগে রেখে ৪ জন রাখা হয়েছে, রিভিউ করুন");
+      const listedScore=pl=>Math.max(0,...((teams||[]).flatMap(t=>(t.players||[]).map(lp=>ignScore(lp.name,pl.name)))));
+      sq.players=sq.players.slice().sort((a,b)=>(listedScore(b)-listedScore(a))||((b.votes||1)-(a.votes||1))||(b.kills-a.kills)).slice(0,4)}
     if(sq.players.length<4)warnings.push("#"+sq.rank+"-এ মাত্র "+sq.players.length+" খেলোয়াড় পড়া গেছে — কিল দেখুন");
     sq.players.forEach(pl=>{if((Number(pl.kills)||0)<0){pl.kills=0;corrections.push("#"+sq.rank+" কিল ০ ধরা হয়েছে: "+pl.name)}});
   });
@@ -1922,9 +1942,11 @@ function autoFallbackTeams(rows,makeId){
   // CRITICAL fallback, automatic by default: never block the point table.
   // Unmatched squad -> team named by one player's IGN, all 4 IGNs stored.
   // Rows with a blank-player suggested team wait for user confirm instead.
-  const created=[];
+  const created=[];const takenNames=new Set((rows||[]).filter(r=>r.teamId).map(r=>normalizeIGN(r.suggestedName||"")));
   (rows||[]).filter(r=>r.unmatched&&(r.players||[]).length&&!r.suggestedTeamId).forEach(row=>{
-    const name=String(row.suggestedName||"").trim()||playerTeamName(row.players);
+    let name=String(row.suggestedName||"").trim()||playerTeamName(row.players);
+    if(takenNames.has(normalizeIGN(name)))name=name+" #"+row.rank;
+    takenNames.add(normalizeIGN(name));
     const team={id:makeId(),name,logo:null,
       players:(row.players||[]).map(pl=>({name:pl.name,kills:0})),
       fromScreenshot:true,autoNamed:true};
@@ -1937,7 +1959,7 @@ function autoFallbackTeams(rows,makeId){
 }
 function verifyMatch(squads,teams,rules){
   const r=rules||DEFAULT_RULES;
-  const fixed=selfCorrectSquads(squads);
+  const fixed=selfCorrectSquads(squads,teams);
   const matched=matchSquadsToTeams(fixed.squads,teams);
   matched.corrections=fixed.corrections.slice();
   matched.warnings=fixed.warnings.slice();
@@ -1973,53 +1995,111 @@ function verifyMatch(squads,teams,rules){
 /* ---------- Result screenshot OCR text parser + 2-ss merge ---------- */
 function cleanShotName(s){
   return String(s||"")
-    .replace(/^(?:eliminations|elimination|eliminatio|eliminati|eliminat|elimina|elimin|elimi|elim)(?![a-z])/i,"")
+    .replace(/^(?:eliminations?|elimination|eliminatio|eliminati|eliminat|elimina|elimin|elimi|elim|kills?|rank|player|players|team|name|কিলস|কিল)(?![a-z])/i,"")
+    .replace(/\b(?:eliminations?|kills?)\s*:?\s*$/i,"")
     .replace(/^(?:#?\d{1,2}[\s.:)\-]*)+/,"")
-    .replace(/^[\s\-–—•·:;,.|/\\]+/,"").replace(/[\s\-–—•·:;,|/\\]+$/,"").trim();
+    .replace(/^[\s\-–—•·:;,.|/\\"'`]+/,"").replace(/[\s\-–—•·:;,|/\\"'`]+$/,"").trim();
+}
+function isGarbageShotName(name){
+  const n=normalizeIGN(name);
+  return !n||n.length<2||/^(eliminations?|elimination|eliminatio|kills?|kill|rank|player|players|team|name|freefire|back|booyah|কিলস|কিল)$/.test(n);
 }
 function parseResultText(text){
   const byRank={};let currentRank=null;
-  const markerRe=/(\d{1,2})\s*(?:কিলস|কিল|kills?|eliminations|elimination|eliminatio|eliminati|eliminat|elimina|elimin|elimi|elim)(?![a-z])/gi;
-  String(text||"").split(/\r?\n/).forEach(raw=>{
+  const bnDigits="০১২৩৪৫৬৭৮৯";
+  let src=String(text||"").replace(/[০-৯]/g,d=>bnDigits.indexOf(d));
+  // JSON-ish cloud output: {"rank":1,"name":"X","kills":5}
+  src=src.replace(/"rank"\s*:\s*(1[0-2]|[1-9])/gi,"\nRank $1\n")
+         .replace(/"name"\s*:\s*"([^"]+)"\s*,\s*"kills"\s*:\s*(\d{1,2})/gi,"$1 $2 Eliminations")
+         .replace(/[{}\[\]"]/g," ");
+  const markerWord="(?:কিলস|কিল|kills?|eliminations|elimination|eliminatio|eliminati|eliminat|elimina|elimin|elimi|elim)";
+  const markerRe=new RegExp("(\\d{1,2}|[OoIl|Ss])\\s*"+markerWord+"(?![a-z])","gi");
+  const digitFix=v=>/^\d+$/.test(v)?Number(v):({o:0,O:0,I:1,l:1,"|":1,S:5,s:5}[v]||0);
+  const ensureRank=explicit=>{
+    if(explicit){currentRank=explicit;return}
+    if(!currentRank)currentRank=1;
+    // Squad already full and more players follow with no rank heading:
+    // advance to next unused rank (gold 1-3 rank numerals often unread).
+    if(byRank[currentRank]&&byRank[currentRank].players.length>=4){
+      let nxt=currentRank+1;while(nxt<=12&&byRank[nxt]&&byRank[nxt].players.length>=4)nxt++;
+      if(nxt<=12)currentRank=nxt;
+    }
+  };
+  const addEntries=(entries,explicit)=>{
+    const clean=entries.filter(e=>e&&!isGarbageShotName(e.name));
+    if(!clean.length)return;
+    ensureRank(explicit);
+    if(!byRank[currentRank])byRank[currentRank]={rank:currentRank,players:[]};
+    clean.forEach(e=>addShotPlayer(byRank[currentRank].players,e));
+  };
+  src.split(/\r?\n/).forEach(raw=>{
     let line=raw.trim();
     if(!line)return;
+    if(/^[\s|:\-]+$/.test(line))return; // markdown table separator
     if(/free\s*fire/i.test(line)&&line.length<24)return;
     line=line.replace(/ফিরে যান/g,"").replace(/\bBACK\b/g,"").trim();
-    // Unglue OCR text: "1EliminationsTNX-MONSTER" -> "1 Eliminations TNX-MONSTER"
     line=line.replace(/([Ee]liminations|[Ee]limination|[Ee]liminatio|[Ee]liminati|[Ee]liminat|[Ee]limina|[Ee]limin|[Ee]limi|[Ee]lim|কিলস|কিল|[Kk]ills?)(?=[A-Z0-9])/g,"$1 ");
-    const rm=line.match(/^#?\s*(1[0-2]|[1-9])\b[\s.:)\-]*(.*)$/);
-    if(rm){currentRank=Number(rm[1]);line=rm[2].trim()}
-    if(!line||!currentRank)return;
+    // Explicit rank heading: Rank 1 / #1 / র‍্যাংক ১ / 1st place
+    let explicit=null;
+    let rm=line.match(/^(?:rank|position|placement|র‍্যাংক|অবস্থান)\s*#?\s*(1[0-2]|[1-9])\b[\s.:)\-]*(.*)$/i)
+        ||line.match(/^#\s*(1[0-2]|[1-9])\b[\s.:)\-]*(.*)$/)
+        ||line.match(/^(1[0-2]|[1-9])(?:st|nd|rd|th)\b[\s.:)\-]*(?:place)?[\s.:)\-]*(.*)$/i);
+    if(rm){explicit=Number(rm[1]);line=(rm[2]||"").trim()}
+    else{
+      // Leading rank numeral only when separated and rest has a kill marker
+      // or is a table row; "1M 8 Eliminations" must NOT become rank 1.
+      rm=line.match(/^\|?\s*(1[0-2]|[1-9])\s*(?:[.:)\-]|\|)\s*(.*)$/)
+        ||line.match(/^(1[0-2]|[1-9])\s+(?=\S.*(?:elimin|kills?|কিল))/i);
+      if(rm){explicit=Number(rm[1]);line=(rm[2]!==undefined?rm[2]:line.slice(rm[0].length)).trim()}
+    }
+    if(explicit)currentRank=explicit;
+    if(!line)return;
+    if(/^(rank|player|players|team|name|kills?|eliminations?)\b[\s|]*$/i.test(line))return;
+    if(/\brank\b.*\bplayer\b.*\bkills?\b/i.test(line))return; // table header
+    line=line.replace(/^players?\s*:\s*/i,"");
     const entries=[];let m,lastEnd=0,found=false;
     markerRe.lastIndex=0;
-    while((m=markerRe.exec(line))!==null){
+    const hits=[];
+    while((m=markerRe.exec(line))!==null)hits.push({index:m.index,end:m.index+m[0].length,kills:digitFix(m[1])});
+    if(hits.length){
       found=true;
-      const name=cleanShotName(line.slice(lastEnd,m.index));
-      if(name&&name.length>=2)entries.push({name,kills:Number(m[1])||0});
-      lastEnd=m.index+m[0].length;
+      hits.forEach((h,i)=>{
+        const before=cleanShotName(line.slice(i===0?0:hits[i-1].end,h.index).replace(/\|/g," "));
+        if(before&&!isGarbageShotName(before)){entries.push({name:before,kills:h.kills});return}
+        // Reversed: "5 Eliminations MG MUNNA" (name after marker)
+        const afterRaw=line.slice(h.end,i+1<hits.length?hits[i+1].index:line.length);
+        const after=cleanShotName(afterRaw.replace(/\d{1,2}\s*$/,"").replace(/\|/g," "));
+        if(after&&!isGarbageShotName(after))entries.push({name:after,kills:h.kills});
+      });
     }
     if(!found){
-      const m2=line.match(/^(.+?)\s+(\d{1,2})$/);
-      if(m2){const name=cleanShotName(m2[1]);if(name&&name.length>=2)entries.push({name,kills:Number(m2[2])||0})}
+      // "NAME - Kills: 5" / "NAME | 5 |" / "NAME 5"
+      let m2=line.match(/^(.+?)[\s\-–—|:]+(?:kills?|eliminations?|কিলস|কিল)\s*[:\-]?\s*(\d{1,2})\s*\|?\s*$/i)
+          ||line.match(/^(.+?)\s*\|\s*(\d{1,2})\s*\|?\s*$/)
+          ||line.match(/^(.+?)\s+(\d{1,2})$/);
+      if(m2){const name=cleanShotName(m2[1].replace(/\|/g," "));if(name&&!isGarbageShotName(name))entries.push({name,kills:Number(m2[2])||0})}
     }
-    if(entries.length){
-      if(!byRank[currentRank])byRank[currentRank]={rank:currentRank,players:[]};
-      entries.forEach(e=>addShotPlayer(byRank[currentRank].players,e));
-    }
+    addEntries(entries,explicit);
   });
   return Object.values(byRank).sort((a,b)=>a.rank-b.rank);
 }
 function addShotPlayer(list,e){
   const key=normalizeIGN(e.name);
-  // Dedupe only the SAME player read twice. Same clan prefix is NOT the
-  // same player (CANDY.WY? vs CANDY..21 are two players) — require full
-  // normalized-name similarity, never prefix-only ignScore.
+  if(isGarbageShotName(e.name))return;
   const ex=list.find(p=>{const pk=normalizeIGN(p.name);
     if(pk===key)return true;
     const long=Math.max(pk.length,key.length);
     return long>=5&&Math.abs(pk.length-key.length)<=2&&(1-lev(pk,key)/long)>=0.85});
-  if(ex){ex.kills=Math.max(Number(ex.kills)||0,Number(e.kills)||0);if(String(e.name).length>String(ex.name).length)ex.name=e.name}
-  else list.push({name:e.name,kills:Number(e.kills)||0});
+  if(ex){
+    // Vote across screenshots/engines; mode wins, tie -> lower (a misread
+    // 9-for-3 must not inflate). Never blindly take max.
+    ex.killVotes=(ex.killVotes||[ex.kills]).concat(Number(e.kills)||0);
+    const freq={};ex.killVotes.forEach(v=>freq[v]=(freq[v]||0)+1);
+    ex.kills=Number(Object.keys(freq).sort((a,b)=>freq[b]-freq[a]||a-b)[0]);
+    ex.votes=ex.killVotes.length;
+    if(String(e.name).length>String(ex.name).length)ex.name=e.name;
+  }
+  else list.push({name:e.name,kills:Number(e.kills)||0,killVotes:[Number(e.kills)||0],votes:1});
 }
 function mergeSquads(a,b){
   const byRank={};
@@ -2030,10 +2110,8 @@ function mergeSquads(a,b){
       (sq.players||[]).forEach(p=>addShotPlayer(byRank[rank].players,p));
     });
   });
-  return Object.values(byRank).sort((x,y)=>x.rank-y.rank).map(sq=>{
-    if(sq.players.length>4)sq.players=sq.players.slice().sort((x,y)=>y.kills-x.kills).slice(0,4);
-    return sq;
-  });
+  // Do not truncate here: verifyMatch keeps listed players first.
+  return Object.values(byRank).sort((x,y)=>x.rank-y.rank);
 }
 function parseScanText(text,teams){
   const matched=verifyMatch(parseResultText(text),teams||[],DEFAULT_RULES);
@@ -3023,35 +3101,95 @@ function scanHTML(t){
   +((ui.scanShots[0]||ui.scanShots[1])&&!ui.scanBusy?'<button class="btn primary" data-act="run-scan" style="margin-top:12px">🔍 2 স্ক্রিনশট Scan + Verify</button>':"")
   +review+"</div>";
 }
-async function cloudOcrImage(img){
+let mexAnonOcrToken=null,mexAnonOcrTried=false;
+async function anonOcrToken(){
+  /* Demo/guest cloud OCR: Supabase anonymous session (rate-limited in the
+     Edge Function). Token kept in memory only, never saved as a login. */
+  if(mexAnonOcrToken)return mexAnonOcrToken;
+  if(mexAnonOcrTried)return null;mexAnonOcrTried=true;
+  try{
+    const r=await fetch(SB_URL+"/auth/v1/signup",{method:"POST",
+      headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({})});
+    if(!r.ok)return null;
+    const d=await r.json();
+    mexAnonOcrToken=(d&&d.access_token)||null;
+    return mexAnonOcrToken;
+  }catch(e){return null}
+}
+async function cloudOcrImage(img,teams){
   /* Secure proxy only: keys live in Supabase Edge Function secrets, never here.
-     Logged-in Gmail/Google users only; any failure falls back to Tesseract. */
-  if(!navigator.onLine||!sbSession||!sbSession.access_token||typeof img!=="string"||img.indexOf("data:image/")!==0)return "";
+     Logged-in or anonymous-demo session; any failure falls back to Tesseract. */
+  if(!navigator.onLine||typeof img!=="string"||img.indexOf("data:image/")!==0)return "";
+  const token=(sbSession&&sbSession.access_token)||await anonOcrToken();
+  if(!token)return "";
   const ctl=("AbortController" in window)?new AbortController():null;
   const timer=ctl?setTimeout(()=>ctl.abort(),30000):null;
   try{
     const r=await fetch(SB_URL+"/functions/v1/ocr-verify",{method:"POST",
-      headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sbSession.access_token,"Content-Type":"application/json"},
-      body:JSON.stringify({image:img}),signal:ctl?ctl.signal:undefined});
+      headers:{"apikey":SB_KEY,"Authorization":"Bearer "+token,"Content-Type":"application/json"},
+      body:JSON.stringify({image:img,teams:(teams||[]).slice(0,12).map(t=>({name:t.name||"",players:(t.players||[]).map(pl=>pl.name||"").filter(Boolean)}))}),signal:ctl?ctl.signal:undefined});
     if(!r.ok)return "";
     const d=await r.json();const text=String((d&&d.text)||"").trim();
     return text.length>=20&&/\d/.test(text)?text:"";
   }catch(e){return ""}finally{if(timer)clearTimeout(timer)}
 }
-async function ocrImage(img){
-  const cloud=await cloudOcrImage(img);
-  if(cloud)return cloud;
+function ocrParseQuality(text){
+  try{
+    const squads=parseResultText(text||"");
+    const players=squads.reduce((n,sq)=>n+Math.min(4,(sq.players||[]).length),0);
+    const full=squads.filter(sq=>(sq.players||[]).length>=4).length;
+    return {ranks:squads.length,players,score:squads.length*12+players*3+full*8};
+  }catch(e){return {ranks:0,players:0,score:0}}
+}
+function preprocessOcrImage(img){
+  return new Promise(resolve=>{
+    try{
+      const im=new Image();
+      im.onload=()=>{
+        try{
+          const scale=Math.min(2,2400/Math.max(1,im.naturalWidth));
+          const cropTop=im.naturalWidth>im.naturalHeight?Math.round(im.naturalHeight*0.10):0;
+          const c=document.createElement("canvas");
+          c.width=Math.round(im.naturalWidth*scale);
+          c.height=Math.round((im.naturalHeight-cropTop)*scale);
+          const x=c.getContext("2d");
+          x.filter="grayscale(1) contrast(1.35) brightness(1.08)";
+          x.drawImage(im,0,cropTop,im.naturalWidth,im.naturalHeight-cropTop,0,0,c.width,c.height);
+          resolve(c.toDataURL("image/png"));
+        }catch(e){resolve(img)}
+      };
+      im.onerror=()=>resolve(img);
+      im.src=img;
+    }catch(e){resolve(img)}
+  });
+}
+async function tesseractOcrImage(img){
   if(!window.Tesseract){
     await new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)});
   }
   const logger=m=>{["scan-bar","magic-bar"].forEach(id=>{const bar=document.getElementById(id);if(bar&&m.progress)bar.style.width=Math.max(18,Math.round(m.progress*100))+"%"})};
+  const pre=await preprocessOcrImage(img);
+  const opts={logger,tessedit_pageseg_mode:"6"};
   try{
-    const out=await window.Tesseract.recognize(img,"eng+ben",{logger});
+    const out=await window.Tesseract.recognize(pre,"eng+ben",opts);
     return out.data.text;
   }catch(e){
-    const out=await window.Tesseract.recognize(img,"eng",{logger});
+    const out=await window.Tesseract.recognize(pre,"eng",opts);
     return out.data.text;
   }
+}
+async function ocrImage(img,teams){
+  const cloud=await cloudOcrImage(img,teams);
+  const q=ocrParseQuality(cloud);
+  // Cloud read a full result screen: trust it, skip slow local OCR.
+  if(cloud&&q.ranks>=6&&q.players>=20)return cloud;
+  let local="";
+  try{local=await tesseractOcrImage(img)}catch(e){local=""}
+  if(cloud&&local){
+    // Partial reads complement each other; parser dedupes + votes on kills.
+    return cloud+"\n"+local;
+  }
+  return cloud||local;
 }
 async function runScan(){
   const t=calcTour();if(!t)return;
@@ -3060,7 +3198,7 @@ async function runScan(){
   ui.scanBusy=true;ui.scanMsg="";render();
   try{
     const parsed=[];
-    for(const img of shots){parsed.push(parseResultText(await ocrImage(img)))}
+    for(const img of shots){parsed.push(parseResultText(await ocrImage(img,t.teams)))}
     const merged=parsed.reduce((acc,cur)=>mergeSquads(acc,cur),[]);
     if(!merged.length)throw new Error("empty");
     const verified=verifyMatch(merged,t.teams,t.rules||DEFAULT_RULES);
@@ -3803,7 +3941,7 @@ async function magicRunScan(){
   magicSay("পেয়েছি স্যার! ✨ স্ক্যান করে টিম যাচাই করছি…");
   try{
     const parsed=[];
-    for(const img of magic.shots.filter(Boolean)){parsed.push(parseResultText(await ocrImage(img)))}
+    for(const img of magic.shots.filter(Boolean)){parsed.push(parseResultText(await ocrImage(img,t.teams)))}
     const merged=parsed.reduce((acc,cur)=>mergeSquads(acc,cur),[]);
     if(!merged.length)throw new Error("empty");
     const verified=verifyMatch(merged,t.teams,t.rules||DEFAULT_RULES);
@@ -4523,7 +4661,7 @@ async function fixerAutoSubmit(){
       const m=ready[i],mapName=fixerMatchName(m);
       fixerUpStatus("ম্যাচ "+(i+1)+"/"+ready.length+" ("+mapName+") স্ক্যান করছি স্যার... একটু অপেক্ষা করুন বস ⏳");
       const parsed=[];
-      for(const img of m.shots){parsed.push(parseResultText(await ocrImage(img)))}
+      for(const img of m.shots){parsed.push(parseResultText(await ocrImage(img,t.teams)))}
       const merged=parsed.reduce((acc,cur)=>mergeSquads(acc,cur),[]);
       if(!merged.length)throw new Error("ম্যাচ "+(i+1)+" ("+mapName+")-এর স্ক্রিনশট পড়া যায়নি");
       const verified=verifyMatch(merged,t.teams,t.rules);
