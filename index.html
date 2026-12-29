@@ -1070,6 +1070,75 @@ body.fabs-hidden .support-fab,body.fabs-hidden .fixer-fab{opacity:0;transform:tr
  body{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){.fixer-fab,.fixer-fab::before,.fixer-fab .ff-ic{animation:none!important}.support-fab,.fixer-fab{transition:opacity .15s ease}}
+
+/* ===== Video design skill: opening hand-meet, hero reveal, stats, tunnel, fan cards, marquee ===== */
+body.opening .support-fab,body.opening .fixer-fab{opacity:0!important;pointer-events:none!important}
+.open-overlay{position:fixed;inset:0;z-index:200;background:radial-gradient(420px 300px at 50% 38%,#eef6e9,#ffffff 62%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:opacity .55s ease,transform .55s cubic-bezier(.2,.9,.25,1)}
+.open-overlay.done{opacity:0;transform:translateY(-6%);pointer-events:none}
+.open-stage{position:relative;width:min(100vw,430px);height:240px}
+.open-hand{position:absolute;top:50%;width:46%;max-width:198px;filter:drop-shadow(0 14px 22px #0f172a26)}
+.open-hand.left{left:-4%;transform:translate(-115%,-50%)}
+.open-hand.right{right:-4%;transform:translate(115%,-50%)}
+.open-overlay.play .open-hand.left{animation:handInL 1.05s .15s cubic-bezier(.2,.9,.25,1) forwards}
+.open-overlay.play .open-hand.right{animation:handInR 1.05s .15s cubic-bezier(.2,.9,.25,1) forwards}
+@keyframes handInL{0%{transform:translate(-115%,-50%) rotate(-6deg)}70%{transform:translate(4%,-52%) rotate(2deg)}100%{transform:translate(0,-50%) rotate(0)}}
+@keyframes handInR{0%{transform:translate(115%,-50%) rotate(6deg)}70%{transform:translate(-4%,-52%) rotate(-2deg)}100%{transform:translate(0,-50%) rotate(0)}}
+.open-logo{position:absolute;left:50%;top:50%;width:118px;transform:translate(-50%,-50%) scale(.35) rotate(-200deg);opacity:0;z-index:2}
+.open-logo img{width:100%;height:auto;display:block}
+.open-logo .shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffffd9 50%,transparent 65%);background-size:260% 100%;background-position:130% 0;-webkit-mask-image:var(--mex-logo);mask-image:var(--mex-logo);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
+.open-overlay.play .open-logo{animation:logoMeet 1.25s .45s cubic-bezier(.2,1.2,.3,1) forwards}
+.open-overlay.play .open-logo .shine{animation:mexGlassShine 1.6s 1.15s ease-in-out}
+@keyframes logoMeet{0%{transform:translate(-50%,-50%) scale(.35) rotate(-200deg);opacity:0}55%{opacity:1}78%{transform:translate(-50%,-54%) scale(1.1) rotate(8deg)}100%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}}
+.open-ring{position:absolute;left:50%;top:50%;width:130px;height:130px;border-radius:50%;border:3px solid #66af44;transform:translate(-50%,-50%) scale(.5);opacity:0}
+.open-overlay.play .open-ring{animation:ringPulse 1.1s 1.45s ease-out forwards}
+.open-overlay.play .open-ring.r2{animation-delay:1.7s;border-color:#2f6b16}
+@keyframes ringPulse{0%{transform:translate(-50%,-50%) scale(.5);opacity:.85}100%{transform:translate(-50%,-50%) scale(1.9);opacity:0}}
+.open-text{text-align:center;padding:0 22px;opacity:0;transform:translateY(18px)}
+.open-overlay.play .open-text{animation:openTextIn .7s 1.55s cubic-bezier(.2,.9,.25,1) forwards}
+@keyframes openTextIn{to{opacity:1;transform:none}}
+.open-text b{display:block;font-size:25px;color:#111827;line-height:1.35}
+.open-text span{display:block;margin-top:6px;color:#475569;font-size:14.5px}
+.open-skip{margin-top:22px;border:1px solid #d9e8cf;background:#fff;color:#2f6b16;border-radius:999px;padding:9px 20px;font:inherit;font-weight:700;font-size:13.5px;opacity:0}
+.open-overlay.play .open-skip{animation:openTextIn .6s 1.9s forwards}
+body.ui-in .banner,body.ui-in .create-cta,body.ui-in .cat-head{animation:uiRise .65s cubic-bezier(.2,.9,.25,1) both}
+body.ui-in .create-cta{animation-delay:.1s}body.ui-in .cat-head{animation-delay:.18s}
+@keyframes uiRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.hero-chips{display:flex;flex-wrap:wrap;gap:7px;clear:both;margin-top:14px}
+.hero-chips span{background:#fff;border:1px solid #d9e8cf;color:#2f6b16;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;box-shadow:0 4px 12px #0f172a0a;animation:chipIn .55s cubic-bezier(.2,1.3,.35,1) both}
+.hero-chips span:nth-child(2){animation-delay:.12s}.hero-chips span:nth-child(3){animation-delay:.24s}
+@keyframes chipIn{from{opacity:0;transform:translateY(12px) scale(.9)}to{opacity:1;transform:none}}
+.banner h2,.banner p{animation:heroLine .7s cubic-bezier(.2,.9,.25,1) both}
+.banner p{animation-delay:.14s}
+@keyframes heroLine{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.stat-rows{display:grid;gap:10px}
+.stat-row{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px 16px;box-shadow:0 8px 24px #0f172a0d}
+.stat-num{font-size:32px;font-weight:800;color:#2f6b16;min-width:64px;text-align:center;line-height:1}
+.stat-tx{flex:1;min-width:0}
+.stat-tx b{display:block;color:#111827;font-size:15.5px}
+.stat-track{height:10px;border-radius:999px;background:#eef6e9;margin-top:8px;overflow:hidden}
+.stat-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#66af44,#2f6b16);transition:width 1.2s cubic-bezier(.2,.9,.25,1)}
+.lp-rev.in .stat-fill{width:var(--w)}
+.nextgen{position:relative;overflow:hidden;border-radius:20px;padding:30px 20px;text-align:center;color:#fff;background:radial-gradient(340px 220px at 50% 45%,#1d4ed866,transparent 65%),linear-gradient(160deg,#0b1226,#12245c 55%,#0b1226);box-shadow:0 18px 40px #0b122655}
+.nextgen::before,.nextgen::after{content:"";position:absolute;left:50%;top:46%;border-radius:50%;border:1.5px solid #7cc24f55;transform:translate(-50%,-50%);pointer-events:none}
+.nextgen::before{width:240px;height:240px;animation:tunnelPulse 3.6s ease-in-out infinite}
+.nextgen::after{width:360px;height:360px;border-color:#60a5fa44;animation:tunnelPulse 3.6s .9s ease-in-out infinite}
+@keyframes tunnelPulse{0%,100%{transform:translate(-50%,-50%) scale(.92);opacity:.55}50%{transform:translate(-50%,-50%) scale(1.05);opacity:1}}
+.nextgen .eyebrow{color:#a7d98a;position:relative;z-index:1}
+.nextgen h2{position:relative;z-index:1;color:#fff;font-size:30px;margin:8px 0;line-height:1.3}
+.nextgen p{position:relative;z-index:1;color:#dbeafe;line-height:1.65;margin:0 auto;max-width:340px}
+.nextgen .hero-chips{justify-content:center;position:relative;z-index:1}
+.nextgen .hero-chips span{background:#ffffff14;border-color:#ffffff33;color:#eaffdf;box-shadow:none}
+.lp-rev .lp-feat{transform-origin:50% 100%}
+.lp-rev.in .lp-feat{animation:fanIn .7s cubic-bezier(.2,1.25,.35,1) both}
+.lp-rev.in .lp-feat:nth-child(2){animation-delay:.09s}.lp-rev.in .lp-feat:nth-child(3){animation-delay:.18s}
+.lp-rev.in .lp-feat:nth-child(4){animation-delay:.27s}.lp-rev.in .lp-feat:nth-child(n+5){animation-delay:.36s}
+@keyframes fanIn{0%{opacity:0;transform:translateY(34px) rotate(-5deg) scale(.94)}60%{opacity:1;transform:translateY(-4px) rotate(1.5deg)}100%{opacity:1;transform:none}}
+.marquee{overflow:hidden;max-width:100%;padding:6px 0 2px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee-in{display:flex;width:max-content;animation:marqueeMove 20s linear infinite}
+.marquee-in span{white-space:nowrap;font-size:42px;font-weight:800;line-height:1.25;color:transparent;-webkit-text-stroke:1.5px #66af4488;padding-right:26px}
+@keyframes marqueeMove{to{transform:translateX(-50%)}}
+@media(max-width:430px){.open-stage{height:215px}.open-logo{width:104px}.marquee-in span{font-size:34px}.nextgen h2{font-size:26px}.stat-num{font-size:28px;min-width:56px}}
+@media(prefers-reduced-motion:reduce){.open-overlay{display:none!important}.marquee-in,.nextgen::before,.nextgen::after,.hero-chips span,.banner h2,.banner p{animation:none!important}.lp-rev.in .lp-feat{animation:none!important}.stat-fill{transition:none}}
 </style>
 </head>
 <body>
@@ -1728,6 +1797,14 @@ function landingHTML(signedIn){
   +'<div class="lp-big">স্ক্রিনশট দিন, পয়েন্ট টেবিল তৈরি স্যার 🏆</div>'
   +'<p>প্রতি ম্যাচের ২টি স্ক্রিনশট আর টিম তালিকা দিলেই এআই নিজে স্ক্যান, যাচাই ও ভুল ঠিক করে নির্ভুল স্ট্যান্ডিং বানিয়ে দেবে বস।</p>'
   +'<button class="btn primary" '+cta+">"+ctaTx+"</button></div></section>"
++'<section class="lp-sec lp-rev">'+head("সিস্টেমের সংখ্যা","এক নজরে হিসাব","আসল সিস্টেমের সংখ্যাই স্যার — বাড়তি কিছু নয়।")+'<div class="stat-rows">'
++'<div class="stat-row"><span class="stat-num" data-count="12">০</span><span class="stat-tx"><b>১২টি টিম প্রতি লবিতে</b><span class="stat-track" style="display:block"><span class="stat-fill" style="--w:100%;display:block"></span></span></span></div>'
++'<div class="stat-row"><span class="stat-num" data-count="6">০</span><span class="stat-tx"><b>Champion Rush — ৬ ম্যাচ</b><span class="stat-track" style="display:block"><span class="stat-fill" style="--w:72%;display:block"></span></span></span></div>'
++'<div class="stat-row"><span class="stat-num" data-count="3">০</span><span class="stat-tx"><b>Scrim — ৩ ম্যাচ</b><span class="stat-track" style="display:block"><span class="stat-fill" style="--w:46%;display:block"></span></span></span></div>'
++'<div class="stat-row"><span class="stat-num" data-count="60">০</span><span class="stat-tx"><b>৬০ পয়েন্টে CR চালু</b><span class="stat-track" style="display:block"><span class="stat-fill" style="--w:88%;display:block"></span></span></span></div>'
++'</div></section>'
++'<section class="lp-sec lp-rev"><div class="nextgen"><span class="eyebrow">এআই × মানুষ</span><h2>এআই পয়েন্ট টেবিল</h2><p>আপনি স্ক্রিনশট দিন স্যার, এআই স্ক্যান করে যাচাই করে নির্ভুল টেবিল বানিয়ে দেবে বস।</p><div class="hero-chips"><span>🤖 এআই স্ক্যান</span><span>👥 টিম যাচাই</span><span>🏆 ফাইনাল পোস্টার</span></div></div></section>'
++'<div class="marquee" aria-hidden="true"><div class="marquee-in"><span>MEX TANIM ESPORTS ✦ পয়েন্ট টেবিল ✦ CHAMPION RUSH ✦ SCRIM ✦ </span><span>MEX TANIM ESPORTS ✦ পয়েন্ট টেবিল ✦ CHAMPION RUSH ✦ SCRIM ✦ </span></div></div>'
   +'<section class="lp-sec lp-rev">'+head("পরিচিতি","এটা আসলে কী?","")
   +'<div class="lp-card"><p style="margin:0;color:#475569">এটা MEX Tanim Esports-এর নিজস্ব পয়েন্ট টেবিল সিস্টেম স্যার। ম্যাচ শেষে রেজাল্ট স্ক্রিনশট দিলেই প্রতিটি টিমের পজিশন পয়েন্ট ও কিল পয়েন্ট হিসাব হয়ে পুরো টুর্নামেন্টের স্ট্যান্ডিং, জয়ের সংখ্যা আর পোস্টার একসাথে তৈরি হয়ে যায়। হাতে হিসাব করার ঝামেলা নেই বস — এআই নিজেই সব চেয়ে নেয়, সিরিয়ালি ম্যাচের পর ম্যাচ।</p></div></section>'
   +'<section class="lp-sec lp-rev">'+head("স্ক্যান থেকে হিসাব","স্ক্রিনশট থেকে যা যা শেখে","২টি স্ক্রিনশট মিলিয়ে এক ম্যাচের পুরো রেজাল্ট বের করে আনে স্যার।")
@@ -1812,7 +1889,7 @@ function initReveal(){
 }
 function homeHTML(){
   const u=me();const list=myTournaments().filter(t=>!ui.search||(t.name+" "+t.game+" "+(t.organiser||"")).toLowerCase().includes(ui.search.toLowerCase()));
-  return '<div class="banner"><span class="banner-logo-wrap" style="--mex-logo:url('+MEX_LOGO+')">'+mexLogoImg("banner-logo")+'<span class="banner-logo-shine" aria-hidden="true"></span></span><h2>আসসালামু আলাইকুম, '+esc(bnName(u.name.split(" ")[0]))+' স্যার 👋</h2><p>MEX Tanim Esports পয়েন্ট টেবিলে স্বাগতম স্যার। টুর্নামেন্ট বানান, ম্যাচের স্কোর বসান, প্রিমিয়াম স্ট্যান্ডিং পোস্টার ডাউনলোড করুন।</p></div>'
+  return '<div class="banner"><span class="banner-logo-wrap" style="--mex-logo:url('+MEX_LOGO+')">'+mexLogoImg("banner-logo")+'<span class="banner-logo-shine" aria-hidden="true"></span></span><h2>আসসালামু আলাইকুম, '+esc(bnName(u.name.split(" ")[0]))+' স্যার 👋</h2><p>MEX Tanim Esports পয়েন্ট টেবিলে স্বাগতম স্যার। টুর্নামেন্ট বানান, ম্যাচের স্কোর বসান, প্রিমিয়াম স্ট্যান্ডিং পোস্টার ডাউনলোড করুন।</p><div class="hero-chips"><span>👑 Champion Rush ৬ ম্যাচ</span><span>🏟️ Scrim ৩ ম্যাচ</span><span>📸 ২ স্ক্রিনশটে টেবিল</span></div></div>'
   +'<button class="create-cta" data-act="create-tour"><span class="cta-plus">+</span><span>টুর্নামেন্ট তৈরি করুন</span><span class="cta-arrow">→</span></button>'
   +'<div class="cat-head"><span class="eyebrow">সব ফিচার এক জায়গায়</span><h2 class="page cat-title">ক্যাটাগরি</h2></div><div class="cat-list">'
 +'<button class="cat-row hot" style="animation-delay:0ms" data-act="magic-open"><span class="cat-num">০১</span><span class="cat-ic">🤖</span><span class="cat-tx"><b>এআই ম্যাজিক পয়েন্ট টেবিল</b><small>টিম তালিকা + ২ স্ক্রিনশট দিন</small></span><span class="cat-arrow">→</span></button>'
@@ -4095,6 +4172,50 @@ document.addEventListener('gesturechange',function(e){e.preventDefault();},{pass
  /* opening a popup while hidden brings buttons back immediately */
  new MutationObserver(function(){if(popupOpen()){if(timer){clearTimeout(timer);timer=null;}show();}})
   .observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
+<script>
+/* Opening: human hand + AI robot hand meet at MEX logo (once per session, tap to skip) */
+(function(){
+ var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ try{if(sessionStorage.getItem('mex_opened')||reduced)return;sessionStorage.setItem('mex_opened','1');}catch(e){if(reduced)return;}
+ function fingers(fill,extra){return '<rect x="8" y="46" width="52" height="30" rx="14" fill="'+fill+'"/>'
+  +'<ellipse cx="72" cy="61" rx="34" ry="27" fill="'+fill+'"/>'
+  +'<rect x="96" y="30" width="58" height="15" rx="7.5" fill="'+fill+'" transform="rotate(-7 96 37)"/>'
+  +'<rect x="100" y="48" width="66" height="15" rx="7.5" fill="'+fill+'"/>'
+  +'<rect x="98" y="66" width="58" height="14" rx="7" fill="'+fill+'" transform="rotate(5 98 73)"/>'
+  +'<rect x="92" y="82" width="44" height="13" rx="6.5" fill="'+fill+'" transform="rotate(12 92 88)"/>'
+  +'<rect x="66" y="78" width="42" height="14" rx="7" fill="'+fill+'" transform="rotate(38 66 85)"/>'+(extra||'');}
+ var human='<svg viewBox="0 0 190 122" role="img" aria-label="মানুষের হাত"><defs><linearGradient id="skinG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6cfA8"/><stop offset="1" stop-color="#d99a68"/></linearGradient></defs>'+fingers('url(#skinG)','<rect x="2" y="42" width="18" height="38" rx="7" fill="#2f6b16"/>')+'</svg>';
+ var robot='<svg viewBox="0 0 190 122" role="img" aria-label="এআই রোবট হাত"><defs><linearGradient id="metalG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset=".55" stop-color="#b6c4d6"/><stop offset="1" stop-color="#7d90a8"/></linearGradient></defs><g transform="translate(190 0) scale(-1 1)">'+fingers('url(#metalG)',
+  '<circle cx="72" cy="61" r="11" fill="#0b1226"/><circle cx="72" cy="61" r="6" fill="#66af44"/>'
+  +'<circle cx="118" cy="55" r="4" fill="#334155"/><circle cx="140" cy="55" r="4" fill="#334155"/><circle cx="116" cy="72" r="4" fill="#334155"/>'
+  +'<rect x="2" y="42" width="18" height="38" rx="7" fill="#334155"/>')+'</g></svg>';
+ var ov=document.createElement('div');ov.className='open-overlay';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','MEX Tanim Esports স্বাগতম');
+ ov.innerHTML='<div class="open-stage"><div class="open-hand left">'+human+'</div><div class="open-hand right">'+robot+'</div>'
+  +'<span class="open-ring"></span><span class="open-ring r2"></span>'
+  +'<div class="open-logo" style="--mex-logo:url('+(typeof MEX_LOGO!=='undefined'?MEX_LOGO:'')+')"><img src="'+(typeof MEX_LOGO!=='undefined'?MEX_LOGO:'')+'" alt="MEX Tanim Esports logo"><span class="shine"></span></div></div>'
+  +'<div class="open-text"><b>MEX Tanim Esports পয়েন্ট টেবিল</b><span>মানুষ আর এআই — একসাথে নির্ভুল টেবিল স্যার 🏆</span></div>'
+  +'<button type="button" class="open-skip">এড়িয়ে যান →</button>';
+ document.body.classList.add('opening');document.body.appendChild(ov);
+ requestAnimationFrame(function(){ov.classList.add('play');});
+ var done=false;
+ function finish(){if(done)return;done=true;ov.classList.add('done');document.body.classList.remove('opening');document.body.classList.add('ui-in');
+  setTimeout(function(){ov.remove();},600);}
+ ov.addEventListener('pointerdown',function(){setTimeout(finish,60);});
+ setTimeout(finish,3050);
+})();
+/* Stats count-up (Bangla numerals) */
+(function(){
+ var BN='০১২৩৪৫৬৭৮৯';
+ function bn(n){return String(n).split('').map(function(c){return BN[+c]||c;}).join('');}
+ function run(el){if(el.dataset.done)return;el.dataset.done='1';var target=+el.dataset.count||0,t0=null;
+  function step(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/1100);el.textContent=bn(Math.round(target*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(step);}
+  requestAnimationFrame(step);}
+ var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){run(en.target);io.unobserve(en.target);}});},{threshold:.4}):null;
+ function scan(){document.querySelectorAll('.stat-num[data-count]:not([data-done])').forEach(function(el){if(io)io.observe(el);else run(el);});}
+ new MutationObserver(function(){scan();}).observe(document.body,{childList:true,subtree:true});scan();
 })();
 </script>
 </body>
