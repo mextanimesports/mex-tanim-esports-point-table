@@ -5229,6 +5229,24 @@ document.addEventListener('gesturechange',function(e){e.preventDefault();},{pass
 body.guide-open .modal-bg{padding-bottom:178px;box-sizing:border-box}
 body.guide-open .magic-bg{padding-bottom:178px;box-sizing:border-box}
 body.guide-open .fixer-fab,body.guide-open .support-fab{opacity:1!important;pointer-events:none!important}
+
+.mg-panel{transition:background .45s,color .45s}
+.mg-panel.dark{background:linear-gradient(165deg,rgba(6,61,28,.97),rgba(4,38,18,.97));border-color:#1e7a3c;color:#fff}
+.mg-panel.dark .mg-cap{color:#fff}.mg-panel.dark .mg-ctrl button{background:rgba(255,255,255,.12);color:#eaffef;border-color:rgba(255,255,255,.35)}
+.mg-panel.dark .mg-ctrl .mg-end{background:linear-gradient(180deg,#57d95e,#1e9e3c);color:#fff}
+.mg-sb-head{text-align:center;line-height:1.25;padding:2px 0 0;animation:mgScene .45s cubic-bezier(.2,1.15,.3,1) both}
+.mg-sb-no{font-size:11px;font-weight:800;letter-spacing:.08em;color:#2f9e44}
+.mg-panel.dark .mg-sb-no{color:#ffe98a}
+.mg-sb-title{font-size:21px;font-weight:800;color:#0d5c24}
+.mg-panel.dark .mg-sb-title{color:#fff}
+.mg-sb-sub{font-size:13px;font-weight:700;color:#3d7a2a}
+.mg-panel.dark .mg-sb-sub{color:#b9f2c4}
+.mg-sb-pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px 0 2px}
+.mg-sb-pill{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#5fce63,#2fae4a);color:#fff;font-size:12.5px;font-weight:700;border-radius:11px;padding:5px 10px 5px 5px;box-shadow:0 5px 13px rgba(35,140,55,.28);animation:mgScene .45s cubic-bezier(.2,1.15,.3,1) both}
+.mg-sb-pill i{font-style:normal;background:#fff;border-radius:8px;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.mg-sb-pill:nth-child(2){animation-delay:.07s}.mg-sb-pill:nth-child(3){animation-delay:.14s}.mg-sb-pill:nth-child(4){animation-delay:.21s}
+body.guide-open .modal-bg,body.guide-open .magic-bg{padding-bottom:238px}
+@media(max-height:680px){.mg-sb-title{font-size:18px}.mg-sb-pill{font-size:11.5px;padding:4px 8px 4px 4px}}
 </style>
 <script>
 /* ===== Auto user-guide: voice-word synced practical click demo (67 whisper segments) ===== */
@@ -5327,6 +5345,36 @@ body.guide-open .fixer-fab,body.guide-open .support-fab{opacity:1!important;poin
   return GROUPS.map(function(g,i){return '<div class="mg-group" data-g="'+i+'">'+g.html+'</div>'}).join('')
    +'<div class="mg-cursor" style="left:50%;top:60%"><svg viewBox="0 0 24 24"><path d="M4 2 L20 12 L12.5 13.5 L16 21 L13 22.5 L9.5 15 L4 19 Z" fill="#173d0b" stroke="#fff" stroke-width="1.6"/></svg></div>';
  }
+
+  /* Storyboard (Forhad 16 scenes) connected to guide overlay */
+  var SB=[
+   {from:1,to:4,dark:1,t:'স্বাগতম!',sub:'আমি জেসিকা',pills:[['🏆','পয়েন্ট টেবিল অটোমেটিক'],['▶️','শুরু করুন']]},
+   {from:5,to:6,t:'হিসাব আর না',sub:'সব অটোমেটিক',pills:[['❌','ম্যানুয়াল হিসাব নেই'],['📒','খাতায় লেখা নেই'],['✅','ভুলের ভয় নেই']]},
+   {from:7,to:8,t:'শুধু টিম লিস্ট দিন',sub:'২ জন প্লেয়ারের নামসহ',pills:[['👥','টিম ১'],['👥','টিম ২'],['👥','টিম ৩'],['👥','টিম ৪']]},
+   {from:9,to:11,t:'প্রতি ম্যাচে',sub:'২টি স্ক্রিনশট',pills:[['📸','Screenshot 1'],['📸','Screenshot 2'],['➤','সাবমিট']]},
+   {from:12,to:13,t:'দুই রকম ম্যাচ',sub:'ম্যাচ সংখ্যা',pills:[['🏆','Champion Rush ৬টি ম্যাচ'],['🎯','Scrim ৩টি ম্যাচ']]},
+   {from:14,to:18,dark:1,t:'AI স্ক্যান',sub:'পজিশন + কিল',pills:[['🔍','স্ক্রিনশট স্ক্যান'],['🎮','প্লেয়ার খুঁজে পেয়েছে']]},
+   {from:19,to:20,t:'AI হিসাব করে',sub:'প্রতি ম্যাচে',pills:[['🔎','টিমের পজিশন'],['➕','পজিশন + কিল পয়েন্ট'],['🏆','ম্যাচ জয় যোগ']]},
+   {from:21,to:23,t:'ফাইনাল স্ট্যান্ডিংস',sub:'৫টি পয়েন্ট টেবিল থিম',pills:[['🥇','চ্যাম্পিয়ন'],['🎨','পোস্টার তৈরি']]},
+   {from:24,to:26,t:'হোস্ট ভুলে গেলে?',sub:'সমস্যা নেই',pills:[['📥','প্রতিটি টিম নিজের স্ক্রিনশট দিন'],['✅','টেবিল অটোমেটিক']]},
+   {from:27,to:30,t:'টিম লিস্ট নেই?',sub:'AI থামবে না',pills:[['👤','১ প্লেয়ারের নামে টিম তৈরি'],['✏️','পরে আসল নাম দিন'],['✅','পয়েন্ট হারাবে না']]},
+   {from:31,to:34,t:'পয়েন্টে ভুল?',sub:'ম্যানুয়ালি ঠিক করুন',pills:[['❓','আবার যাচাই করুন'],['✏️','ম্যানুয়ালি সংশোধন']]},
+   {from:35,to:40,t:'সমস্যা হলে',sub:'AI Problem Solver',pills:[['👇','নিচের কোণায় ক্লিক'],['⌨️','লিখুন বা পেস্ট করুন'],['🎙️','ভয়েসে জানান']]},
+   {from:41,to:51,t:'এত সমস্যা?',sub:'Fixer AI আছে তো!',pills:[['❓','স্ক্যান হচ্ছে না?'],['❓','টিম ম্যাচ হচ্ছে না?'],['✅','বাংলায় ধাপে ধাপে']]},
+   {from:52,to:55,t:'Fixer-এ আপলোড',sub:'বাকিটা অটো',pills:[['✅','টিম লিস্ট'],['✅','স্ক্রিনশট'],['✅','ম্যাচ অনুযায়ী সাজানো'],['✅','পয়েন্ট টেবিল তৈরি']]},
+   {from:56,to:59,dark:1,t:'সরাসরি সাপোর্ট',sub:'সব এক জায়গায়',pills:[['🎧','WhatsApp'],['✈️','Telegram'],['📢','WhatsApp Channel']]},
+   {from:60,to:67,dark:1,t:'আজই শুরু করুন',sub:'পয়েন্ট টেবিল অটোমেটিক',pills:[['👥','টিম লিস্ট দিন'],['📸','স্ক্রিনশট দিন'],['▶️','Start Now']]}
+  ];
+  var curScene=-1;
+  function sbFor(step){for(var i=0;i<SB.length;i++)if(step>=SB[i].from&&step<=SB[i].to)return i;return SB.length-1}
+  function renderSB(step){
+   var i=sbFor(step);if(i===curScene)return;curScene=i;var sc=SB[i];
+   var panel=overlay.querySelector('.mg-panel');if(panel)panel.classList.toggle('dark',!!sc.dark);
+   var head=overlay.querySelector('.mg-sb-head');
+   if(head)head.innerHTML='<div class="mg-sb-no">দৃশ্য '+(i+1)+'/16</div><div class="mg-sb-title">'+sc.t+'</div><div class="mg-sb-sub">'+sc.sub+'</div>';
+   var pills=overlay.querySelector('.mg-sb-pills');
+   if(pills)pills.innerHTML=sc.pills.map(function(p){return '<span class="mg-sb-pill"><i>'+p[0]+'</i>'+p[1]+'</span>'}).join('');
+  }
  var curStep=0,actToken=0,typeTimer=null,snapDB=null;
  function q(sel){return document.querySelector(sel)}
  function qa(sel){return Array.prototype.slice.call(document.querySelectorAll(sel))}
@@ -5418,6 +5466,7 @@ body.guide-open .fixer-fab,body.guide-open .support-fab{opacity:1!important;poin
    var seg=SEG[step-1],cap=overlay.querySelector('.mg-cap');
    cap.innerHTML=(SHORT[step-1]||seg.t).split(/\s+/).map(function(w){return '<span class="w">'+esc(w)+'</span>'}).join(' ');
    var st=overlay.querySelector('.mg-step');if(st)st.textContent=step+'/67';
+   renderSB(step);
    act(step);
   }
   var seg2=SEG[step-1],words=overlay.querySelectorAll('.mg-cap .w');
@@ -5470,14 +5519,14 @@ body.guide-open .fixer-fab,body.guide-open .support-fab{opacity:1!important;poin
     +'<div class="mg-title"><b>MEX Tanim Esports</b><span>পয়েন্ট টেবিল গাইড · <span class="mg-step">1/67</span></span></div>'
     +'<button type="button" class="mg-x" aria-label="বন্ধ করুন">✕</button></div>'
     +'<div class="mg-cursor" style="left:50%;top:55%"><svg viewBox="0 0 24 24"><path d="M4 2 L20 12 L12.5 13.5 L16 21 L13 22.5 L9.5 15 L4 19 Z" fill="#173d0b" stroke="#fff" stroke-width="1.6"/></svg></div>'
-    +'<div class="mg-panel"><div class="mg-cap"></div>'
+    +'<div class="mg-panel"><div class="mg-sb-head"></div><div class="mg-sb-pills"></div><div class="mg-cap"></div>'
     +'<div class="mg-prog"><i></i></div>'
     +'<button type="button" class="mg-play" style="display:none">▶ গাইড শুনুন</button>'
     +'<div class="mg-ctrl"><button type="button" class="mg-mute">🔊 ভয়েস অন</button>'
     +'<button type="button" class="mg-end">শেষ করুন ✓</button></div></div>';
    document.body.appendChild(overlay);
    document.body.classList.add('guide-open');
-   curStep=0;setStep(1,0);
+   curStep=0;curScene=-1;setStep(1,0);
    if(!audio){audio=new Audio(GUIDE_AUDIO);audio.preload='auto';
      audio.addEventListener('ended',function(){setTimeout(closeGuide,1200)});
      audio.addEventListener('timeupdate',tick);
