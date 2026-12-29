@@ -5976,7 +5976,7 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
  /* fresh load: opening ends -> home moment -> guide. Minimize-return
     opening also fires this, but shown/done flags stop any replay. */
  window.addEventListener('mex-opening-done',function(){setTimeout(function(){openGuide(false)},4600)});
- window.addEventListener('mex-auth-success',function(){ended=false;shown=false;try{sessionStorage.removeItem('mex_guide_done')}catch(e){}setTimeout(function(){openGuide(true)},2150)});
+ window.addEventListener('mex-auth-success',function(){ended=false;shown=false;try{sessionStorage.removeItem('mex_guide_done')}catch(e){}setTimeout(function(){openGuide(true)},2800)});
  /* reduced-motion: no opening overlay; guide only if already logged in */
  setTimeout(function(){if(!document.querySelector('.open-overlay'))openGuide(false)},4600);
 })();
@@ -5994,26 +5994,29 @@ button svg,button img,.qa-item svg,.qa-item img{transition:transform .22s cubic-
 @keyframes mexTwinkle{0%{opacity:0;transform:scale(.3) rotate(0)}35%{opacity:1;transform:scale(1.25) rotate(35deg)}100%{opacity:0;transform:scale(.5) translateY(-16px) rotate(80deg)}}
 .auth .btn,.auth .linkbtn,.auth .pill-in{animation:toolSlideIn .4s cubic-bezier(.2,.9,.25,1) both}
 .auth .pill-in:focus-within{box-shadow:inset 0 1px 0 #fff,0 0 0 3px #8EB69B66,0 12px 30px #23534744!important;transform:translateY(-2px)}
-/* Success: dark pill, 3 bouncing dots -> green tick + Success, confetti burst fall */
+/* mex-success-video-exact: label fades -> 3 diagonal dots -> tick+Success in same dark pill, confetti burst up then fall */
 .mex-success{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,#DAF1DEee,#f4fbf2f2 60%,#eaf6e8f5);animation:mexSuccIn .25s ease both}
 .mex-success.out{opacity:0;transition:opacity .3s ease}
 @keyframes mexSuccIn{from{opacity:0}to{opacity:1}}
-.mex-succ-pill{position:relative;width:min(82vw,340px);height:64px;border-radius:999px;background:linear-gradient(180deg,#163832,#051F20);box-shadow:inset 0 1px 0 #ffffff55,0 18px 44px #051F2055,0 0 34px #23534744;display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;font-size:20px;font-weight:800;animation:mexSuccPop .45s cubic-bezier(.2,1.4,.3,1) both}
-@keyframes mexSuccPop{from{opacity:0;transform:scale(.88) translateY(16px)}to{opacity:1;transform:scale(1) translateY(0)}}
-.mex-dots{display:flex;gap:9px}
-.mex-dots i{width:11px;height:11px;border-radius:50%;background:#8EB69B;animation:mexDot .55s ease-in-out infinite}
-.mex-dots i:nth-child(2){animation-delay:.12s;background:#57b52b}
-.mex-dots i:nth-child(3){animation-delay:.24s;background:#DAF1DE}
-@keyframes mexDot{0%,100%{transform:translate(0,0)}50%{transform:translate(3px,-13px)}}
+.mex-succ-pill{position:relative;width:min(84vw,350px);height:66px;border-radius:999px;background:linear-gradient(180deg,#163832,#051F20);box-shadow:inset 0 1px 0 #ffffff55,0 18px 44px #051F2055,0 0 34px #23534744;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:800;animation:mexSuccPop .4s cubic-bezier(.2,1.4,.3,1) both}
+@keyframes mexSuccPop{from{opacity:0;transform:scale(.9) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.mex-succ-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;animation:mexLabelFade .45s ease .35s both}
+@keyframes mexLabelFade{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-6px)}}
+.mex-dots{position:absolute;display:flex;gap:10px;opacity:0;animation:mexDotsIn .25s ease .72s both}
+@keyframes mexDotsIn{from{opacity:0}to{opacity:1}}
+.mex-dots i{width:11px;height:11px;border-radius:50%;background:#8EB69B;animation:mexDot .5s ease-in-out .72s infinite}
+.mex-dots i:nth-child(2){animation-delay:.84s;background:#57b52b}
+.mex-dots i:nth-child(3){animation-delay:.96s;background:#DAF1DE}
+@keyframes mexDot{0%,100%{transform:translate(-3px,4px)}50%{transform:translate(4px,-13px)}}
 .mex-succ-done{display:none;align-items:center;gap:10px}
-.mex-success.done .mex-dots{display:none}
+.mex-success.done .mex-dots,.mex-success.done .mex-succ-label{display:none}
 .mex-success.done .mex-succ-done{display:flex;animation:mexSuccIn .3s ease both}
 .mex-tick{width:34px;height:34px}
 .mex-tick circle{fill:none;stroke:#57b52b;stroke-width:6;stroke-linecap:round;stroke-dasharray:290;stroke-dashoffset:290;animation:mexDraw .45s ease forwards}
 .mex-tick path{fill:none;stroke:#57b52b;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80;animation:mexDraw .35s .3s ease forwards}
 @keyframes mexDraw{to{stroke-dashoffset:0}}
-.mex-confetti{position:absolute;width:8px;height:13px;border-radius:2px;pointer-events:none;animation:mexBurst linear forwards}
-@keyframes mexBurst{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(560deg);opacity:0}}
+.mex-confetti{position:absolute;width:8px;height:13px;border-radius:2px;pointer-events:none;opacity:0;animation:mexBurstFall linear forwards}
+@keyframes mexBurstFall{0%{transform:translate(0,0) rotate(0);opacity:0}12%{opacity:1}38%{transform:translate(calc(var(--dx)*.75),var(--up)) rotate(260deg);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(620deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.mex-succ-pill,.mex-dots i{animation:none!important}.mex-confetti,.mex-spark{display:none}}
 </style>
 <script id="mex-btn-interactions-js">
@@ -6032,7 +6035,7 @@ button svg,button img,.qa-item svg,.qa-item img{transition:transform .22s cubic-
  window.addEventListener('mex-auth-success',function(){
    if(document.querySelector('.mex-success'))return;
    var o=document.createElement('div');o.className='mex-success';o.setAttribute('role','status');
-   o.innerHTML='<div class="mex-succ-pill"><span class="mex-dots"><i></i><i></i><i></i></span><span class="mex-succ-done"><svg class="mex-tick" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" transform="rotate(-90 50 50)"/><path d="M32 52 L45 65 L70 38"/></svg>Success স্যার ✓</span></div>';
+   o.innerHTML='<div class="mex-succ-pill"><span class="mex-succ-label">লগ ইন</span><span class="mex-dots"><i></i><i></i><i></i></span><span class="mex-succ-done"><svg class="mex-tick" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" transform="rotate(-90 50 50)"/><path d="M32 52 L45 65 L70 38"/></svg>Success স্যার ✓</span></div>';
    document.body.appendChild(o);
    setTimeout(function(){
      o.classList.add('done');
@@ -6041,13 +6044,14 @@ button svg,button img,.qa-item svg,.qa-item img{transition:transform .22s cubic-
      for(var i=0;i<36;i++){var c=document.createElement('i');c.className='mex-confetti';
        c.style.left=(r.left+Math.random()*r.width)+'px';c.style.top=(r.top+r.height/2)+'px';
        c.style.background=cols[i%cols.length];
-       c.style.setProperty('--dx',((Math.random()-.5)*260)+'px');
-       c.style.setProperty('--dy',(90+Math.random()*220)+'px');
+       c.style.setProperty('--dx',((Math.random()-.5)*340)+'px');
+       c.style.setProperty('--up',(-(70+Math.random()*150))+'px');
+       c.style.setProperty('--dy',(130+Math.random()*240)+'px');
        c.style.animationDuration=(.9+Math.random()*.7)+'s';
        if(i%3===0)c.style.borderRadius='50%';o.appendChild(c);}
-   },750);
-   setTimeout(function(){o.classList.add('out')},1700);
-   setTimeout(function(){o.remove()},2000);
+   },1450);
+   setTimeout(function(){o.classList.add('out')},2350);
+   setTimeout(function(){o.remove()},2650);
  });
 })();
 </script>
