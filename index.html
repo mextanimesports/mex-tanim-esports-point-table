@@ -5425,7 +5425,7 @@ document.addEventListener('gesturechange',function(e){e.preventDefault();},{pass
  function clearSavedFade(){if(savedFadeTimer){clearTimeout(savedFadeTimer);savedFadeTimer=null;}}
  function musicPhase(){if(guideActive||document.querySelector('.mex-guide'))return false;if(playing)return true;
   if(savedLike()&&!manualFlow)return false;
-  return !!(document.querySelector('.auth-card')||document.querySelector('.mex-success'));}
+  return !!document.querySelector('.auth-card'); /* home/success/guide: never music or button */}
  function updateMusicBtn(){if(!musicBtn)return;var show=musicPhase();musicBtn.style.display=show?'flex':'none';
   musicBtn.textContent=musicMuted?'🔇':'🔊';musicBtn.setAttribute('aria-pressed',musicMuted?'true':'false');
   musicBtn.setAttribute('aria-label',musicMuted?'মিউজিক চালু করুন':'মিউজিক বন্ধ করুন');musicBtn.title=musicMuted?'মিউজিক চালু করুন':'মিউজিক বন্ধ করুন';}
@@ -5451,7 +5451,7 @@ document.addEventListener('gesturechange',function(e){e.preventDefault();},{pass
   if(!ms){if(musicFadeTimer){clearInterval(musicFadeTimer);musicFadeTimer=null;}if(music){try{music.volume=0;music.pause();}catch(e){}}musicPlaying=false;return;}
   if(music)fadeMusic(0,ms,true);else musicPlaying=false;updateMusicBtn();}
  function hardStopSaved(){endMusic(0);} /* exact opening end: pause+volume0, no fade tail */
- function stopMusicForGuide(){guideActive=true;endMusic(900);}
+ function stopMusicForGuide(){guideActive=true;endMusic(0);} /* already ended before success; hard guard, no mix */
  function scheduleSavedFade(){clearSavedFade();if(!playing||!savedLike()||guideActive)return;
   var remaining=Math.max(0,openingEndsAt-Date.now());
   savedFadeTimer=setTimeout(function(){savedFadeTimer=null;if(savedLike()&&!guideActive)hardStopSaved();},remaining);
@@ -5483,14 +5483,13 @@ document.addEventListener('gesturechange',function(e){e.preventDefault();},{pass
  document.addEventListener('pointerdown',function(e){if(e.target&&e.target.closest&&e.target.closest('.mex-music-mute'))return;
   if(savedLike()&&!playing&&!manualFlow){if(musicPlaying||musicBlocked)hardStopSaved();return;}
   if(musicBlocked&&!musicPlaying&&!musicStopped&&!document.querySelector('.open-overlay')&&document.querySelector('.auth-card')&&!document.querySelector('.mex-auth-checking'))startMusic(null);},true);
- window.addEventListener('mex-auth-success',function(){authState='manual';manualFlow=true;guideActive=false;musicStopped=false;ensureMusicBtn();if(musicMuted){updateMusicBtn();return;}
-  if(musicPlaying)fadeMusic(OPEN_VOL,500,false);else startMusic(null);});
+ window.addEventListener('mex-auth-success',function(){authState='manual';manualFlow=true;guideActive=false;ensureMusicBtn();endMusic(650);updateMusicBtn();}); /* fade/end BEFORE success completes, gap, then guide */
  var autoHome=(authState==='saved'||authState==='checking');
  function onAuthState(st){authState=st||authState;window.__mexAuthState=authState;
   if(st==='saved'||st==='checking'){autoHome=true;manualFlow=false;
    if(playing)scheduleSavedFade();else hardStopSaved();}
   else if(st==='needed'){autoHome=false;manualFlow=false;if(!document.querySelector('.mex-guide'))guideActive=false;resumeFormMusic();}
-  else if(st==='manual'){autoHome=false;manualFlow=true;if(!guideActive){musicStopped=false;
+  else if(st==='manual'){autoHome=false;manualFlow=true;if(!guideActive&&document.querySelector('.auth-card')){musicStopped=false;
    if(musicPlaying)fadeMusic(playing?OPEN_VOL:FORM_VOL,500,false);else if(playing||document.querySelector('.auth-card'))startMusic(document.querySelector('.open-overlay'));}}}
  window.addEventListener('mex-auth-state',function(e){onAuthState(e&&e.detail);ensureMusicBtn();updateMusicBtn();});
  window.addEventListener('mex-auto-login',function(){onAuthState('saved');});
@@ -6041,7 +6040,7 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
   function dLater(ms,fn){var id=setTimeout(function(){if(overlay)fn()},ms);demoTimers.push(id);return id}
   function demoTeamListText(){return DEMO_TEAMS.map(function(t,i){return (i+1)+". TEAM NAME :- "+t[0]+"\n1ST PLAYER / LEADER NAME :- "+t[1]+"\n2ND PLAYER NAME :- "+t[2]}).join("\n")}
   function pasteLines(el,text){
-   if(!el)return;var lines=text.split("\n"),i=0;try{el.focus({preventScroll:true})}catch(e){}el.value="";
+   if(!el)return;var lines=text.split("\n"),i=0;guideLockInput(el);try{el.blur()}catch(e){}el.value="";
    var iv=setInterval(function(){if(!overlay){clearInterval(iv);return}
     el.value=lines.slice(0,++i).join("\n");el.scrollTop=el.scrollHeight;
     el.dispatchEvent(new Event('input',{bubbles:true}));
@@ -6093,7 +6092,7 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
   }
  }
  function guideSafeZone(){
-  var top=76,bottom=window.innerHeight-12;
+  var top=12,bottom=window.innerHeight-12;
   if(overlay){
    var tb=overlay.querySelector('.mg-top'),pn=overlay.querySelector('.mg-panel');
    if(tb)top=Math.max(top,tb.getBoundingClientRect().bottom+10);
@@ -6144,7 +6143,38 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
    setTimeout(poll,50);
   })();
  }
- function cursorTo(el,clickIt){
+ var guideLocked=[],guideLockObs=null;
+  function guideLockInput(el){
+   if(!el||el.dataset&&el.dataset.mgLocked)return;
+   try{
+    var rec={el:el,readonly:el.readOnly,inputmode:el.getAttribute&&el.getAttribute('inputmode'),tabindex:el.getAttribute&&el.getAttribute('tabindex'),ce:el.getAttribute&&el.getAttribute('contenteditable')};
+    guideLocked.push(rec);if(el.dataset)el.dataset.mgLocked='1';
+    if('readOnly' in el)el.readOnly=true;
+    if(el.setAttribute){el.setAttribute('inputmode','none');el.setAttribute('tabindex','-1');if(el.isContentEditable)el.setAttribute('contenteditable','false');}
+    if(document.activeElement===el)el.blur();
+   }catch(e){}
+  }
+  function guideLockAll(){
+   qa('input,textarea,select,[contenteditable]').forEach(guideLockInput);
+   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+   if(!guideLockObs&&window.MutationObserver){guideLockObs=new MutationObserver(function(){if(overlay)qa('input,textarea,select,[contenteditable]').forEach(guideLockInput)});guideLockObs.observe(document.body,{childList:true,subtree:true});}
+  }
+  function guideUnlockAll(){
+   if(guideLockObs){guideLockObs.disconnect();guideLockObs=null;}
+   guideLocked.forEach(function(r){try{
+    if('readOnly' in r.el)r.el.readOnly=!!r.readonly;
+    if(r.el.setAttribute){if(r.inputmode===null)r.el.removeAttribute('inputmode');else r.el.setAttribute('inputmode',r.inputmode);
+     if(r.tabindex===null)r.el.removeAttribute('tabindex');else r.el.setAttribute('tabindex',r.tabindex);
+     if(r.ce===null)r.el.removeAttribute('contenteditable');else r.el.setAttribute('contenteditable',r.ce);}
+    if(r.el.dataset)delete r.el.dataset.mgLocked;
+   }catch(e){}});
+   guideLocked=[];
+  }
+  function guideEndLow(y){
+   if(!overlay)return;var end=overlay.querySelector('.mg-end');if(!end)return;
+   end.classList.toggle('mg-end-low',y>window.innerHeight*0.60);
+  }
+  function cursorTo(el,clickIt){
   if(!el||!overlay)return;var tok=actToken;
   clearHL();el.classList.add('mg-real-hl');
   var cur=overlay.querySelector('.mg-cursor');if(!cur)return;
@@ -6159,8 +6189,10 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
    var r=el.getBoundingClientRect(),zz=guideSafeZone();
    var x=Math.min(window.innerWidth-34,Math.max(6,r.left+r.width/2-4));
    var y=Math.max(zz.top,Math.min(zz.bottom-24,r.top+Math.min(r.height/2,zz.height/2)-4));
-   cur.style.left=x+'px';cur.style.top=y+'px';
-   setTimeout(function(){
+   cur.style.left=x+'px';cur.style.top=y+'px';guideEndLow(y+4);
+    var zoomable=el.matches&&el.matches('button,summary,input,textarea,select,.fixer-act,.fixer-cat-item,.fixer-fab,.support-fab');
+    if(zoomable){el.classList.add('mg-zoom-target');setTimeout(function(){el.classList.remove('mg-zoom-target')},950);}
+    setTimeout(function(){
     if(!overlay||tok!==actToken)return;
     cur.classList.remove('click');void cur.offsetWidth;cur.classList.add('click');
     var rip=document.createElement('div');rip.className='mg-ripple';
@@ -6172,7 +6204,7 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
  }
  function typeInto(el,text){
   if(!el)return;var tok=actToken,i=0;
-  clearInterval(typeTimer);try{el.focus({preventScroll:true})}catch(e){}
+  clearInterval(typeTimer);guideLockInput(el);try{el.blur()}catch(e){}
   typeTimer=setInterval(function(){
    if(!overlay||tok!==actToken){clearInterval(typeTimer);return}
    i+=3;el.value=text.slice(0,i);
@@ -6191,11 +6223,12 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
      3 laptop floating cards, 4 robot dashboard. Theme white/mint/green,
      no orange/black copy, no watermark/logo. Matched segment returns
      to the real website click; fallback never scrolls the page. */
-  var MG_UNMATCHED=[1,2,3,4,5,23,25,27,28,29,30,41,42,43,44,45,46,47,48,49,50,51,54,55,56,59,60,63,64,65,66,67];
+  var MG_UNMATCHED=[1,2,3,23]; /* welcome mobile-logo once + one light unmatched; never main practical work */
   function mgFallbackHTML(step){
    var v=MG_UNMATCHED.indexOf(step); if(v<0)v=step; v=((v%4)+4)%4;
    var label=(typeof SHORT!=='undefined'&&SHORT[step-1])?SHORT[step-1]:'AI অটোমেটিক';
    var head='<div class="mg-ai-head"><b>🤖 AI অটোমেটিক পয়েন্ট টেবিল</b><span>'+esc(label)+'</span></div>';
+   if(step>=1&&step<=3)return '<div class="mg-ai-card mg-welcome-card" data-variant="welcome">'+head+'<div class="mg-ai-scene"><div class="mg-ai-base"></div><div class="mg-ai-phone mg-welcome-phone"><img class="mg-welcome-logo" src="'+LOGO+'" alt="MEX Tanim Esports logo"><b>স্বাগতম স্যার</b><span>আমি জেসিকা</span></div></div></div>';
    var scene='';
    if(v===0){
     var icons=[['📸',16,66],['👥',58,48],['🏆',18,38],['⚡',60,24],['📊',34,12],['🤖',64,78]];
@@ -6217,7 +6250,7 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
    var box=overlay.querySelector('.mg-ai-fallback'); if(!box)return false;
    clearHL();
    box.innerHTML=mgFallbackHTML(step);
-   box.classList.add('on'); box.setAttribute('data-step',step);
+   box.classList.add('on'); box.setAttribute('data-step',step);guideEndLow(0);
    var cur=overlay.querySelector('.mg-cursor'); if(cur)cur.style.opacity='0';
    return true;
   }
@@ -6297,9 +6330,17 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
   else if(step===38)el=q('#fixer-input');
   else if(step===39)el=q('#fixer-mic-btn')||q('[data-act="fixer-mic"]');
   else if(step===40){el=q('[data-act="fixer-send"]')||q('.fixer-send');click=true}
-  else if(step>=41&&step<=49)el=q('.fixer-chat')||q('#fixer-cat')||q('.fixer-pop');
-  else if(step===50||step===51)el=q('.fixer-acts')||q('#fixer-cat')||q('.fixer-chat');
-  else if(step===52)el=qa('[data-act="fixer-mode"]').filter(function(e){return /অটো/.test(e.textContent)})[0]||qa('.fixer-modes button')[1];
+  else if(step===41)el=q('.fixer-head')||q('.fixer-pop');
+   else if(step===42){el=q('#fixer-cat summary');click=true}
+   else if(step===43)el=byText('.fixer-cat-item','স্ক্যান')||q('.fixer-cat-item');
+   else if(step===44)el=byText('.fixer-cat-item','টিম')||qa('.fixer-cat-item')[1]||q('.fixer-cat-item');
+   else if(step===45)el=q('.fixer-head h3')||q('.fixer-pop');
+   else if(step===46)el=qa('[data-act="fixer-mode"]')[0]||q('.fixer-modes button');
+   else if(step===47)el=q('#fixer-input');
+   else if(step===48)el=q('[data-act="fixer-send"]')||q('.fixer-send');
+   else if(step===49)el=q('.fixer-msg.ai:last-child')||q('.fixer-chat');
+  else if(step===50||step===51)el=q('.fixer-act')||q('.fixer-acts button')||q('#fixer-cat summary');
+  else if(step===52){el=qa('[data-act="fixer-mode"]').filter(function(e){return /অটো/.test(e.textContent)})[0]||qa('.fixer-modes button')[1];click=true}
   else if(step===53){el=q('#fxup-team');
    later(600,function(){var ta=q('#fxup-team');if(ta)pasteLines(ta,demoTeamListText());
     later(1600,function(){var btns=qa('.fxup-shotbtn');btns.slice(0,2).forEach(function(b,i){b.innerHTML='<img src="'+DEMO_SHOTS[i]+'" alt="স্ক্রিনশট '+(i+1)+'"><span>ম্যাচ ১ · স্ক্রিনশট '+(i+1)+' ✓</span>'});
@@ -6312,7 +6353,12 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
   else if(step===60){closeReal();navHome();el=q('[data-act="create-tour"]')||q('.hero')}
   else if(step===61)el=q('[data-act="magic-open"]')||q('[data-act="create-tour"]');
   else if(step===62)el=q('[data-act="pshot-open"]')||q('.cat-list');
-  else el=q('.brand')||q('.hero')||q('[data-act="create-tour"]');
+  else if(step===63)el=q('[data-act="magic-open"]')||q('.auto-pt');
+   else if(step===64)el=q('.fixer-fab')||q('[data-act="magic-open"]');
+   else if(step===65)el=q('.brand')||q('header');
+   else if(step===66)el=q('[data-act="nav"][data-view="tables"]')||q('.auto-pt');
+   else if(step===67)el=q('.auto-pt')||q('[data-act="magic-open"]');
+   else el=q('.brand')||q('.hero')||q('[data-act="create-tour"]');
   if(el)cursorTo(el,click);else mgShowFallback(step); /* no matching category/text/button */
  }
  function setStep(step,t){
@@ -6364,7 +6410,7 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
  }
  function unlockFromTap(e){
    if(!overlay||!audio)return;
-   if(e&&e.target&&e.target.closest&&e.target.closest('.mg-x,.mg-end'))return;
+   if(e&&e.target&&e.target.closest&&e.target.closest('.mg-end'))return;
    if(waitingTap||audio.paused&&!audio.ended){voiceOn=true;lastUnlock=Date.now();tryPlay()}
  }
  function resetViewport(){
@@ -6381,7 +6427,7 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
    markDone();started=false;waitingTap=false;
    if(audio){try{audio.pause();audio.currentTime=0;audio.muted=false}catch(e){}}
    if(raf)cancelAnimationFrame(raf);raf=null;
-   actToken++;clearInterval(typeTimer);demoTimers.forEach(function(id){clearTimeout(id);clearInterval(id)});demoTimers=[];clearHL();closeReal();try{if(typeof magic!=='undefined')magic=null;if(typeof pshot!=='undefined')pshot=null}catch(e){}try{if(snapObj!==null){db=JSON.parse(snapObj);ui.view=snapView||'home';ui.currentTid=null;ui.tableTid=null}}catch(e){}
+   actToken++;guideUnlockAll();qa('.mg-zoom-target').forEach(function(e){e.classList.remove('mg-zoom-target')});clearInterval(typeTimer);demoTimers.forEach(function(id){clearTimeout(id);clearInterval(id)});demoTimers=[];clearHL();closeReal();try{if(typeof magic!=='undefined')magic=null;if(typeof pshot!=='undefined')pshot=null}catch(e){}try{if(snapObj!==null){db=JSON.parse(snapObj);ui.view=snapView||'home';ui.currentTid=null;ui.tableTid=null}}catch(e){}
    try{if(snapDB!==null)localStorage.setItem('mexpt_v1',snapDB);else localStorage.removeItem('mexpt_v1')}catch(e){}
    if(overlay){overlay.remove();overlay=null}
    guideScrollGuard(false);
@@ -6403,20 +6449,14 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
    overlay=document.createElement('div');overlay.className='mex-guide';
    overlay.setAttribute('role','dialog');overlay.setAttribute('aria-label','MEX Tanim Esports গাইড');
    overlay.innerHTML=
-    '<div class="mg-top"><img class="mg-logo" src="'+(typeof MEX_LOGO!=='undefined'?MEX_LOGO:'')+'" alt="MEX Tanim Esports logo">'
-    +'<div class="mg-title"><b>MEX Tanim Esports</b><span>পয়েন্ট টেবিল গাইড · <span class="mg-step">1/67</span></span></div>'
-    +'<button type="button" class="mg-x" aria-label="বন্ধ করুন">✕</button></div>'
-    +'<div class="mg-cursor" style="left:50%;top:55%"><svg viewBox="0 0 24 24"><path d="M4 2 L20 12 L12.5 13.5 L16 21 L13 22.5 L9.5 15 L4 19 Z" fill="#173d0b" stroke="#fff" stroke-width="1.6"/></svg></div>'
-    +'<div class="mg-ai-fallback" aria-hidden="true"></div>'
-    +'<div class="mg-panel"><div class="mg-sb-head"></div><div class="mg-sb-pills"></div><div class="mg-cap"></div>'
-    +'<div class="mg-prog"><i></i></div>'
-    +'<button type="button" class="mg-play" style="display:none">🔊 একবার ট্যাপ করুন — গাইড শুরু</button>'
-    +'<div class="mg-ctrl"><button type="button" class="mg-mute" aria-pressed="true">🔇 ভয়েস অপেক্ষায়</button>'
-    +'<button type="button" class="mg-end">শেষ করুন ✓</button></div></div>'
-    +'<div class="mg-tapgate" hidden role="button" aria-label="একবার ট্যাপ করুন, গাইড শুরু হবে"><div class="mg-tapgate-card"><div class="ic">🔊</div><b>একবার ট্যাপ করুন স্যার</b><span>জেসিকার গাইড সাউন্ডসহ শুরু হবে</span></div></div>';
-   document.body.appendChild(overlay);
+     '<div class="mg-cursor" style="left:50%;top:55%"><svg viewBox="0 0 24 24"><path d="M4 2 L20 12 L12.5 13.5 L16 21 L13 22.5 L9.5 15 L4 19 Z" fill="#173d0b" stroke="#fff" stroke-width="1.6"/></svg></div>'
+     +'<div class="mg-ai-fallback" aria-hidden="true"></div>'
+     +'<div class="mg-panel"><div class="mg-cap"></div><div class="mg-prog"><i></i></div></div>'
+     +'<button type="button" class="mg-end">শেষ করুন ✓</button>'
+     +'<div class="mg-tapgate" hidden role="button" aria-label="একবার ট্যাপ করুন, গাইড শুরু হবে"></div>';
+    document.body.appendChild(overlay);
    try{window.dispatchEvent(new CustomEvent('mex-guide-start'))}catch(e){} /* opening music fades out here */
-   document.body.classList.add('guide-open');
+   document.body.classList.add('guide-open');guideLockAll();
    curStep=0;curScene=-1;
    requestAnimationFrame(function(){requestAnimationFrame(function(){if(overlay&&curStep===0)setStep(1,0)})});
    if(!audio){audio=new Audio(GUIDE_AUDIO);audio.preload='auto';
@@ -6424,21 +6464,15 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
      audio.addEventListener('timeupdate',tick);
    }
    try{audio.currentTime=0;audio.muted=false;audio.volume=1}catch(e){}voiceLabel();
-   overlay.querySelector('.mg-x').addEventListener('click',function(e){e.stopPropagation();closeGuide()});
    overlay.querySelector('.mg-end').addEventListener('click',function(e){e.stopPropagation();closeGuide()});
-   var muteBtn=overlay.querySelector('.mg-mute');
-   muteBtn.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();
-     if(waitingTap||!started||Date.now()-lastUnlock<800){voiceOn=true;if(!started)tryPlay();voiceLabel();return}
-     voiceOn=!voiceOn;audio.muted=!voiceOn;voiceLabel();
-     if(voiceOn&&audio.paused&&!audio.ended)tryPlay();
-   });
-   overlay.querySelector('.mg-play').addEventListener('click',function(e){e.stopPropagation();e.preventDefault();voiceOn=true;tryPlay()});
    overlay.querySelector('.mg-tapgate').addEventListener('pointerdown',function(e){e.stopPropagation();e.preventDefault();voiceOn=true;tryPlay()});
    /* first tap anywhere (except close/end) unlocks sound; capture so
       the same tap cannot then toggle mute off */
    document.addEventListener('pointerdown',unlockFromTap,true);
    document.addEventListener('touchend',unlockFromTap,true);
    document.addEventListener('keydown',unlockFromTap,true);
+    document.addEventListener('focusin',function(e){if(overlay&&e.target&&e.target.matches&&e.target.matches('input,textarea,select,[contenteditable]')){guideLockInput(e.target);e.target.blur();}},true);
+    document.addEventListener('pointerdown',function(e){if(overlay&&e.target&&e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();guideLockAll();}},true);
    tryPlay(); /* autoplay attempt; if browser blocks, clear tap gate shows */
  }
  document.addEventListener('visibilitychange',function(){
@@ -6462,7 +6496,7 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
  /* fresh load: opening ends -> home moment -> guide. Minimize-return
     opening also fires this, but shown/done flags stop any replay. */
  window.addEventListener('mex-opening-done',function(){setTimeout(function(){openGuide(false)},4600)});
- window.addEventListener('mex-auth-success',function(){ended=false;shown=false;try{sessionStorage.removeItem('mex_guide_done')}catch(e){}setTimeout(function(){openGuide(true)},2800)});
+ window.addEventListener('mex-auth-success',function(){ended=false;shown=false;try{sessionStorage.removeItem('mex_guide_done')}catch(e){}setTimeout(function(){openGuide(true)},3450)});
  /* reduced-motion: no opening overlay; guide only if already logged in */
  setTimeout(function(){if(!document.querySelector('.open-overlay'))openGuide(false)},4600);
 })();
@@ -6851,7 +6885,34 @@ body.guide-open.mex-page-open #app{visibility:visible!important;pointer-events:a
 .open-spark,.open-ring{left:50%!important;top:40.5%!important}
 @media(max-width:430px){.open-stage{width:100vw!important;top:39%!important}.open-logo{width:92px}}
 </style>
-<!-- mex-saved-gmail-auto-login mex-opening-original-hands-677309c mex-music-saved-home-zero mex-music-hard-stop-opening-end mex-magic-no-blink mex-music-low-volume-mute-phase-only -->
+
+<style id="mex-guide-overhaul">
+/* Serial guide overhaul: only caption + small side end; no top/voice/sound controls */
+.mex-guide .mg-top,.mex-guide .mg-mute,.mex-guide .mg-play,.mex-guide .mg-sb-head,.mex-guide .mg-sb-pills,.mex-guide .mg-ctrl{display:none!important}
+.mex-guide .mg-panel{width:min(430px,calc(100vw - 118px))!important;margin:0 auto 0 8px!important;padding:7px 12px 8px!important;border-radius:16px!important}
+.mex-guide .mg-cap{font-size:16px!important;line-height:1.35!important;min-height:22px}
+.mex-guide .mg-prog{margin-top:5px!important}
+.mex-guide .mg-end{position:fixed;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;width:96px;min-height:42px;padding:8px 6px;border:0;border-radius:999px;background:linear-gradient(180deg,#4da324,#2f7d12);color:#fff;font:800 13.5px inherit;box-shadow:0 10px 24px rgba(45,105,25,.32);transition:transform .45s ease,opacity .45s ease}
+.mex-guide .mg-end.mg-end-low{transform:translateY(58px);opacity:0;pointer-events:none}
+.mex-guide .mg-tapgate{background:transparent!important}
+.mex-guide .mg-tapgate-card{display:none!important}
+/* Mobile AI fallback: separate opaque page, home never behind */
+.mex-guide .mg-ai-fallback{inset:0!important;left:0!important;top:0!important;transform:none!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;padding:18px 14px 104px;box-sizing:border-box;background:linear-gradient(160deg,#ffffff 0%,#f2f9ec 55%,#dff0d2 100%)!important;z-index:2}
+.mex-guide .mg-ai-card{margin:auto}
+.mg-welcome-phone{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.mg-welcome-logo{width:118px;height:118px;object-fit:contain;animation:mgWelcomeLogo 1.6s cubic-bezier(.2,1.2,.3,1) both}
+@keyframes mgWelcomeLogo{0%{opacity:0;transform:rotate(-18deg) scale(.55)}60%{opacity:1;transform:rotate(6deg) scale(1.08)}100%{opacity:1;transform:rotate(0) scale(1)}}
+/* Fixer smaller: full page visible during suggestion, no top/bottom cut */
+.modal-bg.fixer-pop-bg{padding:8px 8px calc(92px + env(safe-area-inset-bottom))!important;align-items:center!important}
+.modal-bg.fixer-pop-bg .modal{width:min(430px,94vw)!important;height:min(720px,calc(100dvh - 118px))!important;max-height:calc(100dvh - 118px)!important;padding:11px!important;border-radius:18px!important}
+.fixer-pop .fixer-chat{padding:9px!important}
+.fixer-pop .fixer-msg{padding:8px 10px!important;line-height:1.45!important}
+/* Smooth zoom to exact button, then restore */
+body.guide-open .mg-zoom-target{transform:scale(1.07)!important;transition:transform .45s cubic-bezier(.2,.9,.25,1),box-shadow .45s ease!important;box-shadow:0 0 0 3px #57b52b88,0 14px 34px rgba(35,83,71,.35)!important;position:relative;z-index:6}
+body.guide-open input,body.guide-open textarea,body.guide-open select{caret-color:transparent!important}
+@media(max-width:430px){.mex-guide .mg-panel{width:calc(100vw - 116px)!important}.mex-guide .mg-cap{font-size:15px!important}.mex-guide .mg-end{width:92px}}
+</style>
+<!-- mex-saved-gmail-auto-login mex-opening-original-hands-677309c mex-music-saved-home-zero mex-music-hard-stop-opening-end mex-magic-no-blink mex-music-low-volume-mute-phase-only mex-guide-overhaul-keyboard-controls-zoom-fallback-music -->
 
 </body>
 </html>
