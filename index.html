@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1b0f38">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="description" content="MEX Tanim Esports Point Table — Free Fire and BGMI tournament standings, scorecards and posters.">
 <title>MEX Tanim Esports Point Table</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232a145e'/%3E%3Ctext x='50' y='63' font-size='34' font-family='Arial' font-weight='900' fill='%23ffd166' text-anchor='middle'%3EMEX%3C/text%3E%3C/svg%3E">
@@ -204,6 +206,61 @@ canvas.poster{width:100%;height:auto;border-radius:16px;border:1.5px solid var(-
  th,td{padding:8px 4px;font-size:12.5px}
  .num{width:54px}select.num{width:62px}
 }
+
+/* ===== XTE-style visual layer (own code; structure/logic unchanged) =====
+   Observed on reference: near-black stage, off-white type, hot orange/red
+   accent, huge condensed uppercase display headings, small uppercase
+   eyebrow labels, numbered category rows (01/02/03), drag/swipe rows. */
+:root{--bg:#0a0a0b;--bg2:#111113;--card:#17171a;--card2:#1e1e22;--line:#2e2e34;--txt:#f5f2ea;--mut:#a8a29a;--acc:#ff5a1f;--acc2:#ffb300;--gold:#ffb300;--radius:14px}
+body{font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;background:radial-gradient(900px 480px at 85% -10%,#ff5a1f26,transparent 60%),radial-gradient(700px 420px at -10% 25%,#ffb30014,transparent 55%),linear-gradient(180deg,#141416,#0a0a0b 340px);letter-spacing:.1px}
+h1,h2,h3,.brand,.banner h2,.auth-logo h1,.auth h2{font-family:"Archivo","Hind Siliguri",sans-serif;text-transform:uppercase;letter-spacing:.4px}
+.auth{background:linear-gradient(180deg,#161618,#0a0a0b);color:var(--txt)}
+.auth-logo .mark{background:linear-gradient(145deg,#1c1c1f,#000);color:var(--acc2);border:2px solid #ff5a1f88;box-shadow:0 14px 34px #ff5a1f33;border-radius:14px;font-family:Archivo}
+.auth-logo p,.auth .sub{color:var(--mut)}
+.field label{font-family:"Hind Siliguri";text-transform:uppercase;font-size:12.5px;letter-spacing:1.4px;color:var(--mut)}
+.pill-in input,.pill-in select{background:#17171a;border:1.5px solid var(--line);color:var(--txt);border-radius:12px}
+.pill-in input:focus{border-color:var(--acc);box-shadow:0 0 0 4px #ff5a1f2b}
+.eye{background:#26262b;color:#fff}
+.btn{background:linear-gradient(92deg,#ff5a1f,#ff8a00);border-radius:12px;text-transform:uppercase;letter-spacing:.8px;font-family:Archivo,"Hind Siliguri";box-shadow:0 12px 26px #ff5a1f3d;position:relative;overflow:hidden}
+.btn.alt{background:#17171a;color:var(--txt);border:1.5px solid var(--line)}
+.btn.purple{background:linear-gradient(92deg,#ff5a1f,#ffb300);box-shadow:0 12px 26px #ff5a1f40}
+.btn.ghost{background:#ffffff0d;border-color:var(--line)}
+.card,.magic-step{background:linear-gradient(180deg,#1a1a1e,#131315);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 16px 36px #0009}
+.banner{background:linear-gradient(115deg,#1d1d20,#0d0d0f 60%)!important;border:1px solid #ff5a1f55;border-left:5px solid var(--acc)}
+/* animated display text: shine sweep + rise-in */
+.banner h2,.auth-logo h1,h2.sec,.magic-say{background:linear-gradient(100deg,#f5f2ea 30%,#ffb300 48%,#ff5a1f 55%,#f5f2ea 72%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:xteShine 3.6s ease-in-out infinite,xteRise .6s cubic-bezier(.2,.9,.25,1) both}
+@keyframes xteShine{0%,100%{background-position:110% 0}50%{background-position:-10% 0}}
+@keyframes xteRise{from{opacity:0;transform:translateY(16px) skewY(1.2deg)}to{opacity:1;transform:none}}
+/* numbered category listing */
+.grid.q{counter-reset:xtecat}
+.grid.q>*{counter-increment:xtecat;position:relative;border-top:2px solid var(--line);border-radius:0 0 12px 12px;transition:transform .18s,border-color .18s}
+.grid.q>*::before{content:counter(xtecat,decimal-leading-zero);position:absolute;top:8px;right:12px;font-family:Archivo;font-weight:900;font-size:13px;color:var(--acc);letter-spacing:1px}
+.grid.q>*:active{transform:scale(.97);border-top-color:var(--acc)}
+.actions{counter-reset:xteact}
+.actions>*{counter-increment:xteact}
+.actions .btn::before{content:counter(xteact,decimal-leading-zero)" · ";color:#ffe1b3;font-size:11px}
+nav,.bottomnav,.tabbar{background:#101012ee!important;border-top:1px solid var(--line)!important;backdrop-filter:blur(10px)}
+.chip{border-radius:999px;text-transform:uppercase;letter-spacing:.7px;font-size:11px}
+.chip.gold{background:#ffb30022;color:#ffb300;border:1px solid #ffb30066}
+table th{font-family:Archivo,"Hind Siliguri";text-transform:uppercase;letter-spacing:1px;font-size:11.5px;color:var(--mut);border-bottom:2px solid var(--acc)}
+table td{border-bottom:1px solid #26262b}
+tr.top1 td{background:linear-gradient(90deg,#ff5a1f26,transparent)}
+input,select,textarea{background:#17171a;color:var(--txt);border:1px solid var(--line);border-radius:10px}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px #ff5a1f2b}
+.fab{background:linear-gradient(92deg,#ff5a1f,#ffb300)!important;box-shadow:0 14px 30px #ff5a1f55!important;font-family:Archivo,"Hind Siliguri";text-transform:uppercase}
+.magic-orb,.magic-orb-big{background:radial-gradient(circle at 35% 30%,#ffd166,#ff5a1f 60%,#7a1e00)!important;box-shadow:0 0 34px #ff5a1f88!important}
+.modal,.sheet{background:#151517!important;border:1px solid var(--line)}
+/* click ripple + press */
+.xte-ripple{position:absolute;border-radius:50%;background:#ffffff55;transform:scale(0);animation:xteRip .45s ease-out forwards;pointer-events:none}
+@keyframes xteRip{to{transform:scale(2.6);opacity:0}}
+button:active,.card:active{transition:transform .08s}
+/* swipe / page transition */
+.xte-slide-l{animation:xteSL .34s cubic-bezier(.2,.9,.25,1) both}
+.xte-slide-r{animation:xteSR .34s cubic-bezier(.2,.9,.25,1) both}
+@keyframes xteSL{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
+@keyframes xteSR{from{opacity:0;transform:translateX(-46px)}to{opacity:1;transform:none}}
+.xte-sound{position:fixed;left:12px;bottom:86px;z-index:999;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#17171acc;color:#fff;font-size:17px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -2086,6 +2143,55 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){if(magic)magicClose();else closeModal()}
 });
 render();
+</script>
+
+<script>
+/* XTE-style interaction layer: Bangla UI text, click/swipe sound+animation.
+   Visual only — no app logic, data or flow is touched. */
+(function(){
+"use strict";
+var BN={
+"Log In, Start Your Journey":"লগ ইন করুন, যাত্রা শুরু হোক","Apnar account-e login korun Sir — point table, poster ar wallet sob ek jaygay.":"আপনার অ্যাকাউন্টে লগ ইন করুন স্যার — পয়েন্ট টেবিল, পোস্টার আর ওয়ালেট সব এক জায়গায়।",
+"Remember me":"মনে রাখুন","Forgot Password?":"পাসওয়ার্ড ভুলে গেছেন?","Log In":"লগ ইন","Continue with Google":"Google দিয়ে চালিয়ে যান","Don't have an account?":"অ্যাকাউন্ট নেই?","Create an account":"অ্যাকাউন্ট তৈরি করুন","⬇ Download App":"⬇ অ্যাপ ডাউনলোড",
+"Start Here, Create Your Account":"এখান থেকে শুরু করুন, অ্যাকাউন্ট তৈরি করুন","Gmail diye signup korun — verification code diye account confirm hobe.":"Gmail দিয়ে সাইন আপ করুন — যাচাই কোড দিয়ে অ্যাকাউন্ট নিশ্চিত হবে।","Your Name":"আপনার নাম","Apnar nam":"আপনার নাম","Send Verification Code":"যাচাই কোড পাঠান","Already have an account?":"আগেই অ্যাকাউন্ট আছে?","Login":"লগ ইন",
+"Verify Your Account":"অ্যাকাউন্ট যাচাই করুন","Nicher code-ta bosiye account toiri shesh korun.":"নিচের কোডটা বসিয়ে অ্যাকাউন্ট তৈরি শেষ করুন।","Verification Code":"যাচাই কোড","Verify & Create Account":"যাচাই করে অ্যাকাউন্ট তৈরি করুন",
+"Reset Password To Continue Using":"চালিয়ে যেতে পাসওয়ার্ড রিসেট করুন","Signup-er Gmail din — reset code diye notun password bosate parben.":"সাইন আপের Gmail দিন — রিসেট কোড দিয়ে নতুন পাসওয়ার্ড বসাতে পারবেন।","Send Reset Code":"রিসেট কোড পাঠান","Mone pore geche?":"মনে পড়ে গেছে?","Sign in":"সাইন ইন","Set New Password":"নতুন পাসওয়ার্ড দিন","Code bosiye notun password din.":"কোড বসিয়ে নতুন পাসওয়ার্ড দিন।","Reset Code":"রিসেট কোড","New Password":"নতুন পাসওয়ার্ড","Reset Password":"পাসওয়ার্ড রিসেট করুন",
+"Standings • Scorecard • Poster Generator":"স্ট্যান্ডিংস • স্কোরকার্ড • পোস্টার জেনারেটর","Home":"হোম","Calculate":"হিসাব","Tables":"টেবিল","Wallet":"ওয়ালেট","Profile":"প্রোফাইল","Logout":"লগ আউট","＋ Create":"＋ তৈরি করুন",
+"Quick Actions":"দ্রুত কাজ","New Scan":"নতুন স্ক্যান","2 screenshot theke score":"২ স্ক্রিনশট থেকে স্কোর","Team Details":"টিমের তথ্য","Team list verify, 12 slot":"টিম তালিকা যাচাই, ১২ স্লট","Point Table":"পয়েন্ট টেবিল","Poster download/share":"পোস্টার ডাউনলোড/শেয়ার","App":"অ্যাপ","Phone-e install korun":"ফোনে ইনস্টল করুন","My Tournaments":"আমার টুর্নামেন্ট","Tournament khujun, card expand kore sob generator pan.":"টুর্নামেন্ট খুঁজুন, কার্ড খুলে সব জেনারেটর পান।","Cancel":"বাতিল","Yes, Confirm":"হ্যাঁ, নিশ্চিত করুন","Bujhlam Sir":"বুঝলাম স্যার","← Back":"← পেছনে","Continue →":"চালিয়ে যান →","Continue":"চালিয়ে যান",
+"Create Tournament":"টুর্নামেন্ট তৈরি করুন","Tournament-er tottho din Sir.":"টুর্নামেন্টের তথ্য দিন স্যার।","Edit Tournament":"টুর্নামেন্ট সম্পাদনা","Event details edit korun Sir.":"ইভেন্টের তথ্য সম্পাদনা করুন স্যার।","Tournament Name *":"টুর্নামেন্টের নাম *","Tournament Name":"টুর্নামেন্টের নাম","Game":"গেম","Scrims / Organiser Name":"স্ক্রিম / আয়োজকের নাম","Tournament Logo (optional)":"টুর্নামেন্ট লোগো (ঐচ্ছিক)","🖼️ Logo Upload":"🖼️ লোগো আপলোড","Event":"ইভেন্ট","Week":"সপ্তাহ","Day":"দিন",
+"Match Number":"ম্যাচ নম্বর","Format":"ফরম্যাট","Map":"ম্যাপ","Teams":"টিম","Team":"টিম","Team Name":"টিমের নাম","Rank":"র‍্যাংক","Match":"ম্যাচ","Win":"জয়","Place":"প্লেসমেন্ট","Kill":"কিল","Total":"মোট","Player":"খেলোয়াড়","Player name":"খেলোয়াড়ের নাম","Kills":"কিল","Share":"শেয়ার","Edit":"সম্পাদনা","Normal":"সাধারণ","Free":"ফ্রি","Premium":"প্রিমিয়াম","Custom":"কাস্টম","Free Plan":"ফ্রি প্ল্যান",
+"🧮 Calculate":"🧮 হিসাব","🏆 Tables":"🏆 টেবিল","📋 Team List Paste Korun":"📋 টিম তালিকা পেস্ট করুন","🎨 Color Theme":"🎨 রঙের থিম","🖼️ Background Upload":"🖼️ ব্যাকগ্রাউন্ড আপলোড","Background Remove":"ব্যাকগ্রাউন্ড সরান","⬇ Download PNG":"⬇ PNG ডাউনলোড","↗ Share":"↗ শেয়ার","📄 Export CSV":"📄 CSV রপ্তানি","Your Balance":"আপনার ব্যালেন্স","🔐 Owner Panel":"🔐 মালিক প্যানেল",
+"Sort Preference":"সাজানোর পছন্দ","Total first":"মোট আগে","Placement first":"প্লেসমেন্ট আগে","Kills first":"কিল আগে","AI Self-Correction:":"AI নিজে সংশোধন:","Pos":"অবস্থান","Place Pt":"প্লেসমেন্ট পয়েন্ট","Kill Pt":"কিল পয়েন্ট","🏆 Win":"🏆 জয়",
+"Warheads":"ওয়ারহেডস","Fraggers":"ফ্র্যাগারস","Team Poster":"টিম পোস্টার","Slot List":"স্লট তালিকা","Certificate":"সার্টিফিকেট","👑 Warheads":"👑 ওয়ারহেডস","🎯 Fraggers":"🎯 ফ্র্যাগারস","🛡️ Team Poster":"🛡️ টিম পোস্টার","📋 Slot List":"📋 স্লট তালিকা","🏅 Certificate":"🏅 সার্টিফিকেট",
+"Unnamed Team":"নামহীন টিম","New Team":"নতুন টিম","Player nai":"খেলোয়াড় নেই","Saved match — edit kore abar save korun":"সেভ করা ম্যাচ — সম্পাদনা করে আবার সেভ করুন","Notun match":"নতুন ম্যাচ","Notun team name":"নতুন টিমের নাম","Rename korleo point thakbe":"নাম বদলালেও পয়েন্ট থাকবে",
+"🏆 Point Table Poster Ready":"🏆 পয়েন্ট টেবিল পোস্টার তৈরি","Match score bosan, standings poster download kore group-e share korun.":"ম্যাচের স্কোর বসান, স্ট্যান্ডিংস পোস্টার ডাউনলোড করে গ্রুপে শেয়ার করুন।","📸 AI Scan Scorecard":"📸 AI স্ক্যান স্কোরকার্ড","👑 Warheads & Fraggers":"👑 ওয়ারহেডস ও ফ্র্যাগারস","Top fragger poster, slot list ar certificate — sob generator ek jaygay.":"সেরা ফ্র্যাগার পোস্টার, স্লট তালিকা আর সার্টিফিকেট — সব জেনারেটর এক জায়গায়।","💳 Wallet & Premium":"💳 ওয়ালেট ও প্রিমিয়াম","Balance add kore premium poster unlock korun — footer chara clean design.":"ব্যালেন্স যোগ করে প্রিমিয়াম পোস্টার খুলুন — ফুটার ছাড়া পরিষ্কার ডিজাইন।"
+};
+function trNode(n){
+  if(n.nodeType===3){var t=n.nodeValue,k=t.trim();if(BN[k])n.nodeValue=t.replace(k,BN[k]);}
+  else if(n.nodeType===1){["placeholder","title","aria-label"].forEach(function(a){var v=n.getAttribute&&n.getAttribute(a);if(v&&BN[v.trim()])n.setAttribute(a,BN[v.trim()]);});
+    n.childNodes.forEach(trNode);}
+}
+function translate(){trNode(document.body);}
+var mo=new MutationObserver(function(){mo.disconnect();translate();mo.observe(document.body,{childList:true,subtree:true});});
+/* sound: tiny WebAudio click + swipe, fired exactly on the gesture */
+var AC=null,soundOn=localStorage.getItem("xte_sound")!=="off";
+function ctx(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC;}
+function clickSnd(){if(!soundOn)return;try{var a=ctx(),o=a.createOscillator(),g=a.createGain();o.type="triangle";o.frequency.setValueAtTime(880,a.currentTime);o.frequency.exponentialRampToValueAtTime(440,a.currentTime+.05);g.gain.setValueAtTime(.12,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.07);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.08);}catch(e){}}
+function swipeSnd(){if(!soundOn)return;try{var a=ctx(),b=a.createBuffer(1,a.sampleRate*.18,a.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);var src=a.createBufferSource();src.buffer=b;var f=a.createBiquadFilter();f.type="bandpass";f.Q.value=1.2;f.frequency.setValueAtTime(500,a.currentTime);f.frequency.exponentialRampToValueAtTime(2400,a.currentTime+.16);var g=a.createGain();g.gain.value=.16;src.connect(f).connect(g).connect(a.destination);src.start();}catch(e){}}
+document.addEventListener("pointerdown",function(e){
+  var el=e.target.closest("button,a,.card,[data-act]");if(!el)return;clickSnd();
+  if(el.tagName==="BUTTON"||el.tagName==="A"){var r=el.getBoundingClientRect(),s=document.createElement("span");s.className="xte-ripple";var d=Math.max(r.width,r.height);s.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(e.clientX-r.left-d/2)+"px;top:"+(e.clientY-r.top-d/2)+"px";if(getComputedStyle(el).position==="static")el.style.position="relative";el.style.overflow="hidden";el.appendChild(s);setTimeout(function(){s.remove();},500);}
+},true);
+var tx=0,ty=0;
+document.addEventListener("touchstart",function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+document.addEventListener("touchend",function(e){var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){swipeSnd();var m=document.querySelector(".wrap,.main,.magic-wrap")||document.body;m.classList.remove("xte-slide-l","xte-slide-r");void m.offsetWidth;m.classList.add(dx<0?"xte-slide-l":"xte-slide-r");}},{passive:true});
+document.addEventListener("click",function(e){if(e.target.closest("nav,[data-act='nav'],.tabbar,.bottomnav")){swipeSnd();var m=document.querySelector(".wrap,.main")||document.body;setTimeout(function(){m.classList.remove("xte-slide-l");void m.offsetWidth;m.classList.add("xte-slide-l");},30);} },true);
+var btn=document.createElement("button");btn.className="xte-sound";btn.textContent=soundOn?"🔊":"🔇";btn.title="শব্দ চালু/বন্ধ";
+btn.onclick=function(){soundOn=!soundOn;localStorage.setItem("xte_sound",soundOn?"on":"off");btn.textContent=soundOn?"🔊":"🔇";if(soundOn)clickSnd();};
+document.body.appendChild(btn);
+translate();mo.observe(document.body,{childList:true,subtree:true});
+})();
 </script>
 </body>
 </html>
