@@ -5026,7 +5026,7 @@ var gest=null,lastSwipeAt=0;
 document.addEventListener("pointerdown",function(e){
   var el=e.target.closest("button,a,.card,[data-act]");
   gest={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),el:el,swiped:false};
-  if(el&&(el.tagName==="BUTTON"||el.tagName==="A")){var r=el.getBoundingClientRect(),sp=document.createElement("span");sp.className="xte-ripple";var d=Math.max(r.width,r.height);sp.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(e.clientX-r.left-d/2)+"px;top:"+(e.clientY-r.top-d/2)+"px";if(getComputedStyle(el).position==="static")el.style.position="relative";el.style.overflow="hidden";el.appendChild(sp);setTimeout(function(){sp.remove();},500);}
+  if(el&&(el.tagName==="BUTTON"||el.tagName==="A")){var r=el.getBoundingClientRect(),sp=document.createElement("span");sp.className="xte-ripple";var d=Math.min(140,Math.max(r.width,r.height));sp.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(e.clientX-r.left-d/2)+"px;top:"+(e.clientY-r.top-d/2)+"px";if(getComputedStyle(el).position==="static")el.style.position="relative";el.style.overflow="hidden";el.appendChild(sp);setTimeout(function(){sp.remove();},500);}
 },true);
 document.addEventListener("pointermove",function(e){
   if(!gest||e.pointerId!==gest.id||gest.swiped)return;
@@ -5436,6 +5436,39 @@ body.guide-open .modal-bg,body.guide-open .magic-bg{padding-bottom:158px!importa
 .scan-box{border:1.5px dashed #8EB69B;border-radius:24px;padding:14px;background:#f4faf6;margin-bottom:14px}
 .score-mini{margin-top:14px}.calc-actions{margin-top:14px}.calc-actions .btn{border-radius:999px!important}
 .calc-step .btn{border-radius:999px!important}.calc-step .inp{border-radius:999px!important}
+
+/* ===== FIX 2026-12-29 21:16: no huge oval, slide-only motion =====
+   Root cause: click ripple span became a flex child (.cat-row>*{position:relative}
+   overrode .xte-ripple absolute) with 380x380px size -> pill expanded huge. */
+button>.xte-ripple,a>.xte-ripple,.cat-row>.xte-ripple{position:absolute!important;flex:none!important;pointer-events:none!important;z-index:3}
+@keyframes toolSlideIn{from{opacity:0;transform:translate3d(22px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes btnSlideIn{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+.cat-row{height:auto!important;max-height:96px!important;flex:none!important;animation:toolSlideIn .38s cubic-bezier(.2,.9,.25,1) both!important;will-change:auto!important;transition:background .2s ease,box-shadow .2s ease!important}
+.cat-row .cat-arrow{transition:transform .22s ease!important}
+.cat-row:active .cat-arrow{transform:translateX(4px)!important}
+.qa-item,.support-banner,.actions.tour-pills button,.fixer-cat-item,.sup-tool{animation:toolSlideIn .36s cubic-bezier(.2,.9,.25,1) both!important;will-change:auto!important}
+.btn,.chip,.create-cta{animation:btnSlideIn .32s cubic-bezier(.2,.9,.25,1) both}
+button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-banner:active,.sup-tool:active,.fixer-cat-item:active,.fab:active,.support-fab:active,.fixer-fab:active{transform:translateY(1px)!important}
+.qa-row{overflow:visible!important}
+.qa-item{flex:1 1 0!important;width:auto!important;min-width:0!important}
+.qa-item span:last-child{overflow-wrap:anywhere;text-align:center}
+/* Support popup: proper slide/fade only, no spring/scale/rotate */
+@keyframes supSlideUp{from{opacity:0;transform:translate3d(0,26px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes supSlideDown{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(0,20px,0)}}
+@keyframes supToolSlide{from{opacity:0;transform:translate3d(16px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+.modal-bg.support-pop{animation:supBackdropIn .26s ease both!important}
+.modal-bg.support-pop .modal{animation:supSlideUp .34s cubic-bezier(.2,.9,.25,1) both!important;transform-origin:center!important;will-change:auto!important}
+.modal-bg.support-pop.support-closing .modal{animation:supSlideDown .22s ease both!important}
+.sup-head,.sup-sub,.sup-close{animation:supToolSlide .34s cubic-bezier(.2,.9,.25,1) both!important}
+.modal-bg.support-pop .sup-tool{animation:supToolSlide .34s cubic-bezier(.2,.9,.25,1) both!important}
+.sup-face,.sup-head-ic .sup-svg,.support-fab .sf-ic{animation:none!important}
+/* Logo: fixed perfect top-right position, slide-in then settle (no float/rotate/scale) */
+.banner{position:relative!important}
+@keyframes logoSlideIn{0%{opacity:0;transform:translate3d(30px,0,0)}100%{opacity:1;transform:translate3d(0,0,0)}}
+.banner-logo-wrap{float:none!important;position:absolute!important;top:16px!important;right:16px!important;left:auto!important;width:88px!important;margin:0!important;animation:logoSlideIn .55s cubic-bezier(.2,.9,.25,1) both!important;will-change:auto!important}
+.banner h2,.banner p{padding-right:102px!important}
+@media(max-width:380px){.banner-logo-wrap{width:76px!important;top:14px!important;right:12px!important}.banner h2,.banner p{padding-right:88px!important}}
+@media(prefers-reduced-motion:reduce){.cat-row,.qa-item,.support-banner,.btn,.modal-bg.support-pop .modal,.sup-tool,.banner-logo-wrap{animation:none!important}}
 </style>
 <script>
 /* ===== Auto user-guide: voice-word synced practical click demo (67 whisper segments) ===== */
