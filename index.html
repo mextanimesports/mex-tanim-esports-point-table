@@ -5979,10 +5979,10 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
  }).observe(document.body,{childList:true,subtree:true});
  /* fresh load: opening ends -> home moment -> guide. Minimize-return
     opening also fires this, but shown/done flags stop any replay. */
- window.addEventListener('mex-opening-done',function(){setTimeout(function(){openGuide(false)},350)});
+ window.addEventListener('mex-opening-done',function(){setTimeout(function(){openGuide(false)},4600)});
  window.addEventListener('mex-auth-success',function(){ended=false;shown=false;try{sessionStorage.removeItem('mex_guide_done')}catch(e){}setTimeout(function(){openGuide(true)},2150)});
  /* reduced-motion: no opening overlay; guide only if already logged in */
- setTimeout(function(){if(!document.querySelector('.open-overlay'))openGuide(false)},900);
+ setTimeout(function(){if(!document.querySelector('.open-overlay'))openGuide(false)},4600);
 })();
 </script>
 <style id="mex-btn-interactions">
@@ -6211,5 +6211,57 @@ body.opening .auth-card,body.opening .auth-logo .mex-logo-img,body.opening .auth
 body.ui-in .auth-card{animation:authSlideIn .55s cubic-bezier(.2,.9,.25,1) both!important;opacity:1!important}
 body.ui-in .auth-logo .mex-logo-img{animation:logoSlideIn .65s cubic-bezier(.2,.9,.25,1) both!important;opacity:1!important}
 </style>
+
+<style id="mex-login-anim-fix">
+/* Login animation clearly visible every refresh: logged-out auth card + logged-in welcome */
+@keyframes mexLoginCard{0%{opacity:0;transform:translateY(46px) scale(.96)}60%{opacity:1;transform:translateY(-6px) scale(1.01)}100%{opacity:1;transform:none}}
+@keyframes mexLoginItem{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes mexLoginLogo{0%{opacity:0;transform:translateY(-26px) scale(.8)}70%{opacity:1;transform:translateY(4px) scale(1.05)}100%{opacity:1;transform:none}}
+.auth-card.mex-login-play{animation:mexLoginCard .85s cubic-bezier(.2,.9,.25,1) both!important;opacity:1!important}
+.auth-card.mex-login-play .auth-logo .mex-logo-img{animation:mexLoginLogo .8s .12s cubic-bezier(.2,.9,.25,1) both!important;opacity:1!important}
+.auth-card.mex-login-play .auth-logo h1,.auth-card.mex-login-play .auth-logo p{animation:mexLoginItem .55s .28s ease both!important}
+.auth-card.mex-login-play h2,.auth-card.mex-login-play .sub,.auth-card.mex-login-play .auth-steps{animation:mexLoginItem .55s .42s ease both!important}
+.auth-card.mex-login-play .pill-in{animation:mexLoginItem .55s .58s ease both!important}
+.auth-card.mex-login-play .btn,.auth-card.mex-login-play .linkrow,.auth-card.mex-login-play .auth-switch{animation:mexLoginItem .55s .74s ease both!important}
+#mex-login-welcome{position:fixed;inset:0;z-index:25000;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(520px 360px at 50% 0%,#ffffff 0%,#eef7e9 48%,#dcefd4 100%)}
+#mex-login-welcome .mlw-card{width:min(100%,430px);padding:34px 24px 28px;border:1px solid #ffffffcc;border-radius:38px;background:linear-gradient(155deg,#f7fcf4,#e9f4e3);box-shadow:18px 18px 38px #b9cfb0aa,-18px -18px 38px #ffffff;text-align:center;animation:mexLoginCard .85s cubic-bezier(.2,.9,.25,1) both}
+#mex-login-welcome img{width:92px;height:92px;object-fit:contain;animation:mexLoginLogo .8s .12s cubic-bezier(.2,.9,.25,1) both}
+#mex-login-welcome h1{font-family:"Un Bangla","Hind Siliguri",sans-serif;font-size:28px;color:#123d18;margin:6px 0 2px;animation:mexLoginItem .55s .3s ease both}
+#mex-login-welcome p{color:#52704d;font-weight:700;margin:0 0 20px;animation:mexLoginItem .55s .45s ease both}
+#mex-login-welcome .mlw-pill{height:58px;border-radius:999px;background:linear-gradient(135deg,#2f6b16,#66af44);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-family:"Un Bangla","Hind Siliguri",sans-serif;font-size:17px;font-weight:850;box-shadow:8px 10px 20px #9dc48d99;animation:mexLoginItem .55s .62s ease both}
+#mex-login-welcome .mlw-dots{display:flex;gap:7px}
+#mex-login-welcome .mlw-dots i{width:9px;height:9px;border-radius:50%;background:#DAF1DE;animation:mexDot .55s ease-in-out infinite}
+#mex-login-welcome .mlw-dots i:nth-child(2){animation-delay:.12s}
+#mex-login-welcome .mlw-dots i:nth-child(3){animation-delay:.24s}
+#mex-login-welcome.out{opacity:0;transition:opacity .3s ease}
+</style>
+<script id="mex-login-anim-fix-js">
+(function(){
+ var played=false;
+ function playLogin(){
+  if(played)return; played=true;
+  var user=null; try{user=(typeof me==='function')?me():null}catch(e){}
+  if(!user){
+   var card=document.querySelector('.auth-card');
+   if(card){card.classList.remove('mex-login-play');void card.offsetWidth;card.classList.add('mex-login-play');}
+   return;
+  }
+  if(document.getElementById('mex-login-welcome'))return;
+  var name=''; try{name=bnName(user.name||'')}catch(e){name=user.name||''}
+  var o=document.createElement('div');o.id='mex-login-welcome';o.setAttribute('role','status');
+  o.innerHTML='<div class="mlw-card"><img src="'+(typeof MEX_LOGO!=='undefined'?MEX_LOGO:'')+'" alt="MEX Tanim Esports logo">'
+   +'<h1>আবার স্বাগতম'+(name?', '+esc(name):'')+' স্যার 👋</h1><p>MEX Tanim Esports · পয়েন্ট টেবিল</p>'
+   +'<div class="mlw-pill">লগ ইন হচ্ছে <span class="mlw-dots"><i></i><i></i><i></i></span></div></div>';
+  document.body.appendChild(o);
+  setTimeout(function(){
+   try{window.dispatchEvent(new CustomEvent('mex-auth-success'))}catch(e){}
+   o.classList.add('out'); setTimeout(function(){o.remove()},350);
+  },1650);
+ }
+ window.addEventListener('mex-opening-done',function(){setTimeout(playLogin,60)});
+ /* no opening overlay (reduced motion / skipped): still show login animation */
+ setTimeout(function(){if(!document.querySelector('.open-overlay'))playLogin()},700);
+})();
+</script>
 </body>
 </html>
