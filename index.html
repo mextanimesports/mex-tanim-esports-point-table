@@ -1288,6 +1288,26 @@ body.ui-in .create-cta{animation-delay:.1s}body.ui-in .cat-head{animation-delay:
 .open-overlay.play .open-text span{animation-delay:2.65s}
 .open-overlay.play .open-skip{animation-delay:2.85s}
 @media(prefers-reduced-motion:reduce){.open-overlay{display:none!important}}
+
+/* ===== Opening PERFECT fix (2026-12-29): halves reconstruct original exactly =====
+   Root cause of elomelo screenshot: old .open-hand{inset:0} left:0 beat right:0 on the
+   robot half, so it overlaid the human hand. Both halves now share one stage box:
+   left anchored left:0, right anchored right:0 (left:auto), same top/height,
+   width 496/864=57.4074% of stage, translate only during slide, end translate 0.
+   Composite of halves at (0,0)+(368,0) pixel-matches original transparent hands. */
+.open-stage{width:min(100vw,560px);top:40%}
+.open-hand.left,.open-hand.right{inset:auto;top:0;width:57.4074%;height:100%;object-fit:fill;clip-path:none;opacity:0}
+.open-hand.left{left:0;right:auto;transform:translateX(-55%)}
+.open-hand.right{right:0;left:auto;transform:translateX(55%)}
+.open-overlay.play .open-hand.left{animation:handPerfectL 1.9s .15s cubic-bezier(.22,.82,.24,1) forwards}
+.open-overlay.play .open-hand.right{animation:handPerfectR 1.9s .15s cubic-bezier(.22,.82,.24,1) forwards}
+@keyframes handPerfectL{0%{transform:translateX(-55%);opacity:0}16%{opacity:1}100%{transform:translateX(0);opacity:1}}
+@keyframes handPerfectR{0%{transform:translateX(55%);opacity:0}16%{opacity:1}100%{transform:translateX(0);opacity:1}}
+.open-logo{left:50%;top:40.5%;width:96px;transform:translate(-50%,-50%) scale(.4) rotate(-160deg);opacity:0}
+.open-overlay.play .open-logo{animation:logoPerfect 1.15s 1.35s cubic-bezier(.2,.9,.25,1) forwards}
+@keyframes logoPerfect{0%{transform:translate(-50%,-50%) scale(.4) rotate(-160deg);opacity:0}35%{opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(0deg);opacity:1}}
+.open-spark,.open-ring{left:50%;top:40.5%}
+@media(max-width:430px){.open-stage{width:100vw;top:39%}.open-logo{width:92px}}
 </style>
 </head>
 <body>
