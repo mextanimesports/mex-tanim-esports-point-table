@@ -2453,7 +2453,7 @@ function landingHTML(signedIn){
   +"</div></section>"
   +'<section class="lp-sec lp-rev">'+head("প্যাকেজ","যা যা পাবেন","")
   +'<div class="lp-card"><ul class="lp-check">'
-  +["এআই ম্যাজিক গাইডেড ফ্লো","প্রতি ম্যাচে ২ স্ক্রিনশট স্ক্যান","টিম তালিকা যাচাই","নিজে ভুল সংশোধন ও রিভিউ","Champion Rush ৬ ম্যাচ","Scrim ৩ ম্যাচ","স্ট্যান্ডিং পোস্টার ডাউনলোড/শেয়ার","ওয়ারহেডস ও ফ্র্যাগারস পোস্টার","টিম, স্লট ও সার্টিফিকেট পোস্টার","CSV রপ্তানি","প্লেয়ারের স্ক্রিনশট দিয়ে পয়েন্ট টেবিল","এক টিমের পয়েন্ট ঠিক করা","ওয়ালেট ও প্রিমিয়াম প্ল্যান","অটো অল প্রবলেম ফিক্সার (গ্লাস ব্রেইন এআই)","ব্যাকআপ রপ্তানি/আমদানি"]
+  +["এআই ম্যাজিক গাইডেড ফ্লো","প্রতি ম্যাচে ২ স্ক্রিনশট স্ক্যান","টিম তালিকা যাচাই","নিজে ভুল সংশোধন ও রিভিউ","Champion Rush ৬ ম্যাচ","Scrim ৩ ম্যাচ","স্ট্যান্ডিং পোস্টার ডাউনলোড/শেয়ার","ওয়ারহেডস ও ফ্র্যাগারস পোস্টার","টিম, স্লট ও সার্টিফিকেট পোস্টার","CSV রপ্তানি","প্লেয়ার স্ক্রিনশট PT","এক টিমের পয়েন্ট ঠিক করা","ওয়ালেট ও প্রিমিয়াম প্ল্যান","অটো অল প্রবলেম ফিক্সার (গ্লাস ব্রেইন এআই)","ব্যাকআপ রপ্তানি/আমদানি"]
     .map(x=>"<li>"+x+"</li>").join("")
   +"</ul></div></section>"
   +'<section class="lp-sec lp-rev">'+head("এআই ব্রেইন","অটো অল প্রবলেম ফিক্সার","যেকোনো সমস্যার অটো সমাধান স্যার।")
@@ -2483,8 +2483,8 @@ function homeHTML(){
   +(list.length?list.map(tourCardHTML).join(""):'<div class="card empty"><span class="big">🏟️</span>'+(ui.search?"এই নামে টুর্নামেন্ট নেই স্যার।":"এখনো টুর্নামেন্ট নেই স্যার।<br>নিচের <b>+ টুর্নামেন্ট তৈরি করুন</b> বাটন চেপে শুরু করুন।")+"</div>")
   +'<div class="cat-head"><span class="eyebrow">সব ফিচার এক জায়গায়</span><h2 class="page cat-title">ক্যাটাগরি</h2></div><div class="cat-list">'
 +'<button class="cat-row hot" style="animation-delay:0ms" data-act="magic-open"><span class="cat-num">০১</span><span class="cat-ic">🤖</span><span class="cat-tx"><b>এআই ম্যাজিক পয়েন্ট টেবিল</b><small>টিম তালিকা + ২ স্ক্রিনশট দিন</small></span><span class="cat-arrow">→</span></button>'
-+'<button class="cat-row hot" style="animation-delay:70ms" data-act="pshot-open"><span class="cat-num">০২</span><span class="cat-ic">🖼️</span><span class="cat-tx"><b>প্লেয়ারের স্ক্রিনশট দিয়ে পয়েন্ট টেবিল</b><small>হোস্ট স্ক্রিনশট নিতে ভুললে টিমের স্ক্রিনশট দিন</small></span><span class="cat-arrow">→</span></button>'
-+'<button class="cat-row hot" style="animation-delay:140ms" data-act="fixer-open"><span class="cat-num">০৩</span><span class="cat-ic">🧠</span><span class="cat-tx"><b>অটো অল প্রবলেম ফিক্সার</b><small>অটোমেটিক যেকোনো সমস্যা এআই সমাধান করবে</small></span><span class="cat-arrow">→</span></button>'
++'<button class="cat-row hot" style="animation-delay:70ms" data-act="pshot-open"><span class="cat-num">০২</span><span class="cat-ic">🖼️</span><span class="cat-tx"><b>প্লেয়ার স্ক্রিনশট PT</b><small>হোস্ট ভুললে টিমের স্ক্রিনশট</small></span><span class="cat-arrow">→</span></button>'
++'<button class="cat-row hot" style="animation-delay:140ms" data-act="fixer-open"><span class="cat-num">০৩</span><span class="cat-ic">🧠</span><span class="cat-tx"><b>অটো অল প্রবলেম ফিক্সার</b><small>AI সব সমস্যা ঠিক করবে</small></span><span class="cat-arrow">→</span></button>'
 +'<button class="cat-row" style="animation-delay:140ms" data-act="quick-scan"><span class="cat-num">০৪</span><span class="cat-ic">📸</span><span class="cat-tx"><b>নতুন স্ক্যান</b><small>২টি স্ক্রিনশট থেকে স্কোর বসান</small></span><span class="cat-arrow">→</span></button>'
 +'<button class="cat-row" style="animation-delay:210ms" data-act="quick-teams"><span class="cat-num">০৫</span><span class="cat-ic">👥</span><span class="cat-tx"><b>টিমের তথ্য</b><small>টিম তালিকা যাচাই, ১২ স্লট</small></span><span class="cat-arrow">→</span></button>'
 +'<button class="cat-row" style="animation-delay:280ms" data-act="nav" data-view="tables"><span class="cat-num">০৬</span><span class="cat-ic">🏆</span><span class="cat-tx"><b>পয়েন্ট টেবিল</b><small>স্ট্যান্ডিং পোস্টার ডাউনলোড/শেয়ার</small></span><span class="cat-arrow">→</span></button>'
@@ -2555,7 +2555,7 @@ function openSetupCalc(tid,matchNum,mode){
 }
 function setupCalcHTML(){
   const st=ui.setup;const tours=myTournaments();
-  return "<h3>হিসাব সেটআপ</h3><p class=\"mut\">ম্যাচ সেটআপ করে চালিয়ে যান চাপ দিন স্যার — স্কোরকার্ড খুলবে।</p>"
+  return "<h3>হিসাব সেটআপ</h3><p class=\"mut\">সেটআপ করে <b>চালিয়ে যান</b> স্যার।</p>"
   +'<div class="f"><label class="lbl">টুর্নামেন্ট</label><select class="inp" id="setup-tour">'
   +tours.map(x=>'<option value="'+x.id+'"'+(x.id===st.tid?" selected":"")+">"+esc(x.name)+"</option>").join("")+"</select></div>"
   +'<div class="grid two"><div class="f"><label class="lbl">ম্যাচ নম্বর</label><input class="inp" id="setup-match" type="number" min="1" value="'+st.match+'"></div>'
@@ -2564,11 +2564,11 @@ function setupCalcHTML(){
   +'<div class="f"><label class="lbl">ফরম্যাট</label><div class="seg">'
   +[["normal","সাধারণ"],["cr","Champion Rush"]].map(x=>'<button data-act="setup-seg" data-field="format" data-value="'+x[0]+'" class="'+(st.format===x[0]?"on":"")+'">'+x[1]+"</button>").join("")+"</div></div>"
   +(st.format==="cr"
-    ?'<div class="grid two"><div class="f"><label class="lbl">CR চালু হওয়ার পয়েন্ট</label><input class="inp" id="setup-cr" type="number" min="1" value="'+st.cr+'"></div>'
-     +'<div class="f"><label class="lbl">ম্যাচের সংখ্যা / ম্যাপ</label><input class="inp" id="setup-count" type="number" min="1" value="'+st.count+'"></div></div>'
+    ?'<div class="grid two"><div class="f"><label class="lbl">CR পয়েন্ট</label><input class="inp" id="setup-cr" type="number" min="1" value="'+st.cr+'"></div>'
+     +'<div class="f"><label class="lbl">ম্যাচ সংখ্যা</label><input class="inp" id="setup-count" type="number" min="1" value="'+st.count+'"></div></div>'
      +'<div class="f"><label class="lbl">ম্যাপের ক্রম</label><input class="inp" id="setup-rotation" value="'+esc(st.rotation)+'" placeholder="B/P/K/N/S/R"></div>'
-     +'<p class="meta">MEX প্রিসেট: ৬০ পয়েন্ট, ৬ ম্যাপ B/P/K/N/S/R। চালু হওয়ার পরের ম্যাচে Booyah নিলে চ্যাম্পিয়ন; ম্যাপ শেষ হলে সার্বিক পয়েন্টে বিজয়ী।</p>'
-    :'<p class="meta">পয়েন্ট পদ্ধতি: <b>Garena/Free Fire Esports</b> — ১২/৯/৮/৭/৬/৫/৪/৩/২/১/০/০, ১ কিল = ১ পয়েন্ট। পয়েন্টের নিয়ম থেকে সম্পাদনা করা যাবে।</p>')
+     +'<p class="meta"><b>৬০ পয়েন্ট</b> → পরের Booyah = চ্যাম্পিয়ন।</p>'
+    :'<p class="meta"><b>Garena</b> ১২/৯/৮…০ • ১ কিল = ১ পয়েন্ট</p>')
   +'<div class="f"><label class="lbl">এন্ট্রির ধরন</label><div class="seg">'
   +[["scan","📸 এআই স্ক্যান (২ স্ক্রিনশট)"],["manual","✍️ ম্যানুয়াল"]].map(x=>'<button data-act="setup-seg" data-field="mode" data-value="'+x[0]+'" class="'+(st.mode===x[0]?"on":"")+'">'+x[1]+"</button>").join("")+"</div></div>"
   +'<button class="btn ghost" data-act="open-teams" data-id="'+st.tid+'" style="margin-bottom:10px">👥 টিম লিস্ট / টিম ('+((tourById(st.tid)||{teams:[]}).teams.length)+'/12)</button>'
@@ -4776,7 +4776,7 @@ function playerShotHTML(){
   }
   return '<div class="ps-hero"><span class="ps-spark">✨</span>'
   +'<span class="eyebrow">MEX TANIM ESPORTS</span>'
-  +"<h2>🖼️ প্লেয়ারের স্ক্রিনশট দিয়ে পয়েন্ট টেবিল</h2>"
+  +"<h2>🖼️ প্লেয়ার স্ক্রিনশট PT</h2>"
   +"<p>টিমের স্ক্রিনশট + নাম দিন — টেবিল অটো আপডেট হবে।</p></div>"
   +body+footerHTML(true);
 }
@@ -6072,5 +6072,29 @@ button svg,button img,.qa-item svg,.qa-item img{transition:transform .22s cubic-
  });
 })();
 </script>
+<style id="mex-safe-clean">
+/* Safe top + clean categories, all pages */
+html,body{overflow-x:hidden!important}
+header.top{top:0!important;padding-top:env(safe-area-inset-top)!important}
+.top-in{padding-top:12px!important;padding-bottom:10px!important;min-height:64px;box-sizing:border-box}
+.brand{padding:4px 2px!important;overflow:visible!important}
+.header-logo-wrap{animation:none!important;overflow:visible!important}
+.wrap{padding-top:16px!important}
+nav.main{overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+nav.main::-webkit-scrollbar{display:none}
+.auth,.lp{padding-top:calc(18px + env(safe-area-inset-top))!important;box-sizing:border-box}
+.modal-bg{padding-top:calc(14px + env(safe-area-inset-top))!important;box-sizing:border-box}
+.modal,.sheet{max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;overflow-y:auto}
+.cat-list{display:grid!important;gap:10px!important}
+.cat-row{display:flex!important;align-items:center!important;gap:11px!important;min-height:66px!important;padding:11px 14px!important;border-radius:999px!important;box-sizing:border-box;overflow:hidden}
+.cat-num{flex:0 0 auto}.cat-ic{flex:0 0 auto;font-size:21px}
+.cat-tx{flex:1;min-width:0;text-align:left}
+.cat-tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px;line-height:1.25}
+.cat-tx small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;opacity:.75;margin-top:2px}
+.cat-arrow{flex:0 0 auto}
+table{display:block;max-width:100%;overflow-x:auto}
+img{max-width:100%}
+@media(max-width:430px){.top-in{padding-left:10px!important;padding-right:10px!important}.cat-row{padding:10px 12px!important}.cat-tx b{font-size:15px}}
+</style>
 </body>
 </html>
