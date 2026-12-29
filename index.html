@@ -2013,7 +2013,7 @@ function cleanShotName(s){
   return String(s||"")
     .replace(/^(?:eliminations?|elimination|eliminatio|eliminati|eliminat|elimina|elimin|elimi|elim|kills?|rank|player|players|team|name|কিলস|কিল)(?![a-z])/i,"")
     .replace(/\b(?:eliminations?|kills?)\s*:?\s*$/i,"")
-    .replace(/^(?:#?\d{1,2}[\s.:)\-]*)+/,"")
+    .replace(/^(?:#\d{1,2}[\s.:)\-]*|\d{1,2}[\s.:)\-]+)+/,"")
     .replace(/^[\s\-–—•·:;,.|/\\"'`]+/,"").replace(/[\s\-–—•·:;,|/\\"'`]+$/,"").trim();
 }
 function isGarbageShotName(name){
@@ -2073,6 +2073,7 @@ function parseResultText(text){
     if(/^(rank|player|players|team|name|kills?|eliminations?)\b[\s|]*$/i.test(line))return;
     if(/\brank\b.*\bplayer\b.*\bkills?\b/i.test(line))return; // table header
     line=line.replace(/^players?\s*:\s*/i,"");
+    let slot=null;const slotM=line.match(/^SLOT([0-3])\s+/);if(slotM){slot=Number(slotM[1]);line=line.slice(slotM[0].length)}
     const entries=[];let m,lastEnd=0,found=false;
     markerRe.lastIndex=0;
     const hits=[];
@@ -2081,11 +2082,11 @@ function parseResultText(text){
       found=true;
       hits.forEach((h,i)=>{
         const before=cleanShotName(line.slice(i===0?0:hits[i-1].end,h.index).replace(/\|/g," "));
-        if(before&&!isGarbageShotName(before)){entries.push({name:before,kills:h.kills});return}
+        if(before&&!isGarbageShotName(before)){entries.push({name:before,kills:h.kills,slot});return}
         // Reversed: "5 Eliminations MG MUNNA" (name after marker)
         const afterRaw=line.slice(h.end,i+1<hits.length?hits[i+1].index:line.length);
         const after=cleanShotName(afterRaw.replace(/\d{1,2}\s*$/,"").replace(/\|/g," "));
-        if(after&&!isGarbageShotName(after))entries.push({name:after,kills:h.kills});
+        if(after&&!isGarbageShotName(after))entries.push({name:after,kills:h.kills,slot});
       });
     }
     if(!found){
@@ -2093,7 +2094,7 @@ function parseResultText(text){
       let m2=line.match(/^(.+?)[\s\-–—|:]+(?:kills?|eliminations?|কিলস|কিল)\s*[:\-]?\s*(\d{1,2})\s*\|?\s*$/i)
           ||line.match(/^(.+?)\s*\|\s*(\d{1,2})\s*\|?\s*$/)
           ||line.match(/^(.+?)\s+(\d{1,2})$/);
-      if(m2){const name=cleanShotName(m2[1].replace(/\|/g," "));if(name&&!isGarbageShotName(name))entries.push({name,kills:Number(m2[2])||0})}
+      if(m2){const name=cleanShotName(m2[1].replace(/\|/g," "));if(name&&!isGarbageShotName(name))entries.push({name,kills:Number(m2[2])||0,slot})}
     }
     addEntries(entries,explicit);
   });
@@ -2103,9 +2104,10 @@ function addShotPlayer(list,e){
   const key=normalizeIGN(e.name);
   if(isGarbageShotName(e.name))return;
   const ex=list.find(p=>{const pk=normalizeIGN(p.name);
+    if(e.slot!=null&&p.slot!=null)return e.slot===p.slot;
     if(pk===key)return true;
     const long=Math.max(pk.length,key.length);
-    return long>=5&&Math.abs(pk.length-key.length)<=2&&(1-lev(pk,key)/long)>=0.85});
+    return long>=5&&Math.abs(pk.length-key.length)<=2&&(1-lev(pk,key)/long)>=0.80});
   if(ex){
     // Vote across screenshots/engines; mode wins, tie -> lower (a misread
     // 9-for-3 must not inflate). Never blindly take max.
@@ -2113,9 +2115,10 @@ function addShotPlayer(list,e){
     const freq={};ex.killVotes.forEach(v=>freq[v]=(freq[v]||0)+1);
     ex.kills=Number(Object.keys(freq).sort((a,b)=>freq[b]-freq[a]||a-b)[0]);
     ex.votes=ex.killVotes.length;
-    if(String(e.name).length>String(ex.name).length)ex.name=e.name;
+    if(ex.slot==null&&e.slot!=null)ex.slot=e.slot;
+    if(String(e.name).length>String(ex.name).length&&!/^UNKNOWN/.test(e.name))ex.name=e.name;
   }
-  else list.push({name:e.name,kills:Number(e.kills)||0,killVotes:[Number(e.kills)||0],votes:1});
+  else list.push({name:e.name,kills:Number(e.kills)||0,slot:(e.slot!=null?e.slot:null),killVotes:[Number(e.kills)||0],votes:1});
 }
 function mergeSquads(a,b){
   const byRank={};
@@ -3194,18 +3197,105 @@ async function tesseractOcrImage(img){
     return out.data.text;
   }
 }
+function ocrSpaceGeometryText(d,W,H){
+  try{
+    const pr=d&&d.ParsedResults&&d.ParsedResults[0];
+    const lines=pr&&pr.TextOverlay&&pr.TextOverlay.Lines;
+    if(!lines||!W||!H)return "";
+    const words=[];lines.forEach(l=>(l.Words||[]).forEach(w=>words.push(w)));
+    const cy=w=>w.Top+w.Height/2;
+    const numerals=[];
+    words.forEach(w=>{
+      const t=String(w.WordText||"").trim();
+      if(/^(1[0-2]|[1-9])$/.test(t)){
+        const x=w.Left/W;
+        if(x>0.14&&x<0.215)numerals.push({col:0,y:cy(w)/H,n:Number(t)});
+        else if(x>0.505&&x<0.58)numerals.push({col:1,y:cy(w)/H,n:Number(t)});
+      }
+    });
+    const entries=[];
+    words.forEach(w=>{
+      if(!/liminat/i.test(w.WordText||""))return;
+      const y=cy(w),x=w.Left,col=(x/W<0.53)?0:1;
+      const cand=words.filter(v=>v!==w&&Math.abs(cy(v)-y)<H*0.025&&x-(v.Left+v.Width)>0&&x-(v.Left+v.Width)<W*0.045)
+        .sort((a,b)=>b.Left-a.Left);
+      let kills=null,kx=x;
+      for(const v of cand){const t=String(v.WordText||"").trim();
+        if(/^\d{1,2}$/.test(t)){kills=Number(t);kx=v.Left;break}
+        if(/^[OoD]$/.test(t)){kills=0;kx=v.Left;break}}
+      if(kills==null)return;
+      let x0=W*(col?0.55:0.19);
+      const prev=words.filter(v=>/liminat/i.test(v.WordText||"")&&Math.abs(cy(v)-y)<H*0.025&&v.Left<kx);
+      if(prev.length)x0=Math.max(x0,Math.max.apply(null,prev.map(v=>v.Left+v.Width)));
+      const name=words.filter(v=>Math.abs(cy(v)-y)<H*0.025&&v.Left>=x0-5&&v.Left+v.Width<=kx+2&&!/liminat/i.test(v.WordText||""))
+        .sort((a,b)=>a.Left-b.Left).map(v=>v.WordText).join(" ").trim()
+        .replace(/^(1[0-2]|[1-9])\s+/,"");
+      const spacing=col?0.1125:0.1306;
+      const nums=numerals.filter(n=>n.col===col);
+      let rank,centerY;
+      if(nums.length){
+        const near=nums.slice().sort((a,b)=>Math.abs(a.y-y/H)-Math.abs(b.y-y/H))[0];
+        rank=near.n+Math.round((y/H-near.y)/spacing);
+        centerY=(near.y+(rank-near.n)*spacing)*H;
+      }else{
+        rank=(col?6:1)+Math.round((y/H-0.276)/spacing);
+        centerY=(0.276+(rank-(col?6:1))*spacing)*H;
+      }
+      if(rank<1||rank>12)return;
+      const sub=(x/W<(col?0.74:0.38))?0:1;
+      const slot=sub+(y>centerY?2:0);
+      entries.push({rank,slot,name:name||("UNKNOWN"+rank+"_"+slot),kills});
+    });
+    const byRank={};
+    entries.forEach(e=>{(byRank[e.rank]=byRank[e.rank]||[]).push(e)});
+    const ranks=Object.keys(byRank).length;
+    if(ranks<8||entries.length<28)return "";
+    return Object.keys(byRank).sort((a,b)=>a-b).map(rank=>
+      "Rank "+rank+"\n"+byRank[rank].sort((a,b)=>a.slot-b.slot)
+        .map(e=>"SLOT"+e.slot+" "+e.name+" "+e.kills+" Eliminations").join("\n")
+    ).join("\n");
+  }catch(e){return ""}
+}
+async function ocrSpaceOcrImage(img){
+  /* Free fallback when cloud AI providers are down: OCR.space demo key +
+     word-coordinate geometry reconstruction (rank numerals anchor rows,
+     slot markers dedupe the same player across the 2 screenshots). */
+  if(!navigator.onLine||typeof img!=="string"||img.indexOf("data:image/")!==0)return "";
+  const dims=await new Promise(res=>{const im=new Image();im.onload=()=>res([im.naturalWidth,im.naturalHeight]);im.onerror=()=>res([0,0]);im.src=img});
+  if(!dims[0]||dims[0]<=dims[1])return ""; // geometry is for landscape result screens
+  const ctl=("AbortController" in window)?new AbortController():null;
+  const timer=ctl?setTimeout(()=>ctl.abort(),45000):null;
+  try{
+    const fd=new FormData();
+    fd.append("apikey","helloworld");fd.append("base64Image",img);
+    fd.append("OCREngine","2");fd.append("scale","true");
+    fd.append("isTable","true");fd.append("isOverlayRequired","true");
+    const r=await fetch("https://api.ocr.space/parse/image",{method:"POST",body:fd,signal:ctl?ctl.signal:undefined});
+    if(!r.ok)return "";
+    const d=await r.json();
+    const geo=ocrSpaceGeometryText(d,dims[0],dims[1]);
+    if(geo)return geo;
+    const pr=d&&d.ParsedResults&&d.ParsedResults[0];
+    return String((pr&&pr.ParsedText)||"").trim();
+  }catch(e){return ""}finally{if(timer)clearTimeout(timer)}
+}
 async function ocrImage(img,teams){
   const cloud=await cloudOcrImage(img,teams);
   const q=ocrParseQuality(cloud);
   // Cloud read a full result screen: trust it, skip slow local OCR.
   if(cloud&&q.ranks>=6&&q.players>=20)return cloud;
+  let geo="";
+  try{geo=await ocrSpaceOcrImage(img)}catch(e){geo=""}
+  const gq=ocrParseQuality(geo);
+  if(geo&&gq.ranks>=8&&gq.players>=28)return geo;
   let local="";
   try{local=await tesseractOcrImage(img)}catch(e){local=""}
-  if(cloud&&local){
+  const parts=[cloud,geo,local].filter(Boolean);
+  if(parts.length>1){
     // Partial reads complement each other; parser dedupes + votes on kills.
-    return cloud+"\n"+local;
+    return parts.join("\n");
   }
-  return cloud||local;
+  return parts[0]||"";
 }
 async function runScan(){
   const t=calcTour();if(!t)return;
