@@ -219,7 +219,6 @@ function hashStr(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 const DEFAULT_RULES={placement:[12,9,8,7,6,5,4,3,2,1,0,0],kill:1,cr:60,preset:"Garena/Free Fire Esports"};
 const MAPS=["Bermuda","Purgatory","Kalahari","Alpine","NeXTerra","Solara"];
-const PENALTY_PRESETS=[{label:"No penalty",points:0,reason:""},{label:"Misha character (-20)",points:20,reason:"Misha character"},{label:"Duplicate active skill (-10)",points:10,reason:"Duplicate active skill"},{label:"Custom penalty",points:0,reason:"Custom"}];
 function dn(team){return team&&team.name&&String(team.name).trim()?String(team.name).trim():"Unnamed Team"}
 function computeStandings(t){
   const rules=t.rules||DEFAULT_RULES;
@@ -236,24 +235,23 @@ function computeStandings(t){
       const pl=Number(r.placement)||0,k=Number(r.kills)||0;
       if(!(pl>0||k>0||r.played))return;
       const placePts=pl>=1&&pl<=12?(Number(rules.placement[pl-1])||0):0;
-      const pts=placePts+k*(Number(rules.kill)||0)-(Number(r.penalty)||0);
+      const pts=placePts+k*(Number(rules.kill)||0);
       cum[team.id]=(cum[team.id]||0)+pts;
       if(format==="cr"&&cum[team.id]>=crTarget&&eligibleAt[team.id]==null)eligibleAt[team.id]=Number(m.number)||0;
       if(format==="cr"&&!champion&&pl===1&&eligibleBefore[team.id]){champion=team.id;championMatch=Number(m.number)||0}
     });
   });
   const rows=(t.teams||[]).map(team=>{
-    let wins=0,matches=0,placePts=0,kills=0,matchPenalty=0,lastPlacement=99,lastMatchNum=-1;
+    let wins=0,matches=0,placePts=0,kills=0,lastPlacement=99,lastMatchNum=-1;
     sortedMatches.forEach(m=>{
       const r=m.results&&m.results[team.id];if(!r)return;
       const pl=Number(r.placement)||0,k=Number(r.kills)||0;
-      if(pl>0||k>0||r.played){matches++;if(pl===1)wins++;if(pl>=1&&pl<=12)placePts+=Number(rules.placement[pl-1])||0;kills+=k;matchPenalty+=Number(r.penalty)||0;
+      if(pl>0||k>0||r.played){matches++;if(pl===1)wins++;if(pl>=1&&pl<=12)placePts+=Number(rules.placement[pl-1])||0;kills+=k;
         if((Number(m.number)||0)>=lastMatchNum){lastMatchNum=Number(m.number)||0;lastPlacement=pl>0?pl:99}}
     });
     const killPts=kills*(Number(rules.kill)||0);
-    const bonus=Number(team.bonus)||0,penalty=(Number(team.penalty)||0)+matchPenalty;
-    const total=placePts+killPts+bonus-penalty;
-    return {team,wins,matches,placePts,kills,killPts,bonus,penalty,matchPenalty,total,lastPlacement,
+    const total=placePts+killPts;
+    return {team,wins,matches,placePts,kills,killPts,total,lastPlacement,
       cr:format==="cr"&&((cum[team.id]||0)>=crTarget),crEligible:format==="cr"&&((cum[team.id]||0)>=crTarget),
       crEligibleAt:eligibleAt[team.id]==null?null:eligibleAt[team.id],
       champion:champion===team.id,championMatch:champion===team.id?championMatch:null,championFallback:false};
@@ -286,9 +284,9 @@ function fraggerRows(t){
 }
 function standingsCSV(t){
   const rows=computeStandings(t);
-  const head=["Rank","Team Name","Match","Win","Place","Kill","Bonus","Penalty","Total"];
+  const head=["Rank","Team Name","Match","Win","Place","Kill","Total"];
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  return [head.join(",")].concat(rows.map(r=>[r.rank,q(dn(r.team)),r.matches,r.wins,r.placePts,r.kills,r.bonus,r.penalty,r.total].join(","))).join("\n");
+  return [head.join(",")].concat(rows.map(r=>[r.rank,q(dn(r.team)),r.matches,r.wins,r.placePts,r.kills,r.total].join(","))).join("\n");
 }
 /* ---------- Team list parser (Forhad format) ---------- */
 function parseTeamList(text){
@@ -373,7 +371,7 @@ function buildTeamsFromSquads(rows,makeId){
     const name=String(row.suggestedName||"").trim()||suggestTeamName(row.players);
     const team={id:makeId(),name,logo:null,
       players:(row.players||[]).map(p=>({name:p.name,kills:0})),
-      bonus:0,penalty:0,bonusReason:"",penaltyReason:"",fromScreenshot:true};
+      fromScreenshot:true};
     row.teamId=team.id;row.unmatched=false;row.createdTeam=true;
     created.push(team);
   });
@@ -453,7 +451,7 @@ function autoFallbackTeams(rows,makeId){
     const name=String(row.suggestedName||"").trim()||playerTeamName(row.players);
     const team={id:makeId(),name,logo:null,
       players:(row.players||[]).map(pl=>({name:pl.name,kills:0})),
-      bonus:0,penalty:0,bonusReason:"",penaltyReason:"",fromScreenshot:true,autoNamed:true};
+      fromScreenshot:true,autoNamed:true};
     row.teamId=team.id;row.unmatched=false;row.createdTeam=true;row.autoCreated=true;
     row.confidence=Math.min(row.confidence||70,75);
     (row.corrections=row.corrections||[]).push("Team list mile ni — player name diye team toiri: "+name+" (pore rename kora jabe, point thakbe)");
@@ -567,12 +565,12 @@ function parseScanText(text,teams){
   matched.rows.forEach(r=>{if(r.teamId)out[r.teamId]={placement:r.rank,kills:r.kills}});
   return out;
 }
-window.MEXCore={computeStandings,fraggerRows,standingsCSV,parseScanText,parseTeamList,normalizeIGN,ignScore,matchSquadsToTeams,verifyMatch,parseResultText,mergeSquads,suggestTeamName,playerTeamName,buildTeamsFromSquads,autoFallbackTeams,selfCorrectSquads,IGN_MATCH_THRESHOLD,dn,hashStr,DEFAULT_RULES,MAPS,PENALTY_PRESETS};
+window.MEXCore={computeStandings,fraggerRows,standingsCSV,parseScanText,parseTeamList,normalizeIGN,ignScore,matchSquadsToTeams,verifyMatch,parseResultText,mergeSquads,suggestTeamName,playerTeamName,buildTeamsFromSquads,autoFallbackTeams,selfCorrectSquads,IGN_MATCH_THRESHOLD,dn,hashStr,DEFAULT_RULES,MAPS};
 /* ================= State ================= */
 const DB_KEY="mexpt_v1";
 let db=loadDB();
 function blankDB(){return {users:[],session:null,tournaments:[],transactions:[],owner:{pinHash:null,salt:null,prices:{premium:null,custom:null,monthly:null}},promoClosed:false}}
-function normalizeDB(d){(d.tournaments||[]).forEach(t=>{if(!t.rules)t.rules=JSON.parse(JSON.stringify(DEFAULT_RULES));if(JSON.stringify(t.rules.placement)==="[12,9,7,5,4,3,2,1,0,0,0,0]")t.rules.placement=DEFAULT_RULES.placement.slice();if(!t.rules.preset)t.rules.preset="Garena/Free Fire Esports";if(!t.format)t.format="normal";if(!t.matchCount)t.matchCount=6;if(!t.mapRotation)t.mapRotation="B/P/K/N/S/R";if(t.event==null)t.event="";if(t.week==null)t.week="";if(t.day==null)t.day="";});return d}
+function normalizeDB(d){(d.tournaments||[]).forEach(t=>{(t.teams||[]).forEach(team=>{delete team.bonus;delete team.penalty;delete team.bonusReason;delete team.penaltyReason});(t.matches||[]).forEach(m=>Object.values(m.results||{}).forEach(r=>{delete r.penalty;delete r.penaltyReason}));if(!t.rules)t.rules=JSON.parse(JSON.stringify(DEFAULT_RULES));if(JSON.stringify(t.rules.placement)==="[12,9,7,5,4,3,2,1,0,0,0,0]")t.rules.placement=DEFAULT_RULES.placement.slice();if(!t.rules.preset)t.rules.preset="Garena/Free Fire Esports";if(!t.format)t.format="normal";if(!t.matchCount)t.matchCount=6;if(!t.mapRotation)t.mapRotation="B/P/K/N/S/R";if(t.event==null)t.event="";if(t.week==null)t.week="";if(t.day==null)t.day="";});return d}
 function loadDB(){try{const raw=localStorage.getItem(DB_KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.users))return normalizeDB(Object.assign(blankDB(),d));}}catch(e){}return blankDB()}
 function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){toast("Storage full — boro image koman ba backup niye reset korun")}}
 let ui={view:"home",authMode:"login",authStep:1,pendingCode:null,pendingUser:null,showPass:false,search:"",expanded:null,currentTid:null,calcTid:null,calcMatch:1,calcMode:"manual",scanImg:null,scanReview:null,scanShots:[null,null],scanRows:null,scanAbsent:[],scanCorrections:[],scanWarnings:[],pendingPlayerKills:{},createGame:"Free Fire",setup:null,calcMap:"Bermuda",scanBusy:false,scanMsg:"",promoIdx:0,tableTid:null,tableTemplate:0,tableMode:"free",tableSearch:"",genType:"warheads",genDesign:0,genTid:null,genTeamId:null,certRank:1,genColor:0,genBg:null,tableColor:0,tableBg:null,customFooter:"",ownerAuthed:false,brandTaps:0,editTid:null};
@@ -844,7 +842,7 @@ function openTeams(tid){
   openModal("<h3>👥 Team Details — "+esc(t.name)+'</h3><p class="mut">'+t.teams.length+'/12 slot bhora. Team list paste korle screenshot verify auto hobe Sir.</p>'
   +'<div class="f"><label class="lbl">📋 Team List Paste Korun</label>'
   +'<textarea class="inp" id="team-list-text" rows="7" placeholder=".1. TEAM :- Team Name&#10;1ST PLAYER :- Player IGN&#10;2ND PLAYER :- Player IGN&#10;.2. TEAM :- Team Name&#10;1ST PLAYER :- Player IGN&#10;2ND PLAYER :-"></textarea>'
-  +'<p class="meta">Proti team-er 2 player-er in-game name din. Team name ba 2nd player khali thakleo cholbe. Import korle ager team-er bonus/penalty/logo slot onujayi theke jabe.</p>'
+  +'<p class="meta">Proti team-er 2 player-er in-game name din. Team name ba 2nd player khali thakleo cholbe. Import korle ager team-er logo slot onujayi theke jabe.</p>'
   +'<button class="btn purple" data-act="import-team-list" data-tid="'+t.id+'">⬇ Import Team List</button></div>'
   +(rows||'<div class="empty"><span class="big">👥</span>Ekhono team nai Sir.</div>')
   +(t.teams.length<12?'<div class="f"><label class="lbl">New Team Name</label><div class="row"><input class="inp" id="new-team-name" placeholder="Team name"><button class="btn purple small" data-act="add-team" data-tid="'+t.id+'">＋ Add</button></div></div>':"")
@@ -860,8 +858,7 @@ function importTeamList(tid){
     return {id:prev?prev.id:uid(),name:pt.name,logo:prev?prev.logo:null,
       players:pt.players.map(pl=>{const op=prev?(prev.players||[]).find(x=>normalizeIGN(x.name)===normalizeIGN(pl.name)):null;
         return {name:pl.name,kills:op?(Number(op.kills)||0):0}}),
-      bonus:prev?(Number(prev.bonus)||0):0,penalty:prev?(Number(prev.penalty)||0):0,
-      bonusReason:prev?(prev.bonusReason||""):"",penaltyReason:prev?(prev.penaltyReason||""):""};
+};
   });
   saveDB();openTeams(t.id);
   toast(parsed.length+" team import hoyeche Sir ✅");
@@ -874,10 +871,6 @@ function editTeamHTML(t,team){
   +'<div class="f"><label class="lbl">Team Logo</label><label class="filebtn">🖼️ Logo Upload<input type="file" accept="image/*" class="hidden" id="et-logo"></label> <span class="meta" id="et-logo-name">'+(team.logo?"Logo ache ✓":"")+"</span></div>"
   +'<label class="lbl">Players (nam + total kill, fragger poster-er jonno)</label><div id="et-players">'+playersDraftHTML()+'</div>'
   +'<button class="btn ghost small" data-act="add-player-draft" style="margin-bottom:14px">＋ Add Player</button>'
-  +'<div class="grid two"><div class="f"><label class="lbl">Bonus Points</label><input class="inp" id="et-bonus" type="number" value="'+(team.bonus||0)+'"></div>'
-  +'<div class="f"><label class="lbl">Penalty Points</label><input class="inp" id="et-penalty" type="number" value="'+(team.penalty||0)+'"></div></div>'
-  +'<div class="grid two"><div class="f"><label class="lbl">Bonus Reason</label><input class="inp" id="et-bonus-r" value="'+esc(team.bonusReason||"")+'" placeholder="Reason"></div>'
-  +'<div class="f"><label class="lbl">Penalty Reason</label><input class="inp" id="et-penalty-r" value="'+esc(team.penaltyReason||"")+'" placeholder="Reason"></div></div>'
   +'<div class="row"><button class="btn ghost" data-act="open-teams" data-id="'+t.id+'">← Teams</button><button class="btn purple" data-act="save-team" data-tid="'+t.id+'" data-id="'+team.id+'">Save Team</button></div>';
 }
 function playersDraftHTML(){
@@ -901,22 +894,18 @@ function calculateHTML(){
   const rows=computeStandings(t);
   const rules=t.rules||DEFAULT_RULES;
   const scoreRows=t.teams.map((team,i)=>{
-    const r=res[team.id]||{placement:0,kills:0,playerKills:{},penalty:0,penaltyReason:""};
-    const pl=Number(r.placement)||0,k=Number(r.kills)||0,pen=Number(r.penalty)||0;
+    const r=res[team.id]||{placement:0,kills:0,playerKills:{}};
+    const pl=Number(r.placement)||0,k=Number(r.kills)||0;
     const pp=pl>=1&&pl<=12?(Number(rules.placement[pl-1])||0):0;
     const kp=k*(Number(rules.kill)||0);
     const opts=['<option value="0">—</option>'].concat(Array.from({length:12},(_,x)=>'<option value="'+(x+1)+'"'+(pl===x+1?" selected":"")+">"+(x+1)+"</option>")).join("");
     const pk=(team.players||[]).map(plr=>'<div class="row" style="margin-top:6px"><span class="meta" style="flex:2">'+esc(plr.name)+'</span><input class="num pk-in" data-team="'+team.id+'" data-player="'+esc(plr.name)+'" type="number" min="0" placeholder="Kill" value="'+((r.playerKills&&r.playerKills[plr.name])||"")+'"></div>').join("");
-    const penOpts=PENALTY_PRESETS.map((x,xi)=>'<option value="'+xi+'"'+((r.penaltyReason||"")===x.reason&&pen===x.points?" selected":"")+">"+esc(x.label)+"</option>").join("");
     return '<tr><td class="l"><b>'+(i+1)+". "+esc(dn(team))+'</b> <span class="chip gold" id="win-'+team.id+'"'+(pl===1?"":' style="display:none"')+'>🏆 Win</span>'
-    +'<details><summary class="meta" style="cursor:pointer">Player kills / Penalty</summary>'+pk
-    +'<div class="row" style="margin-top:8px;flex-wrap:wrap"><select class="inp sc-penalty-preset" data-team="'+team.id+'" style="flex:2;min-width:150px">'+penOpts+'</select>'
-    +'<input class="num sc-penalty" data-team="'+team.id+'" type="number" min="0" value="'+pen+'" title="Penalty points">'
-    +'<input class="inp sc-penalty-r" data-team="'+team.id+'" placeholder="Penalty reason" value="'+esc(r.penaltyReason||"")+'" style="flex:2;min-width:130px"></div></details></td>'
+    +'<details><summary class="meta" style="cursor:pointer">Player kills</summary>'+pk+'</details></td>'
     +'<td><select class="num sc-place" data-team="'+team.id+'">'+opts+'</select></td>'
     +'<td><input class="num sc-kill" data-team="'+team.id+'" type="number" min="0" value="'+k+'"></td>'
     +'<td id="pp-'+team.id+'">'+pp+'</td><td id="kp-'+team.id+'">'+kp+'</td>'
-    +'<td><b id="tot-'+team.id+'">'+(pp+kp-pen)+"</b></td></tr>";
+    +'<td><b id="tot-'+team.id+'">'+(pp+kp)+"</b></td></tr>";
   }).join("");
   const champ=rows.find(r=>r.champion);
   return '<h2 class="page">🧮 Calculate</h2><p class="mut" style="margin-top:0">Per match: position point + kill point jog hobe Sir. Win sudhu oi match-er jonno mark hobe, table-e total win count dekhabe.</p>'
@@ -942,24 +931,20 @@ function calculateHTML(){
 function standingsTableHTML(rows,t){
   if(!rows.length)return '<div class="empty">Team add korlei point table dekhabe Sir.</div>';
   if(!t.matches.length)return '<div class="empty">📭 Ekhono match save hoy ni Sir — score bosiye Save Match chap din.</div>';
-  const showBP=rows.some(r=>r.bonus||r.penalty);
   return '<div style="overflow-x:auto"><table><tr><th>Rank</th><th class="l">Team</th><th>Match</th><th>Win</th><th>Place</th><th>Kill</th>'
-  +(showBP?"<th>Bonus</th><th>Penalty</th>":"")+'<th>Total</th></tr>'
+  +'<th>Total</th></tr>'
   +rows.map(r=>'<tr class="'+(r.rank===1?"top1":"")+'"><td>'+(r.rank===1?"🥇":r.rank===2?"🥈":r.rank===3?"🥉":r.rank)+'</td><td class="l"><b>'+esc(dn(r.team))+"</b>"
     +(r.champion?' <span class="chip gold">🏆 Champion</span>':r.crEligible?' <span class="chip gold">CR ✓</span>':"")
     +"</td><td>"+r.matches+"</td><td>"+r.wins+"</td><td>"+r.placePts+"</td><td>"+r.kills+"</td>"
-    +(showBP?"<td>"+r.bonus+"</td><td>"+r.penalty+"</td>":"")
     +"<td><b>"+r.total+"</b></td></tr>").join("")+"</table></div>"
   +'<p class="meta">Tie-break: Total → Win → Kill → Place point → Last match position.</p>';
 }
 function readScorecard(){
   const t=calcTour();const rules=(t&&t.rules)||DEFAULT_RULES;
   const results={};
-  const ensure=id=>results[id]=results[id]||{placement:0,kills:0,playerKills:{},penalty:0,penaltyReason:""};
+  const ensure=id=>results[id]=results[id]||{placement:0,kills:0,playerKills:{}};
   document.querySelectorAll(".sc-place").forEach(el=>{ensure(el.dataset.team).placement=Number(el.value)||0});
   document.querySelectorAll(".sc-kill").forEach(el=>{ensure(el.dataset.team).kills=Math.max(0,Number(el.value)||0)});
-  document.querySelectorAll(".sc-penalty").forEach(el=>{ensure(el.dataset.team).penalty=Math.max(0,Number(el.value)||0)});
-  document.querySelectorAll(".sc-penalty-r").forEach(el=>{ensure(el.dataset.team).penaltyReason=el.value.trim()});
   document.querySelectorAll(".pk-in").forEach(el=>{const r=ensure(el.dataset.team);const v=Number(el.value)||0;if(v>0)r.playerKills[el.dataset.player]=v});
   Object.keys(ui.pendingPlayerKills||{}).forEach(teamId=>{
     if(!results[teamId])return;
@@ -972,7 +957,7 @@ function readScorecard(){
     r.win=r.placement===1;
     r.placePts=r.placement>=1&&r.placement<=12?(Number(rules.placement[r.placement-1])||0):0;
     r.killPts=r.kills*(Number(rules.kill)||0);
-    r.total=r.placePts+r.killPts-(Number(r.penalty)||0);
+    r.total=r.placePts+r.killPts;
   });
   return results;
 }
@@ -981,13 +966,12 @@ function updateScoreTotals(){
   t.teams.forEach(team=>{
     const plEl=document.querySelector('.sc-place[data-team="'+team.id+'"]');
     const kEl=document.querySelector('.sc-kill[data-team="'+team.id+'"]');
-    const penEl=document.querySelector('.sc-penalty[data-team="'+team.id+'"]');
     if(!plEl||!kEl)return;
-    const pl=Number(plEl.value)||0,k=Number(kEl.value)||0,pen=penEl?(Number(penEl.value)||0):0;
+    const pl=Number(plEl.value)||0,k=Number(kEl.value)||0;
     const pp=pl>=1&&pl<=12?(Number(rules.placement[pl-1])||0):0;
     const kp=k*(Number(rules.kill)||0);
     const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
-    set("pp-"+team.id,pp);set("kp-"+team.id,kp);set("tot-"+team.id,pp+kp-pen);
+    set("pp-"+team.id,pp);set("kp-"+team.id,kp);set("tot-"+team.id,pp+kp);
     const w=document.getElementById("win-"+team.id);if(w)w.style.display=pl===1?"":"none";
   });
 }
@@ -1010,7 +994,7 @@ function saveMatch(next){
 }
 function rulesHTML(t){
   const r=t.rules;
-  return "<h3>⚙️ Point Rules — "+esc(t.name)+'</h3><p class="mut">Default preset: <b>Garena/Free Fire Esports</b> — 1st 12, 2nd 9, 3rd 8, 4th 7, 5th 6, 6th 5, 7th 4, 8th 3, 9th 2, 10th 1, 11th–12th 0, 1 kill = 1 point. Sob edit kora jabe Sir. Tie-break: Total → Win → Kill → Place → Last match position. Penalty preset: Misha -20, duplicate active skill -10.</p>'
+  return "<h3>⚙️ Point Rules — "+esc(t.name)+'</h3><p class="mut">Default preset: <b>Garena/Free Fire Esports</b> — 1st 12, 2nd 9, 3rd 8, 4th 7, 5th 6, 6th 5, 7th 4, 8th 3, 9th 2, 10th 1, 11th–12th 0, 1 kill = 1 point. Sob edit kora jabe Sir. Tie-break: Total → Win → Kill → Place → Last match position.</p>'
   +'<label class="lbl">Placement Points (Rank 1–12)</label><div class="grid three" style="grid-template-columns:repeat(4,1fr)">'
   +r.placement.map((p,i)=>'<div class="f"><label class="lbl">#'+(i+1)+'</label><input class="inp rule-place" data-i="'+i+'" type="number" value="'+p+'"></div>').join("")+"</div>"
   +'<div class="grid two"><div class="f"><label class="lbl">Kill Point (per kill)</label><input class="inp" id="rule-kill" type="number" step="0.5" value="'+r.kill+'"></div>'
@@ -1718,8 +1702,7 @@ function magicImportTeamList(text){
     return {id:prev?prev.id:uid(),name:pt.name,logo:prev?prev.logo:null,
       players:pt.players.map(pl=>{const op=prev?(prev.players||[]).find(x=>normalizeIGN(x.name)===normalizeIGN(pl.name)):null;
         return {name:pl.name,kills:op?(Number(op.kills)||0):0}}),
-      bonus:prev?(Number(prev.bonus)||0):0,penalty:prev?(Number(prev.penalty)||0):0,
-      bonusReason:prev?(prev.bonusReason||""):"",penaltyReason:prev?(prev.penaltyReason||""):""};
+};
   });
   saveDB();return parsed.length;
 }
@@ -1811,7 +1794,7 @@ function magicConfirm(){
       if(teamObj&&!teamObj.players.some(x=>normalizeIGN(x.name)===normalizeIGN(p.name)))
         teamObj.players.push({name:p.name,kills:0});
     });
-    results[teamId]={placement:row.rank,kills,playerKills,penalty:0,penaltyReason:"",
+    results[teamId]={placement:row.rank,kills,playerKills,
       played:true,win:row.rank===1,placePts,killPts:kills*(Number(rules.kill)||0),
       total:placePts+kills*(Number(rules.kill)||0)};
     applied++;
@@ -1932,7 +1915,7 @@ document.addEventListener("click",async e=>{
     case "add-team":{const t=tourById(el.dataset.tid);const name=document.getElementById("new-team-name").value.trim();
       if(name.length<1)return toast("Team name din Sir");
       if(t.teams.length>=12)return toast("12 slot full Sir");
-      t.teams.push({id:uid(),name,logo:null,players:[],bonus:0,penalty:0,bonusReason:"",penaltyReason:""});saveDB();openTeams(t.id);toast("Team add hoyeche: "+name);break}
+      t.teams.push({id:uid(),name,logo:null,players:[]});saveDB();openTeams(t.id);toast("Team add hoyeche: "+name);break}
     case "remove-team":{const t=tourById(el.dataset.tid);const team=t.teams.find(x=>x.id===id);
       confirmBox("Remove Team?","\""+team.name+"\" slot theke sorano hobe Sir.",()=>{t.teams=t.teams.filter(x=>x.id!==id);saveDB();openTeams(t.id);toast("Team remove hoyeche")});break}
     case "edit-team":{const t=tourById(el.dataset.tid);openModal(editTeamHTML(t,t.teams.find(x=>x.id===id)));break}
@@ -1941,8 +1924,6 @@ document.addEventListener("click",async e=>{
     case "save-team":{syncPlayersDraft();const t=tourById(el.dataset.tid);const team=t.teams.find(x=>x.id===id);
       team.name=document.getElementById("et-name").value.trim();team.logo=teamLogoDraft;
       team.players=teamPlayersDraft.filter(p=>p.name.trim()).map(p=>({name:p.name.trim(),kills:Number(p.kills)||0}));
-      team.bonus=Number(document.getElementById("et-bonus").value)||0;team.penalty=Number(document.getElementById("et-penalty").value)||0;
-      team.bonusReason=document.getElementById("et-bonus-r").value.trim();team.penaltyReason=document.getElementById("et-penalty-r").value.trim();
       saveDB();openTeams(t.id);toast("Team save hoyeche Sir");break}
     case "calc-mode":ui.calcMode=el.dataset.mode;render();break;
     case "save-match":saveMatch(false);break;
@@ -2056,8 +2037,7 @@ document.addEventListener("change",async e=>{
   else if(el.id==="et-logo"&&el.files[0]){teamLogoDraft=await fileToDataURL(el.files[0],512);document.getElementById("et-logo-name").textContent="Logo select hoyeche ✓"}
   else if((el.id==="scan-file-1"||el.id==="scan-file-2")&&el.files[0]){const idx=el.id==="scan-file-1"?0:1;ui.scanShots[idx]=await fileToDataURL(el.files[0],1600);ui.scanRows=null;ui.scanAbsent=[];ui.scanMsg="";render()}
   else if(el.id==="calc-map"){ui.calcMap=el.value;render()}
-  else if(el.classList.contains("sc-place")||el.classList.contains("sc-penalty")){updateScoreTotals()}
-  else if(el.classList.contains("sc-penalty-preset")){const preset=PENALTY_PRESETS[Number(el.value)]||PENALTY_PRESETS[0];const pen=document.querySelector('.sc-penalty[data-team="'+el.dataset.team+'"]');const rsn=document.querySelector('.sc-penalty-r[data-team="'+el.dataset.team+'"]');if(pen)pen.value=preset.points;if(rsn)rsn.value=preset.reason;updateScoreTotals()}
+  else if(el.classList.contains("sc-place")){updateScoreTotals()}
   else if(el.classList.contains("rv-team")){const row=(ui.scanRows||[]).find(r=>r.rank===Number(el.dataset.rank));if(row){
     if(el.value)(ui.scanRows||[]).forEach(r=>{if(r!==row&&r.teamId===el.value){r.teamId=null;r.unmatched=true;r.suggestedName=playerTeamName(r.players);toast("Duplicate team assignment atkana hoyeche Sir — #"+r.rank+" ekhon unmatched")}});
     row.teamId=el.value||null;row.unmatched=!el.value;const t=calcTour();ui.scanAbsent=t?t.teams.filter(team=>!(ui.scanRows||[]).some(r=>r.teamId===team.id)):[];render()}}
@@ -2087,7 +2067,7 @@ document.addEventListener("input",e=>{
   if(e.target.id==="home-search"){ui.search=e.target.value;ui._focusSearch=true;render()}
   else if(e.target.id==="table-search"){ui.tableSearch=e.target.value;ui._focusTableSearch=true;render()}
   else if(e.target.id==="calc-match-num"){ui.calcMatch=Math.max(1,Number(e.target.value)||1)}
-  else if(e.target.classList.contains("sc-kill")||e.target.classList.contains("sc-penalty")){updateScoreTotals()}
+  else if(e.target.classList.contains("sc-kill")){updateScoreTotals()}
   else if(e.target.classList.contains("rv-kill")){const t=calcTour();const rules=(t&&t.rules)||DEFAULT_RULES;const row=(ui.scanRows||[]).find(r=>r.rank===Number(e.target.dataset.rank));if(row){row.kills=Math.max(0,Number(e.target.value)||0);row.killPts=row.kills*(Number(rules.kill)||0);row.total=row.placePts+row.killPts;const cell=document.getElementById("rv-total-"+row.rank);if(cell)cell.textContent=row.total}}
   else if(e.target.classList.contains("mg-kill")&&magic){const t=magicTour();const rules=(t&&t.rules)||DEFAULT_RULES;const row=(magic.rows||[]).find(r=>r.rank===Number(e.target.dataset.rank));if(row){row.kills=Math.max(0,Number(e.target.value)||0);row.killPts=row.kills*(Number(rules.kill)||0);row.total=row.placePts+row.killPts;const cell=document.getElementById("mg-total-"+row.rank);if(cell)cell.textContent=row.total}}
   else if(e.target.classList.contains("mg-rename")&&magic){const t=magicTour();const team=t&&t.teams.find(x=>x.id===e.target.dataset.teamid);if(team&&e.target.value.trim()){team.name=e.target.value.trim();team.autoNamed=false;saveDB()}}
