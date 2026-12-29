@@ -2190,7 +2190,7 @@ function findUserByContact(v){
 }
 function authSteps(step){
   const labels=["১ নাম","২ Gmail/নম্বর","৩ কোড","৪ পাসওয়ার্ড"];
-  return '<div class="auth-steps" aria-label="সাইন আপের ধাপ">'+labels.map((x,i)=>'<span class="'+(i+1===step?"on":i+1<step?"done":"")+'">'+x+'</span>').join("")+'</div>';
+  return '<div class="auth-steps" aria-label="সাইন আপের ধাপ">'+labels.map((x,i)=>'<span data-auth-step="'+(i+1)+'" class="'+(i+1===step?"on":i+1<step?"done":"")+'">'+x+'</span>').join("")+'</div>';
 }
 function authHTML(){
   const m=ui.authMode;
@@ -2208,24 +2208,22 @@ function authHTML(){
     +'<p class="auth-switch">অ্যাকাউন্ট নেই? <button class="linkbtn" data-act="auth-signup">সাইন আপ</button></p>';
   }else if(m==="signup"){
     const st=ui.authStep, contact=pending.contact||pending.email||"";
-    const lock=n=>st<n?' auth-locked':'';
-    const dis=n=>st<n?' disabled':'';
-    let primary="";
-    if(st===1)primary='<button class="btn auth-primary" data-act="signup-name-next">পরের ধাপ →</button>';
-    else if(st===2)primary='<button class="btn auth-primary" id="su-send-code" data-act="signup-send-code" '+(validContact(contact)?"":"hidden")+'>কোড পাঠান</button>';
-    else if(st===3)primary='<button class="btn auth-primary" data-act="signup-verify-code">কোড যাচাই করুন</button>';
-    else primary='<button class="btn auth-primary" data-act="signup-create">সাইন আপ</button>';
+    /* mex-login-fields-visible-clickable: ALL fields clickable/typable immediately.
+       No locked, faded, disabled or readonly field at any step. */
+    const primary='<button class="btn auth-primary auth-send-code" id="su-send-code" data-act="signup-send-code" '+(validContact(contact)&&st<3?"":"hidden")+'>কোড পাঠান</button>'
+    +(st===3?'<button class="btn auth-primary auth-verify-code" data-act="signup-verify-code">কোড যাচাই করুন</button>':'')
+    +'<button class="btn auth-primary auth-signup-main" data-act="signup-create">সাইন আপ</button>';
     body=authSteps(st)
-    +'<div class="field auth-f1"><div class="pill-in"><input id="su-name" placeholder="আপনার নাম" autocomplete="name" value="'+esc(pending.name||"")+'"'+(st>1?' readonly':'')+'></div></div>'
-    +'<div class="field auth-f2'+lock(2)+'"><div class="pill-in"><input id="su-contact" placeholder="Gmail অথবা নম্বর" autocomplete="username" inputmode="email" value="'+esc(contact)+'"'+dis(2)+(st>2?' readonly':'')+'></div></div>'
-    +(st>=3?'<div class="codebox auth-codebox">কোড স্ক্রিনেই দেখানো হচ্ছে — Gmail/নম্বরে পাঠানো হয়নি<b>'+esc(ui.pendingCode||"")+'</b></div>':'')
-    +'<div class="field auth-f3'+lock(3)+'"><div class="pill-in"><input id="su-code" inputmode="numeric" autocomplete="one-time-code" placeholder="যাচাই কোড"'+dis(3)+(st>3?' readonly':'')+'></div></div>'
-    +'<div class="field auth-f4'+lock(4)+'"><div class="pill-in"><input id="su-pass" type="'+(ui.showPass?"text":"password")+'" placeholder="পাসওয়ার্ড" autocomplete="new-password"'+dis(4)+'><button class="eye" data-act="toggle-pass" aria-label="পাসওয়ার্ড দেখান বা লুকান"'+dis(4)+'>'+(ui.showPass?"🙈":"👁️")+'</button></div></div>'
+    +'<div class="field auth-f1"><div class="pill-in"><input id="su-name" placeholder="আপনার নাম" autocomplete="name" value="'+esc(pending.name||"")+'"></div></div>'
+    +'<div class="field auth-f2"><div class="pill-in"><input id="su-contact" placeholder="Gmail অথবা নম্বর" autocomplete="username" inputmode="email" value="'+esc(contact)+'"></div></div>'
+    +(st>=3&&ui.pendingCode?'<div class="codebox auth-codebox">কোড স্ক্রিনেই দেখানো হচ্ছে — Gmail/নম্বরে পাঠানো হয়নি<b>'+esc(ui.pendingCode||"")+'</b></div>':'')
+    +'<div class="field auth-f3"><div class="pill-in"><input id="su-code" inputmode="numeric" autocomplete="one-time-code" placeholder="যাচাই কোড" value="'+esc(pending.codeDraft||"")+'"></div></div>'
+    +'<div class="field auth-f4"><div class="pill-in"><input id="su-pass" type="'+(ui.showPass?"text":"password")+'" placeholder="পাসওয়ার্ড" autocomplete="new-password" value="'+esc(pending.passDraft||"")+'"><button class="eye" data-act="toggle-pass" aria-label="পাসওয়ার্ড দেখান বা লুকান">'+(ui.showPass?"🙈":"👁️")+'</button></div></div>'
     +primary
     +'<div class="or">অথবা</div>'
     +'<button class="btn alt auth-secondary" data-act="auth-login">লগ ইন করুন</button>'
     +'<p class="auth-switch">আগেই অ্যাকাউন্ট আছে? <button class="linkbtn" data-act="auth-login">লগ ইন</button></p>'
-    +(st>1?'<p class="auth-back"><button class="linkbtn" data-act="auth-back">← পেছনে</button>'+(st===3?' · <button class="linkbtn" data-act="signup-resend">নতুন কোড</button>':'')+'</p>':'');
+    +(st>=3?'<p class="auth-back"><button class="linkbtn" data-act="signup-resend">নতুন কোড</button></p>':'');
   }else{
     if(ui.authStep===1){
       body='<h2>পাসওয়ার্ড রিসেট</h2><p class="sub">সাইন আপের Gmail অথবা নম্বর দিন</p>'
@@ -2261,31 +2259,46 @@ function doLogin(){
   if(remember){db.session=u.id;sessionStorage.removeItem("mexpt_session")}else{db.session=null;sessionStorage.setItem("mexpt_session",u.id)}
   authSuccess(u,"আবার স্বাগতম, "+bnName(u.name)+" স্যার");
 }
+function captureSignupDraft(){
+  const g=id=>{const el=document.getElementById(id);return el?el.value:""};
+  ui.pendingUser=Object.assign({},ui.pendingUser||{},{
+    name:g("su-name").trim(),
+    contact:normalizeContact(g("su-contact")),
+    email:normalizeContact(g("su-contact")),
+    codeDraft:g("su-code").trim(),
+    passDraft:g("su-pass")
+  });
+  return ui.pendingUser;
+}
 function signupNameNext(){
-  const name=document.getElementById("su-name").value.trim();
-  if(name.length<2)return toast("নাম দিন স্যার");
-  ui.pendingUser=Object.assign({},ui.pendingUser||{},{name});
+  const d=captureSignupDraft();
+  if(d.name.length<2)return toast("নাম দিন স্যার");
   ui.authStep=2;render();
   setTimeout(()=>{const el=document.getElementById("su-contact");if(el)el.focus()},60);
 }
 function signupSendCode(){
-  const contact=normalizeContact(document.getElementById("su-contact").value);
-  if(!ui.pendingUser||!ui.pendingUser.name){ui.authStep=1;render();return toast("আগে নাম দিন স্যার")}
+  const d=captureSignupDraft();const contact=d.contact;
+  if(!d.name||d.name.length<2){ui.authStep=1;render();return toast("আগে নাম দিন স্যার")}
   if(!validContact(contact))return toast("সঠিক Gmail অথবা নম্বর দিন");
   if(findUserByContact(contact))return toast("এই Gmail/নম্বরে অ্যাকাউন্ট আছে, লগ ইন করুন");
-  ui.pendingUser=Object.assign({},ui.pendingUser,{contact,email:contact,verified:false});
-  ui.pendingCode=makeCode();ui.authStep=3;render();
+  ui.pendingUser=Object.assign({},d,{contact,email:contact,verified:false});
+  ui.pendingCode=makeCode();ui.pendingCodeContact=contact;ui.authStep=3;render();
   setTimeout(()=>{const el=document.getElementById("su-code");if(el)el.focus()},60);
 }
 function signupVerifyCode(){
-  const code=document.getElementById("su-code").value.trim();
-  if(!ui.pendingUser||code!==ui.pendingCode)return toast("কোড মেলেনি, আবার দেখে বসান");
+  const d=captureSignupDraft();const code=d.codeDraft;
+  if(!ui.pendingCode)return toast("আগে Gmail/নম্বর দিয়ে কোড পাঠান স্যার");
+  if(code!==ui.pendingCode)return toast("কোড মেলেনি, আবার দেখে বসান");
   ui.pendingUser.verified=true;ui.authStep=4;render();
   setTimeout(()=>{const el=document.getElementById("su-pass");if(el)el.focus()},60);
 }
 function signupCreate(){
-  const pass=document.getElementById("su-pass").value;
-  if(!ui.pendingUser||!ui.pendingUser.verified){ui.authStep=3;render();return toast("আগে কোড যাচাই করুন স্যার")}
+  const d=captureSignupDraft();const pass=d.passDraft;
+  if(!d.name||d.name.length<2){ui.authStep=1;render();return toast("নাম দিন স্যার")}
+  if(!validContact(d.contact)){ui.authStep=2;render();return toast("সঠিক Gmail অথবা নম্বর দিন")}
+  if(!ui.pendingCode||ui.pendingCodeContact!==d.contact){ui.authStep=2;render();return toast("আগে কোড পাঠান স্যার")}
+  if(!d.verified&&d.codeDraft===ui.pendingCode)d.verified=true;
+  if(!d.verified){ui.authStep=3;render();return toast("আগে কোড যাচাই করুন স্যার")}
   if(pass.length<6)return toast("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন");
   if(findUserByContact(ui.pendingUser.contact))return toast("এই Gmail/নম্বরে অ্যাকাউন্ট আছে, লগ ইন করুন");
   const salt=uid();
@@ -4789,7 +4802,7 @@ document.addEventListener("click",async e=>{
   document.body.classList.remove("mex-side-open");
   const u=me();
   switch(act){
-    case "toggle-pass":ui.showPass=!ui.showPass;render();break;
+    case "toggle-pass":if(document.getElementById("su-name"))captureSignupDraft();ui.showPass=!ui.showPass;render();break;
     case "auth-login":ui.authMode="login";ui.authStep=1;render();break;
     case "auth-signup":ui.authMode="signup";ui.authStep=1;render();break;
     case "auth-forgot":ui.authMode="forgot";ui.authStep=1;render();break;
@@ -4798,7 +4811,7 @@ document.addEventListener("click",async e=>{
     case "signup-send-code":signupSendCode();break;
     case "signup-verify-code":signupVerifyCode();break;
     case "signup-create":signupCreate();break;
-    case "signup-resend":ui.pendingCode=makeCode();render();break;
+    case "signup-resend":captureSignupDraft();ui.pendingCode=makeCode();ui.pendingUser.verified=false;render();break;
     case "auth-back":ui.authStep=Math.max(1,ui.authStep-1);render();break;
     case "forgot-step1":forgotStep1();break;
     case "forgot-step2":forgotStep2();break;
@@ -5034,13 +5047,21 @@ document.addEventListener("change",async e=>{
 });
 document.addEventListener("keydown",e=>{
   if(e.key!=="Enter")return;
-  const map={"su-name":"signup-name-next","su-contact":"signup-send-code","su-code":"signup-verify-code","su-pass":"signup-create","li-contact":"do-login","li-pass":"do-login","fg-contact":"forgot-step1","fg-code":"forgot-step2","fg-pass":"forgot-step2"};
+  const map={"su-name":"signup-send-code","su-contact":"signup-send-code","su-code":"signup-verify-code","su-pass":"signup-create","li-contact":"do-login","li-pass":"do-login","fg-contact":"forgot-step1","fg-code":"forgot-step2","fg-pass":"forgot-step2"};
   const act=map[e.target.id];if(!act)return;
   const b=document.querySelector('[data-act="'+act+'"]');
   if(b&&!b.hidden){e.preventDefault();b.click()}
 });
 document.addEventListener("input",e=>{
-  if(e.target.id==="su-contact"){const b=document.getElementById("su-send-code");if(b)b.hidden=!validContact(e.target.value)}
+  if(e.target.id==="su-contact"||e.target.id==="su-name"||e.target.id==="su-code"||e.target.id==="su-pass"){
+    captureSignupDraft();
+    const b=document.getElementById("su-send-code");
+    if(b&&ui.authStep<3)b.hidden=!validContact(document.getElementById("su-contact").value);
+    const nameOk=(document.getElementById("su-name").value.trim().length>=2);
+    const contactOk=validContact(document.getElementById("su-contact").value);
+    const cur=ui.authStep>=3?ui.authStep:(contactOk?2:(nameOk?2:1));
+    document.querySelectorAll("[data-auth-step]").forEach(el=>{const n=Number(el.dataset.authStep);el.classList.toggle("on",n===cur);el.classList.toggle("done",n<cur)});
+  }
   else if(e.target.id==="home-search"){ui.search=e.target.value;ui._focusSearch=true;render()}
   else if(e.target.id==="table-search"){ui.tableSearch=e.target.value;ui._focusTableSearch=true;render()}
   else if(e.target.id==="calc-match-num"){ui.calcMatch=Math.max(1,Number(e.target.value)||1)}
@@ -6277,6 +6298,33 @@ body.ui-in .auth-logo .mex-logo-img{animation:logoSlideIn .65s cubic-bezier(.2,.
 .auth-card .auth-switch,.auth-card .auth-back,.auth-card .auth-note{animation:mexFieldIn .55s 1.54s cubic-bezier(.2,.9,.25,1) both!important}
 @media(max-width:380px){.auth-card{padding:48px 22px 24px!important}.auth-logo h1{font-size:29px!important}.auth .field{margin-bottom:20px!important}}
 @media(prefers-reduced-motion:reduce){.auth-card *{animation:none!important}}
+</style>
+
+<style id="mex-login-fields-visible-clickable">
+/* Screenshot fix: field cards clearly distinct from background.
+   Darker mint bg, white field cards, strong border+shadow, readable placeholder.
+   All fields full opacity and clickable immediately — no locked/faded state. */
+.auth{background:linear-gradient(165deg,#d7ecc9 0%,#b9dcab 55%,#9ccb8d 100%)!important}
+.auth-card{background:linear-gradient(160deg,#eef7e6,#dcefd2)!important;border:2px solid #8fbf7d!important;box-shadow:22px 22px 44px rgba(46,94,32,.38),-12px -12px 30px rgba(255,255,255,.75),inset 1px 1px 0 #fff!important}
+.auth .field{opacity:1!important;filter:none!important}
+.auth-locked{opacity:1!important;filter:none!important}
+.auth-locked input{cursor:text!important}
+.auth .pill-in input{background:#ffffff!important;border:2px solid #6fae5c!important;color:#102a12!important;box-shadow:0 10px 22px rgba(46,94,32,.28),inset 0 2px 6px rgba(46,94,32,.10)!important;opacity:1!important}
+.auth .pill-in input::placeholder{color:#46663f!important;opacity:1!important;font-weight:750!important}
+.auth .pill-in input:focus{background:#ffffff!important;border-color:#2f6b16!important;box-shadow:0 12px 26px rgba(46,94,32,.34),0 0 0 4px rgba(47,107,22,.22)!important}
+.auth .eye{background:#ffffff!important;border:2px solid #8fbf7d!important;box-shadow:0 6px 14px rgba(46,94,32,.25)!important;opacity:1!important;cursor:pointer!important}
+.auth-steps span{background:#ffffff!important;border:2px solid #8fbf7d!important;color:#2c5226!important;box-shadow:0 6px 14px rgba(46,94,32,.20)!important}
+.auth-steps span.on{background:linear-gradient(135deg,#245c12,#4c942e)!important;border-color:#245c12!important;color:#fff!important}
+.auth-steps span.done{background:#d9efc8!important;color:#245c12!important}
+.auth .codebox{background:#ffffff!important;border:2px solid #6fae5c!important;color:#2c5226!important;box-shadow:0 10px 22px rgba(46,94,32,.25)!important}
+.auth .btn.auth-primary{background:linear-gradient(135deg,#245c12,#4c942e)!important;color:#ffffff!important;border:2px solid #1c4a0e!important;box-shadow:0 12px 26px rgba(36,92,18,.42),inset 1px 1px 0 rgba(255,255,255,.35)!important;margin-top:0!important}
+.auth .btn.auth-send-code,.auth .btn.auth-verify-code{margin-bottom:16px!important}
+.auth .btn.auth-primary[hidden]{display:none!important}
+.auth .btn.alt.auth-secondary{background:#ffffff!important;color:#173d0b!important;border:2px solid #6fae5c!important;box-shadow:0 10px 22px rgba(46,94,32,.28)!important}
+.auth .or{color:#2c5226!important}
+.auth .or:before,.auth .or:after{background:#6fae5c!important;height:2px!important}
+.auth .auth-switch{color:#2c5226!important}
+.auth .linkbtn{background:#ffffff!important;border:2px solid #8fbf7d!important;border-radius:999px!important;padding:4px 14px!important;box-shadow:0 5px 12px rgba(46,94,32,.20)!important}
 </style>
 </body>
 </html>
