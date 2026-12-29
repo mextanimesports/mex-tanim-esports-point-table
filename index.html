@@ -2164,14 +2164,19 @@ function me(){const sid=db.session||sessionStorage.getItem("mexpt_session");retu
 function myTournaments(){const u=me();return u?db.tournaments.filter(t=>t.ownerId===u.id):[]}
 function tourById(id){return db.tournaments.find(t=>t.id===id)||null}
 function currentTour(){return tourById(ui.currentTid)||myTournaments()[0]||null}
-function planActive(u){return u&&u.plan&&u.plan!=="free"&&(!u.planUntil||u.planUntil>Date.now())}
+/* mex-strong-auth-subscription: wallet/quota/subscription scoped to exact
+   Supabase user id + Gmail. Other Gmail/demo/local never inherits. */
+function acctKeyFor(u){if(!u)return "";if(u.guest)return "guest:demo";const em=String(u.email||u.contact||"").trim().toLowerCase();if(u.sbId&&em)return "sb:"+u.sbId+":"+em;if(em&&em.indexOf("@")<0)return "phone:"+em;return "local:"+(u.id||"")}
+function stampAcct(u){if(u){u.acctKey=acctKeyFor(u);u.acctEmail=String(u.email||u.contact||"").trim().toLowerCase()}return u}
+function txForUser(x,u){if(!x||!u)return false;if(x.acctKey)return x.acctKey===acctKeyFor(u);return x.userId===u.id}
+function planActive(u){if(!u||!u.plan||u.plan==="free"||(u.planUntil&&u.planUntil<=Date.now()))return false;if(u.guest)return false;if(u.sbId)return u.subAcctKey===acctKeyFor(u);return !u.subAcctKey||u.subAcctKey===acctKeyFor(u)}
 /* mex-demo-free1-subscription: demo guest + exactly 1 free automatic PT, then subscription */
 function freeAutoUsed(u){return Math.max(0,Number(u&&u.freeAutoUsed)||0)}
 function autoQuotaOK(tid){const u=me();if(!u)return false;if(planActive(u))return true;if(freeAutoUsed(u)<1)return true;return !!(tid&&u.freeAutoTid&&tid===u.freeAutoTid)}
 function markAutoUsed(t){const u=me();if(!u||!t||planActive(u))return;if(u.freeAutoTid===t.id)return;u.freeAutoUsed=freeAutoUsed(u)+1;u.freeAutoTid=t.id;saveDB()}
 function subscriptionModal(){openModal('<h3>👑 সাবস্ক্রিপশন লাগবে স্যার</h3><p class="mut">আপনার <mark>free ১টা automatic point table</mark> তৈরি হয়ে গেছে বস। বাকি point table create করতে হলে আপনাকে <mark>subscription নিয়ে কিনতে হবে</mark>।</p><div class="kv"><span>ফ্রি প্ল্যান</span><b>১টা automatic PT</b></div><div class="kv"><span>👑 প্রিমিয়াম (৩০ দিন)</span><b>সীমাহীন automatic PT + সব পোস্টার আনলক</b></div><button class="btn primary" data-act="nav" data-view="wallet" style="margin-top:12px">💳 ওয়ালেটে সাবস্ক্রাইব করুন</button><button class="btn ghost" data-act="close-modal">পরে করব</button>')}
 function demoBtnHTML(){return '<button class="btn alt auth-demo" data-act="demo-guest" style="width:100%;margin-top:10px">👀 Demo দেখুন — Gmail ছাড়াই এক ক্লিকে</button><p class="auth-note" style="margin-top:8px">আপনি free একটা মাত্র point table create করতে পারবেন automatic. বাকি point table create করতে হলে আপনাকে subscription নিয়ে কিনতে হবে।</p>'}
-function demoGuest(){let u=db.users.find(x=>x.guest);if(!u){u={id:uid(),name:"ডেমো অতিথি",email:"demo@mex.local",contact:"demo@mex.local",salt:uid(),passHash:"",avatar:null,balance:0,plan:"free",planUntil:null,guest:true,freeAutoUsed:0,created:Date.now()};db.users.push(u)}db.session=u.id;sessionStorage.removeItem("mexpt_session");saveDB();authSuccess(u,"স্বাগতম স্যার — Demo চালু, পুরো website ব্যবহার করুন বস")}
+function demoGuest(){try{sbSave(null)}catch(e){}let u=db.users.find(x=>x.guest);if(!u){u={id:uid(),name:"ডেমো অতিথি",email:"demo@mex.local",contact:"demo@mex.local",salt:uid(),passHash:"",avatar:null,balance:0,plan:"free",planUntil:null,guest:true,freeAutoUsed:0,created:Date.now()};db.users.push(u)}u.plan="free";u.planUntil=null;u.balance=0;u.subAcctKey=null;u.subEmail=null;u.subSbId=null;stampAcct(u);db.session=u.id;sessionStorage.removeItem("mexpt_session");saveDB();authSuccess(u,"স্বাগতম স্যার — Demo চালু, পুরো website ব্যবহার করুন বস")}
 function toast(msg){const r=document.getElementById("toast-root");r.innerHTML='<div class="toast">'+esc(msg)+"</div>";clearTimeout(toast._t);toast._t=setTimeout(()=>r.innerHTML="",3400)}
 /* Glass glow loading: frosted panel + dark track + warm light pill (see CSS).
    Determinate: fill width = real OCR progress, glowing head travels with it.
@@ -2267,7 +2272,7 @@ async function sbFetch(path,opts){
   opts=opts||{};const h=Object.assign({"apikey":SB_KEY,"Content-Type":"application/json"},opts.headers||{});
   const r=await fetch(SB_URL+path,Object.assign({},opts,{headers:h}));
   let data=null;try{data=await r.json()}catch(e){}
-  if(!r.ok){const msg=(data&&(data.msg||data.message||data.error_description||data.error))||("HTTP "+r.status);throw new Error(msg)}
+  if(!r.ok){const msg=(data&&(data.msg||data.message||data.error_description||data.error))||("HTTP "+r.status);const err=new Error(msg);err.status=r.status;err.code=(data&&(data.code||data.error_code))||"";throw err}
   return data;
 }
 function googleBtnHTML(){
@@ -2279,11 +2284,16 @@ function googleLogin(){
 }
 function sbLinkLocalUser(sbUser,nameHint){
   const email=normalizeContact((sbUser&&sbUser.email)||"");
+  const sbId=sbUser&&sbUser.id;
+  if(!sbId||!validEmail(email))throw new Error("invalid supabase user");
   const meta=(sbUser&&sbUser.user_metadata)||{};
-  const name=nameHint||meta.full_name||meta.name||(email?email.split("@")[0]:"স্যার");
-  let u=email?findUserByContact(email):null;
-  if(!u){const salt=uid();u={id:uid(),name,email,contact:email,salt,passHash:"",avatar:meta.avatar_url||meta.picture||null,balance:0,plan:"free",planUntil:null,created:Date.now(),sbId:sbUser&&sbUser.id};db.users.push(u)}
-  else{u.sbId=sbUser&&sbUser.id;if(nameHint)u.name=nameHint;if(!u.avatar&&(meta.avatar_url||meta.picture))u.avatar=meta.avatar_url||meta.picture}
+  const name=nameHint||meta.full_name||meta.name||email.split("@")[0];
+  let u=db.users.find(x=>x.sbId===sbId&&normalizeContact(x.email||x.contact)===email)||null;
+  if(!u){u={id:uid(),name,email,contact:email,salt:uid(),passHash:"",avatar:meta.avatar_url||meta.picture||null,balance:0,plan:"free",planUntil:null,freeAutoUsed:0,created:Date.now(),sbId};db.users.push(u)}
+  else{if(nameHint)u.name=nameHint;if(!u.avatar&&(meta.avatar_url||meta.picture))u.avatar=meta.avatar_url||meta.picture;
+    /* legacy premium on this exact sbId+Gmail record only: bind it */
+    if(u.plan&&u.plan!=="free"&&!u.subAcctKey){u.subAcctKey="sb:"+sbId+":"+email;u.subEmail=email;u.subSbId=sbId}}
+  stampAcct(u);
   db.session=u.id;sessionStorage.removeItem("mexpt_session");saveDB();
   return u;
 }
@@ -2300,14 +2310,23 @@ async function sbSetPassword(pass,name){
   const data=await sbFetch("/auth/v1/user",{method:"PUT",headers:{"Authorization":"Bearer "+sbSession.access_token},body:JSON.stringify({password:pass,data:{name:name||""}})});
   return data;
 }
+function isIncorrectMailErr(e){const m=String((e&&e.message)||e||"");const c=String((e&&e.code)||"");return /invalid.*(email|mail)|email.*(invalid|not valid|undeliverable|does not exist)|undeliverable|validation_failed|email_address_invalid/i.test(m+" "+c)}
 function sbErrToast(e,fallback){
   const m=String((e&&e.message)||e||"");
+  if(isIncorrectMailErr(e))return toast("❌ Incorrect mail স্যার — সঠিক Gmail দিন, কোড পাঠানো হয়নি");
   if(/rate|too many|429/i.test(m))return toast("একটু পরে আবার কোড পাঠান স্যার");
   if(/expired|invalid|otp|token/i.test(m))return toast("কোড মেলেনি বা মেয়াদ শেষ — Gmail দেখে আবার বসান স্যার");
   if(/password/i.test(m))return toast("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন স্যার");
   toast(fallback||"হয়নি স্যার, আবার চেষ্টা করুন");
 }
-function validEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
+function validEmail(e){
+  e=String(e||"").trim().toLowerCase();
+  if(e.length<6||e.length>254||/\s/.test(e))return false;
+  const m=/^([a-z0-9](?:[a-z0-9._%+-]{0,62}[a-z0-9])?)@(gmail\.com|googlemail\.com)$/.exec(e);
+  if(!m)return false;
+  if(m[1].length>64||m[1].indexOf("..")>=0)return false;
+  return true;
+}
 function authSuccess(u,msg){mexSetAuthState("manual");
   mexManualAuthDone=true;mexAuthDone=true;mexAuthChecking=false;
   ui.pendingUser=null;ui.authStep=1;ui.view="home";
@@ -2318,19 +2337,29 @@ async function doLogin(){
   const contact=normalizeContact(document.getElementById("li-contact").value);
   const pass=document.getElementById("li-pass").value;
   const remember=document.getElementById("li-remember").checked;
-  if(validEmail(contact)){
+  if(contact.indexOf("@")>=0){
+    if(!validEmail(contact))return toast("❌ Incorrect mail স্যার — সঠিক Gmail দিন");
+    if(pass.length<6)return toast("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন স্যার");
     try{
       const data=await sbFetch("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:contact,password:pass})});
-      if(data&&data.access_token){
-        sbSave({access_token:data.access_token,refresh_token:data.refresh_token,expires_at:data.expires_at||null,user:data.user});
-        const u=sbLinkLocalUser(data.user);
-        if(!remember){db.session=null;sessionStorage.setItem("mexpt_session",u.id);saveDB()}
-        authSuccess(u,"আবার স্বাগতম, "+bnName(u.name)+" স্যার");return;
-      }
-    }catch(e){/* fall through to local account (phone / older local signup) */}
+      if(!data||!data.access_token||!data.user||normalizeContact(data.user.email)!==contact)return toast("Gmail অথবা পাসওয়ার্ড ঠিক নয় স্যার");
+      sbSave({access_token:data.access_token,refresh_token:data.refresh_token,expires_at:data.expires_at,user:data.user});
+      const u=sbLinkLocalUser(data.user);
+      if(!remember){db.session=null;sessionStorage.setItem("mexpt_session",u.id);saveDB()}
+      authSuccess(u,"আবার স্বাগতম, "+bnName(u.name)+" স্যার");return;
+    }catch(e){
+      const m=String((e&&e.message)||e||"");
+      if(isIncorrectMailErr(e))return toast("❌ Incorrect mail স্যার — সঠিক Gmail দিন");
+      if(/invalid login|invalid credentials|user not found|not found|400|401/i.test(m+" "+(e&&e.status)))return toast("এই Gmail-এ অ্যাকাউন্ট নেই অথবা পাসওয়ার্ড ঠিক নয় স্যার");
+      return toast("ইন্টারনেটে সমস্যা স্যার — আবার চেষ্টা করুন");
+    }
   }
-  const u=findUserByContact(contact);
-  if(!u||!u.passHash||u.passHash!==hashStr(u.salt+pass)){toast("Gmail/নম্বর অথবা পাসওয়ার্ড ঠিক নয়");return}
+  /* Phone: local account only, never a Gmail/Supabase record */
+  if(!/^\+?\d{10,15}$/.test(contact))return toast("সঠিক Gmail অথবা নম্বর দিন স্যার");
+  const u=db.users.find(x=>!x.sbId&&!x.guest&&normalizeContact(x.contact||x.email)===contact)||null;
+  if(!u||!u.passHash||u.passHash!==hashStr(u.salt+pass)){toast("নম্বর অথবা পাসওয়ার্ড ঠিক নয় স্যার");return}
+  try{sbSave(null)}catch(e){}
+  stampAcct(u);
   if(remember){db.session=u.id;sessionStorage.removeItem("mexpt_session")}else{db.session=null;sessionStorage.setItem("mexpt_session",u.id)}
   authSuccess(u,"আবার স্বাগতম, "+bnName(u.name)+" স্যার");
 }
@@ -2354,7 +2383,7 @@ function signupNameNext(){
 async function signupSendCode(){
   const d=captureSignupDraft();const contact=d.contact;
   if(!d.name||d.name.length<2){ui.authStep=1;render();return toast("আগে নাম দিন স্যার")}
-  if(!validEmail(contact))return toast("কোড Gmail-এ যাবে স্যার — সঠিক Gmail দিন, অথবা নম্বর দিয়ে সরাসরি সাইন আপ করুন");
+  if(!validEmail(contact))return toast("❌ Incorrect mail স্যার — সঠিক Gmail দিন, কোড পাঠানো হয়নি। অথবা নম্বর দিয়ে সরাসরি সাইন আপ করুন");
   if(ui._otpBusy)return;ui._otpBusy=true;
   try{
     await sbSendOtp(contact,d.name);
@@ -2381,7 +2410,7 @@ async function signupVerifyCode(){
 async function signupCreate(){
   const d=captureSignupDraft();const pass=d.passDraft;
   if(!d.name||d.name.length<2){ui.authStep=1;render();return toast("নাম দিন স্যার")}
-  if(!validContact(d.contact)){ui.authStep=2;render();return toast("সঠিক Gmail অথবা নম্বর দিন")}
+  if(!validContact(d.contact)){ui.authStep=2;render();return toast(d.contact.indexOf("@")>=0?"❌ Incorrect mail স্যার — সঠিক Gmail দিন, কোড পাঠানো হয়নি":"সঠিক নম্বর দিন স্যার")}
   if(pass.length<6)return toast("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন");
   if(validEmail(d.contact)){
     /* Gmail: code must come from Gmail — verify first (never shown on screen) */
@@ -2392,19 +2421,19 @@ async function signupCreate(){
     try{await sbSetPassword(pass,d.name)}catch(e){return sbErrToast(e,"পাসওয়ার্ড সেট হয়নি স্যার")}
     const sbUser=(ui.pendingUser&&ui.pendingUser.sbUser)||(sbSession&&sbSession.user)||{email:d.contact};
     const u=sbLinkLocalUser(sbUser,d.name);
-    const salt=uid();u.salt=salt;u.passHash=hashStr(salt+pass);saveDB();
+    u.passHash="";saveDB();
     authSuccess(u,"অ্যাকাউন্ট তৈরি হয়েছে স্যার 🎉");return;
   }
   /* Phone number: manual local account, no code anywhere */
   if(findUserByContact(d.contact))return toast("এই নম্বরে অ্যাকাউন্ট আছে, লগ ইন করুন");
   const salt=uid();
   const u={id:uid(),name:d.name,email:d.contact,contact:d.contact,salt,passHash:hashStr(salt+pass),avatar:null,balance:0,plan:"free",planUntil:null,created:Date.now()};
-  db.users.push(u);db.session=u.id;sessionStorage.removeItem("mexpt_session");
+  stampAcct(u);db.users.push(u);try{sbSave(null)}catch(e){}db.session=u.id;sessionStorage.removeItem("mexpt_session");
   authSuccess(u,"অ্যাকাউন্ট তৈরি হয়েছে স্যার 🎉");
 }
 async function forgotStep1(){
   const contact=normalizeContact(document.getElementById("fg-contact").value);
-  if(!validEmail(contact))return toast("রিসেট কোড Gmail-এ যাবে স্যার — সঠিক Gmail দিন");
+  if(!validEmail(contact))return toast("❌ Incorrect mail স্যার — সঠিক Gmail দিন, কোড পাঠানো হয়নি");
   try{
     await sbSendOtp(contact,"");
     ui.pendingUser={contact,email:contact};ui.pendingCodeContact=contact;ui.authStep=2;render();
@@ -2420,7 +2449,7 @@ async function forgotStep2(){
     const data=await sbVerifyOtp(ui.pendingUser.contact,code);
     await sbSetPassword(pass,"");
     const u=sbLinkLocalUser((data&&data.user)||{email:ui.pendingUser.contact});
-    const salt=uid();u.salt=salt;u.passHash=hashStr(salt+pass);saveDB();
+    u.passHash="";saveDB();db.session=null;sessionStorage.removeItem("mexpt_session");sbSave(null);saveDB();
     ui.pendingUser=null;ui.authStep=1;ui.authMode="login";render();toast("পাসওয়ার্ড বদলেছে, লগ ইন করুন স্যার");
   }catch(e){sbErrToast(e,"কোড মেলেনি স্যার")}
 }
@@ -2473,18 +2502,18 @@ async function restoreSavedAuth(){
       sbSave(null);db.session=null;try{sessionStorage.removeItem("mexpt_session")}catch(e){}
       mexAuthChecking=false;mexAuthDone=false;ui.authMode="signup";ui.authStep=1;saveDB();mexSetAuthState("needed");render();return;
     }
-    if(sbUser&&sbUser.email){autoLoginHome(sbLinkLocalUser(sbUser));return}
-    if(localUser&&validEmail(localUser.contact||localUser.email||"")){autoLoginHome(localUser);return}
+    if(sbUser&&sbUser.email&&sbUser.id){try{autoLoginHome(sbLinkLocalUser(sbUser));return}catch(e){sbSave(null);db.session=null;saveDB()}}
     mexAuthChecking=false;ui.authMode="signup";ui.authStep=1;mexSetAuthState("needed");render();return;
   }
   const u=localUser||tabUser;
-  if(u){autoLoginHome(u);return}
+  if(u&&(u.guest||String(u.contact||u.email||"").indexOf("@")<0)){stampAcct(u);autoLoginHome(u);return}
+  if(u){db.session=null;try{sessionStorage.removeItem("mexpt_session")}catch(e){}saveDB()}
   ui.authMode="signup";ui.authStep=1;mexSetAuthState("needed");render(); /* brand-new: signup form */
 }
 function logout(){
   const at=sbSession&&sbSession.access_token;
   if(at){try{fetch(SB_URL+"/auth/v1/logout",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+at}}).catch(function(){})}catch(e){}}
-  mexManualAuthDone=false;mexAuthDone=false;mexAuthChecking=false;sbSave(null);db.session=null;sessionStorage.removeItem("mexpt_session");ui.ownerAuthed=false;saveDB();ui.view="home";ui.authMode="signup";ui.authStep=1;mexSetAuthState("needed");render();toast("লগ আউট হয়েছে স্যার")
+  mexManualAuthDone=false;mexAuthDone=false;mexAuthChecking=false;sbSave(null);db.session=null;sessionStorage.removeItem("mexpt_session");ui.ownerAuthed=false;ui.currentTid=null;ui.calcTid=null;ui.tableTid=null;ui.expanded=null;ui.showTours=false;ui.pendingUser=null;ui.pendingCodeContact=null;try{walletAmt=100;walletMethod="bKash"}catch(e){}try{closeModal()}catch(e){}saveDB();ui.view="home";ui.authMode="signup";ui.authStep=1;mexSetAuthState("needed");render();toast("লগ আউট হয়েছে স্যার")
 }
 function categoriesHTML(){return '<button class="cat-row hot" data-act="my-tours"><span class="cat-num">🏟️</span><span class="cat-ic">🏆</span><span class="cat-tx"><b>আমার টুর্নামেন্ট</b><small>ছোট সিরিয়াল লিস্ট</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row hot" style="animation-delay:0ms" data-act="magic-open"><span class="cat-num">০১</span><span class="cat-ic">🤖</span><span class="cat-tx"><b>এআই ম্যাজিক পয়েন্ট টেবিল</b><small>টিম তালিকা + ২ স্ক্রিনশট দিন</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row hot" style="animation-delay:70ms" data-act="pshot-open"><span class="cat-num">০২</span><span class="cat-ic">🖼️</span><span class="cat-tx"><b>প্লেয়ার স্ক্রিনশট PT</b><small>হোস্ট ভুললে টিমের স্ক্রিনশট</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row hot" style="animation-delay:140ms" data-act="fixer-open"><span class="cat-num">০৩</span><span class="cat-ic">🧠</span><span class="cat-tx"><b>অটো অল প্রবলেম ফিক্সার</b><small>AI সব সমস্যা ঠিক করবে</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:280ms" data-act="nav" data-view="tables"><span class="cat-num">০৪</span><span class="cat-ic">🏆</span><span class="cat-tx"><b>পয়েন্ট টেবিল</b><small>স্ট্যান্ডিং পোস্টার ডাউনলোড/শেয়ার</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:350ms" data-act="nav" data-view="wallet"><span class="cat-num">০৫</span><span class="cat-ic">💳</span><span class="cat-tx"><b>ওয়ালেট</b><small>ব্যালেন্স ও প্রিমিয়াম প্ল্যান</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:420ms" data-act="nav" data-view="profile"><span class="cat-num">০৬</span><span class="cat-ic">👤</span><span class="cat-tx"><b>প্রোফাইল</b><small>অ্যাকাউন্ট, ব্যাকআপ ও সেটিংস</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:490ms" data-act="support-open"><span class="cat-num">০৭</span><span class="cat-ic">🛟</span><span class="cat-tx"><b>সাপোর্ট</b><small>ডেভেলপারের সাথে যোগাযোগ</small></span><span class="cat-arrow">→</span></button>'+'';}
 /* ================= Shell ================= */
@@ -3363,7 +3392,7 @@ function postRender(){
 let walletAmt=100,walletMethod="bKash";
 function walletHTML(){
   const u=me();
-  const txs=db.transactions.filter(x=>x.userId===u.id).slice().reverse();
+  const txs=db.transactions.filter(x=>txForUser(x,u)).slice().reverse();
   const mp=db.owner.prices.monthly;
   return '<h2 class="page">💳 ওয়ালেট</h2><p class="mut" style="margin-top:0">ব্যালেন্স যোগ করুন, প্রিমিয়াম পোস্টার আনলক করুন স্যার।</p>'
   +'<div class="banner wallet-balance"><p style="margin:0">বর্তমান ব্যালেন্স</p><div class="big-balance">৳'+(Number(u.balance)||0)+'</div><span class="chip '+(planActive(u)?"gold":"")+'">'+(planActive(u)?"👑 প্রিমিয়াম প্ল্যান চালু":"ফ্রি প্ল্যান")+"</span>"
@@ -5058,7 +5087,7 @@ case "google-login":case "google-info":googleLogin();break;
     case "pay-download":{const mode=el.dataset.mode;const price=db.owner.prices[mode];
       if(price==null)return toast("মালিক দাম বসাননি স্যার");
       if((Number(u.balance)||0)<price)return toast("ব্যালেন্স কম স্যার — আগে ব্যালেন্স যোগ করুন");
-      u.balance-=price;db.transactions.push({id:uid(),userId:u.id,type:"spend",amount:price,method:mode+" poster",status:"approved",created:Date.now(),note:"প্রতি ডাউনলোড আনলক"});
+      u.balance-=price;db.transactions.push({id:uid(),userId:u.id,acctKey:acctKeyFor(u),acctEmail:u.email||u.contact,sbId:u.sbId||null,type:"spend",amount:price,method:mode+" poster",status:"approved",created:Date.now(),note:"প্রতি ডাউনলোড আনলক"});
       saveDB();closeModal();toast("আনলক হয়েছে স্যার 👑");if(gateMode._proceed)gateMode._proceed();break}
     case "export-csv":{const t=tableTour()||calcTour();if(!t)return toast("টুর্নামেন্ট নেই স্যার");
       downloadBlob(new Blob(["\ufeff"+standingsCSV(t)],{type:"text/csv"}),"mex-standings-"+t.name.replace(/\s+/g,"-").toLowerCase()+".csv");toast("CSV ডাউনলোড হয়েছে স্যার");break}
@@ -5074,18 +5103,18 @@ case "google-login":case "google-info":googleLogin();break;
       toast("৫টি সার্টিফিকেট ডাউনলোড হয়েছে স্যার 🏅");break}
     case "amt-chip":walletAmt=Number(el.dataset.amt);render();break;
     case "wallet-method":walletMethod=el.dataset.m;render();break;
-    case "submit-balance":{const amt=Number(document.getElementById("w-amt").value)||0;
+    case "submit-balance":{if(u.guest)return toast("Demo-তে subscription হবে না স্যার — Gmail দিয়ে লগ ইন করুন");const amt=Number(document.getElementById("w-amt").value)||0;
       const sender=document.getElementById("w-sender").value.trim();const trxid=document.getElementById("w-trxid").value.trim();
       if(amt<1)return toast("পরিমাণ দিন স্যার");
       if(sender.length<6)return toast("পাঠানোর নম্বর দিন স্যার");
       if(trxid.length<4)return toast("লেনদেনের আইডি দিন স্যার");
-      db.transactions.push({id:uid(),userId:u.id,type:"add",amount:amt,method:walletMethod,sender,trxid,status:"pending",created:Date.now()});
+      db.transactions.push({id:uid(),userId:u.id,acctKey:acctKeyFor(u),acctEmail:u.email||u.contact,sbId:u.sbId||null,type:"add",amount:amt,method:walletMethod,sender,trxid,status:"pending",created:Date.now()});
       saveDB();render();toast("জমা হয়েছে — মালিক অনুমোদন করলে ব্যালেন্স যোগ হবে স্যার");break}
-    case "subscribe":{const price=db.owner.prices.monthly;
+    case "subscribe":{if(u.guest)return toast("Demo-তে subscription হবে না স্যার — Gmail দিয়ে লগ ইন করুন");const price=db.owner.prices.monthly;
       if(price==null)return toast("মালিক দাম বসাননি স্যার");
       if((Number(u.balance)||0)<price)return toast("ব্যালেন্স কম স্যার — আগে ব্যালেন্স যোগ করুন");
-      u.balance-=price;u.plan="premium";u.planUntil=Date.now()+30*24*3600*1000;
-      db.transactions.push({id:uid(),userId:u.id,type:"spend",amount:price,method:"subscription",status:"approved",created:Date.now(),note:"প্রিমিয়াম ৩০ দিন"});
+      u.balance-=price;u.plan="premium";u.planUntil=Date.now()+30*24*3600*1000;u.subAcctKey=acctKeyFor(u);u.subEmail=u.email||u.contact;u.subSbId=u.sbId||null;stampAcct(u);
+      db.transactions.push({id:uid(),userId:u.id,acctKey:acctKeyFor(u),acctEmail:u.email||u.contact,sbId:u.sbId||null,type:"spend",amount:price,method:"subscription",status:"approved",created:Date.now(),note:"প্রিমিয়াম ৩০ দিন"});
       saveDB();render();toast("প্রিমিয়াম চালু হয়েছে স্যার 👑");break}
     case "owner-set-pin":{const p1=document.getElementById("owner-pin").value,p2=document.getElementById("owner-pin2").value;
       if(!/^\d{4,8}$/.test(p1))return toast("PIN ৪–৮ সংখ্যার দিন স্যার");
@@ -5095,8 +5124,10 @@ case "google-login":case "google-info":googleLogin();break;
       if(hashStr(db.owner.salt+p)!==db.owner.pinHash)return toast("PIN ভুল স্যার");
       ui.ownerAuthed=true;openModal(ownerHTML());break}
     case "owner-lock":ui.ownerAuthed=false;closeModal();toast("মালিকের প্যানেল লক হয়েছে");break;
-    case "owner-approve":{const x=db.transactions.find(t=>t.id===id);const usr=db.users.find(y=>y.id===x.userId);
-      x.status="approved";if(usr)usr.balance=(Number(usr.balance)||0)+x.amount;saveDB();openModal(ownerHTML());render();toast("অনুমোদন হয়েছে — ৳"+x.amount+" যোগ হলো");break}
+    case "owner-approve":{const x=db.transactions.find(t=>t.id===id);const usr=x&&db.users.find(y=>y.id===x.userId);
+      if(!x||x.status!=="pending")return toast("এই লেনদেন আগেই শেষ স্যার");
+      if(!usr||(x.acctKey&&x.acctKey!==acctKeyFor(usr))||(x.sbId&&usr.sbId!==x.sbId)){x.status="rejected";saveDB();openModal(ownerHTML());return toast("অ্যাকাউন্ট মেলেনি — ব্যালেন্স যোগ হয়নি স্যার")}
+      x.status="approved";x.approvedAcctKey=acctKeyFor(usr);usr.balance=(Number(usr.balance)||0)+x.amount;saveDB();openModal(ownerHTML());render();toast("অনুমোদন হয়েছে — ৳"+x.amount+" যোগ হলো");break}
     case "owner-reject":{const x=db.transactions.find(t=>t.id===id);x.status="rejected";saveDB();openModal(ownerHTML());toast("বাতিল হয়েছে");break}
     case "owner-save-prices":{const read=k=>{const v=document.getElementById(k).value.trim();return v===""?null:Math.max(0,Number(v)||0)};
       db.owner.prices={premium:read("price-premium"),custom:read("price-custom"),monthly:read("price-monthly")};
