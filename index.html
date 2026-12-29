@@ -3023,7 +3023,24 @@ function scanHTML(t){
   +((ui.scanShots[0]||ui.scanShots[1])&&!ui.scanBusy?'<button class="btn primary" data-act="run-scan" style="margin-top:12px">🔍 2 স্ক্রিনশট Scan + Verify</button>':"")
   +review+"</div>";
 }
+async function cloudOcrImage(img){
+  /* Secure proxy only: keys live in Supabase Edge Function secrets, never here.
+     Logged-in Gmail/Google users only; any failure falls back to Tesseract. */
+  if(!navigator.onLine||!sbSession||!sbSession.access_token||typeof img!=="string"||img.indexOf("data:image/")!==0)return "";
+  const ctl=("AbortController" in window)?new AbortController():null;
+  const timer=ctl?setTimeout(()=>ctl.abort(),30000):null;
+  try{
+    const r=await fetch(SB_URL+"/functions/v1/ocr-verify",{method:"POST",
+      headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sbSession.access_token,"Content-Type":"application/json"},
+      body:JSON.stringify({image:img}),signal:ctl?ctl.signal:undefined});
+    if(!r.ok)return "";
+    const d=await r.json();const text=String((d&&d.text)||"").trim();
+    return text.length>=20&&/\d/.test(text)?text:"";
+  }catch(e){return ""}finally{if(timer)clearTimeout(timer)}
+}
 async function ocrImage(img){
+  const cloud=await cloudOcrImage(img);
+  if(cloud)return cloud;
   if(!window.Tesseract){
     await new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)});
   }
