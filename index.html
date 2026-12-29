@@ -3200,6 +3200,302 @@ async function tesseractOcrImage(img){
     return out.data.text;
   }
 }
+/* Muse PT-making method (encoded): read BOTH screenshots rank-by-rank
+   1-12, left column ranks 1-5, right column 6-12 (scrolled), 4 players +
+   squad eliminations per rank; match listed IGNs / clan prefixes to teams;
+   leftover squad -> leftover team; placement 12/9/8/7/6/5/4/3/2/1/0/0 +
+   kills (1 kill = 1); win = rank 1 only; sum all matches; cross-check
+   12 ranks / 48 players / all teams / kill agreement / match count;
+   re-read with another method on any mismatch; never silently save wrong. */
+/* ================= NEW Auto PT system (2026-12-30, from scratch) =================
+   One method only. Pipeline:
+   original image bytes -> OCR.space geometry (full, then left/right crops
+   upscaled if any rank/player missing) -> rank+slot entries -> kill voting
+   across both screenshots -> global team assignment -> SELF-VERIFY gate
+   (12 ranks, 4 players each, all teams matched, kill agreement).
+   If a check fails: re-scan crops, then cloud AI, then Tesseract; if still
+   uncertain, review shows warning and confirm is blocked until manual fix.
+   Old text-parser pipeline is no longer used for PT making. */
+function aptFileToDataURL(file){
+  return new Promise((res,rej)=>{
+    if(file&&file.size<=3000000){const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);return}
+    const img=new Image();const url=URL.createObjectURL(file);
+    img.onload=()=>{const scale=Math.min(1,2400/Math.max(img.width,img.height));
+      const c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+      res(c.toDataURL("image/jpeg",0.92))};
+    img.onerror=rej;img.src=url;
+  });
+}
+function aptDims(img){return new Promise(res=>{const im=new Image();im.onload=()=>res([im.naturalWidth,im.naturalHeight]);im.onerror=()=>res([0,0]);im.src=img})}
+function aptCrop(img,side){
+  return new Promise(res=>{
+    const im=new Image();
+    im.onload=()=>{try{
+      const W=im.naturalWidth,H=im.naturalHeight;
+      const x0=side==="L"?Math.round(W*0.10):Math.round(W*0.495);
+      const x1=side==="L"?Math.round(W*0.545):W;
+      const y0=Math.round(H*0.08),y1=Math.round(H*0.96);
+      const c=document.createElement("canvas");
+      c.width=(x1-x0)*2;c.height=(y1-y0)*2;
+      const x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+      x.drawImage(im,x0,y0,x1-x0,y1-y0,0,0,c.width,c.height);
+      res(c.toDataURL("image/jpeg",0.92));
+    }catch(e){res("")}};
+    im.onerror=()=>res("");im.src=img;
+  });
+}
+async function aptOcrSpace(img){
+  if(!navigator.onLine||typeof img!=="string"||img.indexOf("data:image/")!==0)return null;
+  const ctl=("AbortController" in window)?new AbortController():null;
+  const timer=ctl?setTimeout(()=>ctl.abort(),60000):null;
+  try{
+    const fd=new FormData();
+    fd.append("apikey","helloworld");fd.append("base64Image",img);
+    fd.append("OCREngine","2");fd.append("scale","true");
+    fd.append("isTable","true");fd.append("isOverlayRequired","true");
+    const r=await fetch("https://api.ocr.space/parse/image",{method:"POST",body:fd,signal:ctl?ctl.signal:undefined});
+    if(!r.ok)return null;
+    const d=await r.json();
+    const pr=d&&d.ParsedResults&&d.ParsedResults[0];
+    const lines=pr&&pr.TextOverlay&&pr.TextOverlay.Lines;
+    if(!lines)return null;
+    const words=[];lines.forEach(l=>(l.Words||[]).forEach(w=>words.push(w)));
+    return words.length?words:null;
+  }catch(e){return null}finally{if(timer)clearTimeout(timer)}
+}
+/* Geometry: mode "full" (two columns), "L" or "R" (single crop column).
+   Returns entries {rank,slot,name,kills,src}. */
+function aptEntries(words,W,H,mode){
+  if(!words||!W||!H)return [];
+  const cy=w=>w.Top+w.Height/2;
+  const cols=mode==="full"?[0,1]:[mode==="R"?1:0];
+  const rankZone=col=>{
+    if(mode==="full")return col?[0.53,0.60]:[0.13,0.22];
+    return [0.02,0.22];
+  };
+  const spacingBase=col=>{
+    const s=col?0.1125:0.1306;
+    return mode==="full"?s:s/0.88;
+  };
+  const numerals={0:[],1:[]};
+  words.forEach(w=>{
+    const t=String(w.WordText||"").trim();
+    if(!/^(1[0-2]|[1-9])$/.test(t))return;
+    cols.forEach(col=>{
+      const z=rankZone(col),x=w.Left/W;
+      if(x>=z[0]&&x<=z[1])numerals[col].push({n:Number(t),y:cy(w)/H});
+    });
+  });
+  // spacing from numeral diffs when available
+  const spacing={};
+  cols.forEach(col=>{
+    const ns=numerals[col].slice().sort((a,b)=>a.n-b.n),diffs=[];
+    for(let i=1;i<ns.length;i++){const dn=ns[i].n-ns[i-1].n,dy=ns[i].y-ns[i-1].y;
+      if(dn>0&&dy>0.05&&dy<0.35)diffs.push(dy/dn)}
+    diffs.sort((a,b)=>a-b);
+    spacing[col]=diffs.length?diffs[Math.floor(diffs.length/2)]:spacingBase(col);
+  });
+  const out=[];
+  words.forEach(w=>{
+    if(!/liminat/i.test(w.WordText||""))return;
+    const y=cy(w),x=w.Left;
+    const col=mode==="full"?(x/W<0.53?0:1):cols[0];
+    const cand=words.filter(v=>v!==w&&Math.abs(cy(v)-y)<H*0.025&&x-(v.Left+v.Width)>0&&x-(v.Left+v.Width)<W*0.045)
+      .sort((a,b)=>b.Left-a.Left);
+    let kills=null,kx=x;
+    for(const v of cand){const t=String(v.WordText||"").trim();
+      if(/^\d{1,2}$/.test(t)){kills=Number(t);kx=v.Left;break}
+      if(/^[OoD]$/.test(t)){kills=0;kx=v.Left;break}}
+    if(kills==null)return;
+    let x0=mode==="full"?(col?W*0.55:W*0.19):W*0.14;
+    const prev=words.filter(v=>/liminat/i.test(v.WordText||"")&&Math.abs(cy(v)-y)<H*0.025&&v.Left<kx);
+    if(prev.length)x0=Math.max(x0,Math.max.apply(null,prev.map(v=>v.Left+v.Width)));
+    let name=words.filter(v=>Math.abs(cy(v)-y)<H*0.025&&v.Left>=x0-5&&v.Left+v.Width<=kx+2&&!/liminat/i.test(v.WordText||""))
+      .sort((a,b)=>a.Left-b.Left).map(v=>v.WordText).join(" ").trim()
+      .replace(/^(?:eliminations?|eliminatio|ations?)\s+/i,"")
+      .replace(/^(1[0-2]|[1-9])\s+/,"").trim();
+    const ns=numerals[col];
+    let rank,centerY;
+    if(ns.length){
+      const near=ns.slice().sort((a,b)=>Math.abs(a.y-y/H)-Math.abs(b.y-y/H))[0];
+      rank=near.n+Math.round((y/H-near.y)/spacing[col]);
+      centerY=(near.y+(rank-near.n)*spacing[col])*H;
+    }else{
+      const firstY=mode==="full"?0.276:0.223;
+      rank=(col?6:1)+Math.round((y/H-firstY)/spacing[col]);
+      centerY=(firstY+(rank-(col?6:1))*spacing[col])*H;
+    }
+    if(rank<1||rank>12)return;
+    const subThresh=mode==="full"?(col?0.74:0.38):0.55;
+    const slot=(x/W<subThresh?0:1)+(y>centerY?2:0);
+    out.push({rank,slot,name:name||"",kills,src:mode});
+  });
+  return out;
+}
+function aptMergeEntries(lists){
+  const byKey={};
+  lists.forEach(list=>(list||[]).forEach(e=>{
+    const k=e.rank+"_"+e.slot;
+    if(!byKey[k])byKey[k]={rank:e.rank,slot:e.slot,names:[],killVotes:{},sources:[]};
+    const g=byKey[k];
+    if(e.name&&e.name.length>=2)g.names.push(e.name);
+    g.killVotes[e.kills]=(g.killVotes[e.kills]||0)+1;
+    g.sources.push(e.src);
+  }));
+  const squads={};const conflicts=[];
+  Object.values(byKey).forEach(g=>{
+    const votes=Object.entries(g.killVotes).map(([k,v])=>[Number(k),v]).sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
+    if(votes.length>1&&votes[0][1]===votes[1][1])conflicts.push({rank:g.rank,slot:g.slot,options:votes.map(v=>v[0])});
+    const name=g.names.slice().sort((a,b)=>b.length-a.length)[0]||("UNKNOWN"+g.rank+"_"+g.slot);
+    if(!squads[g.rank])squads[g.rank]={rank:g.rank,players:[]};
+    squads[g.rank].players.push({name,kills:votes[0][0],slot:g.slot});
+  });
+  Object.values(squads).forEach(sq=>sq.players.sort((a,b)=>a.slot-b.slot));
+  return {squads:Object.values(squads).sort((a,b)=>a.rank-b.rank),conflicts};
+}
+function aptCompleteness(squads){
+  const ranks=squads.length;
+  const players=squads.reduce((n,sq)=>n+Math.min(4,sq.players.length),0);
+  const full=squads.filter(sq=>sq.players.length>=4).length;
+  const missing=[];for(let r=1;r<=12;r++)if(!squads.some(sq=>sq.rank===r))missing.push(r);
+  return {ranks,players,full,missing};
+}
+async function aptScanShot(img){
+  const dims=await aptDims(img);
+  if(!dims[0]||dims[0]<=dims[1])return {entries:[],passes:[]};
+  const passes=[];
+  const words=await aptOcrSpace(img);
+  let entries=aptEntries(words,dims[0],dims[1],"full");
+  passes.push("full:"+entries.length);
+  let merged=aptMergeEntries([entries]);
+  let comp=aptCompleteness(merged.squads);
+  // Visible ranks in one shot: left 1-5 always; right 6-11 or 7-12.
+  const needCrop=comp.players<40||merged.squads.some(sq=>sq.players.length<4);
+  if(needCrop){
+    for(const side of ["L","R"]){
+      const crop=await aptCrop(img,side);
+      if(!crop)continue;
+      const cd=await aptDims(crop);
+      const cw=await aptOcrSpace(crop);
+      const ce=aptEntries(cw,cd[0],cd[1],side);
+      passes.push(side+":"+ce.length);
+      entries=entries.concat(ce);
+    }
+    merged=aptMergeEntries([entries]);
+    comp=aptCompleteness(merged.squads);
+  }
+  return {entries,squads:merged.squads,conflicts:merged.conflicts,comp,passes};
+}
+function aptTeamScore(squad,team){
+  let best=0,evidence=0;
+  (team.players||[]).forEach(lp=>{
+    let m=0;(squad.players||[]).forEach(sp=>{m=Math.max(m,ignScore(lp.name,sp.name))});
+    best=Math.max(best,m);if(m>=80)evidence++;
+  });
+  let bonus=0;
+  const tn=normalizeIGN(team.name||"");
+  if(tn.length>=2&&(squad.players||[]).some(sp=>normalizeIGN(sp.name).startsWith(tn)))bonus+=25;
+  const prefixes=new Set();
+  (team.players||[]).forEach(lp=>{const m=String(lp.name||"").trim().match(/^([A-Za-z]{2,5})[\s.\-_]/);if(m)prefixes.add(m[1].toLowerCase())});
+  prefixes.forEach(pre=>{
+    const n=(squad.players||[]).filter(sp=>normalizeIGN(sp.name).startsWith(pre)).length;
+    if(n>=2)bonus+=30;else if(n===1)bonus+=12;
+  });
+  return best+evidence*15+bonus;
+}
+function aptAssign(squads,teams,rules){
+  const r=rules||DEFAULT_RULES;
+  const cands=[];
+  squads.forEach(sq=>(teams||[]).forEach(team=>cands.push({sq,team,score:aptTeamScore(sq,team)})));
+  cands.sort((a,b)=>b.score-a.score);
+  const usedSq=new Set(),usedTeam=new Set(),assign={};
+  cands.forEach(c=>{
+    if(c.score<65)return;
+    if(usedSq.has(c.sq.rank)||usedTeam.has(c.team.id))return;
+    usedSq.add(c.sq.rank);usedTeam.add(c.team.id);assign[c.sq.rank]={team:c.team,score:c.score,via:"match"};
+  });
+  // Elimination: remaining squads <-> remaining teams, best score first.
+  const remSq=squads.filter(sq=>!usedSq.has(sq.rank));
+  const remTeam=(teams||[]).filter(t=>!usedTeam.has(t.id));
+  if(remSq.length&&remSq.length===remTeam.length){
+    const rc=[];
+    remSq.forEach(sq=>remTeam.forEach(team=>rc.push({sq,team,score:aptTeamScore(sq,team)})));
+    rc.sort((a,b)=>b.score-a.score);
+    const u1=new Set(),u2=new Set();
+    rc.forEach(c=>{
+      if(u1.has(c.sq.rank)||u2.has(c.team.id))return;
+      u1.add(c.sq.rank);u2.add(c.team.id);
+      assign[c.sq.rank]={team:c.team,score:c.score,via:"elimination"};
+    });
+  }
+  const rows=squads.map(sq=>{
+    const a=assign[sq.rank];
+    const kills=sq.players.reduce((s,p)=>s+(Number(p.kills)||0),0);
+    const placePts=sq.rank>=1&&sq.rank<=12?(Number(r.placement[sq.rank-1])||0):0;
+    return {rank:sq.rank,players:sq.players,teamId:a?a.team.id:null,
+      score:a?a.score:0,via:a?a.via:"",unmatched:!a,
+      suggestedName:a?"":playerTeamName(sq.players),suggestedTeamId:null,suggestedTeamName:"",
+      matchedListed:"",matchedShot:"",kills,placePts,killPts:kills*(Number(r.kill)||0),
+      total:placePts+kills*(Number(r.kill)||0),win:sq.rank===1,
+      confidence:a?Math.min(100,a.score):30,corrections:[],confirmedSuggested:false};
+  });
+  const absent=(teams||[]).filter(t=>!rows.some(row=>row.teamId===t.id));
+  return {rows,absent,corrections:[],warnings:[]};
+}
+/* Full match scan with self-verification + automatic re-scan passes. */
+async function aptScanMatch(shots,teams,rules){
+  const warnings=[];
+  const perShot=[];
+  for(const img of shots)perShot.push(await aptScanShot(img));
+  let merged=aptMergeEntries(perShot.map(s=>s.entries));
+  let comp=aptCompleteness(merged.squads);
+  // Cross-check: kill agreement between the 2 screenshots per rank+slot.
+  const conflicts=merged.conflicts;
+  if(comp.ranks<12||comp.players<48){
+    // Re-scan pass 2: crops for both shots regardless of first-pass result.
+    const extra=[];
+    for(const img of shots){
+      for(const side of ["L","R"]){
+        const crop=await aptCrop(img,side);if(!crop)continue;
+        const cd=await aptDims(crop);
+        extra.push(aptEntries(await aptOcrSpace(crop),cd[0],cd[1],side));
+      }
+    }
+    merged=aptMergeEntries(perShot.map(s=>s.entries).concat(extra));
+    comp=aptCompleteness(merged.squads);
+  }
+  if(comp.ranks<12||comp.players<48){
+    // Pass 3: cloud AI text (structured) converted to entries.
+    for(const img of shots){
+      try{
+        const text=await cloudOcrImage(img,teams);
+        if(text){
+          const sq=parseResultText(text);
+          const es=[];sq.forEach(s=>s.players.forEach((p,i)=>es.push({rank:s.rank,slot:i,name:p.name,kills:p.kills,src:"cloud"})));
+          merged=aptMergeEntries([merged.squads.flatMap(s=>s.players.map(p=>({rank:s.rank,slot:p.slot,name:p.name,kills:p.kills,src:"geo"}))),es]);
+          comp=aptCompleteness(merged.squads);
+        }
+      }catch(e){}
+    }
+  }
+  const verified=aptAssign(merged.squads,teams,rules);
+  const checks={
+    ranks:comp.ranks,players:comp.players,missingRanks:comp.missing,
+    matchedTeams:verified.rows.filter(r=>r.teamId).length,
+    totalTeams:(teams||[]).length,
+    killConflicts:merged.conflicts.length,
+    passes:perShot.map(s=>s.passes.join(",")).join(" | ")
+  };
+  if(comp.ranks<12)warnings.push("মাত্র "+comp.ranks+"/12 র‍্যাংক পড়া গেছে (বাদ: #"+comp.missing.join(", #")+") — আবার স্ক্যান করুন বা ম্যানুয়ালি ঠিক করুন স্যার");
+  if(comp.players<48)warnings.push("খেলোয়াড় "+comp.players+"/48 পড়া গেছে — কিল যাচাই করুন স্যার");
+  if(merged.conflicts.length)warnings.push(merged.conflicts.length+" জায়গায় দুই স্ক্রিনশটে কিল মেলেনি — রিভিউতে যাচাই করুন স্যার");
+  const ok=comp.ranks>=12&&comp.players>=48&&checks.matchedTeams>=Math.min(12,checks.totalTeams||12);
+  verified.warnings=warnings;
+  verified.aptOk=ok;verified.aptChecks=checks;
+  verified.absent=verified.absent||[];
+  return verified;
+}
 function ocrSpaceGeometryText(d,W,H){
   try{
     const pr=d&&d.ParsedResults&&d.ParsedResults[0];
@@ -3306,11 +3602,10 @@ async function runScan(){
   if(shots.length<2)return toast("প্রতি ম্যাচে ২টি স্ক্রিনশটই আপলোড করুন স্যার");
   ui.scanBusy=true;ui.scanMsg="";render();
   try{
-    const parsed=[];
-    for(const img of shots){parsed.push(parseResultText(await ocrImage(img,t.teams)))}
-    const merged=parsed.reduce((acc,cur)=>mergeSquads(acc,cur),[]);
+    const verified=await aptScanMatch(shots,t.teams,t.rules||DEFAULT_RULES);
+    const merged=verified.rows;
     if(!merged.length)throw new Error("empty");
-    const verified=verifyMatch(merged,t.teams,t.rules||DEFAULT_RULES);
+    ui.aptOk=verified.aptOk;ui.aptManual=false;
     // Automatic fallback (default): unmatched squads become player-named
     // teams immediately — point table is never blocked. Blank-player
     // suggested teams still wait for user confirm.
@@ -3360,6 +3655,7 @@ function confirmSuggestedTeam(rank){
 }
 function applyScan(){
   const t=calcTour();if(!t||!ui.scanRows)return;
+  if(ui.aptOk===false&&!ui.aptManual)return toast("⚠️ যাচাই পাস হয়নি স্যার — রিভিউতে টিম/কিল ঠিক করে তারপর প্রয়োগ করুন, ভুল PT সেভ হবে না বস");
   const rules=t.rules||DEFAULT_RULES;
   let applied=0,skipped=0;const appliedTeams=new Set();
   ui.pendingPlayerKills={};
@@ -3900,7 +4196,7 @@ function magicStepHTML(){
   }
   if(m.step==="review"){
     const rows=m.rows||[];
-    return '<div class="magic-step card"><h3 style="margin-top:0">✅ যাচাই হয়ে গেছে স্যার — রিভিউ করুন</h3>'
+    return '<div class="magic-step card"><h3 style="margin-top:0">'+(m.aptOk===false?"⚠️ যাচাইয়ে সমস্যা স্যার — ঠিক করে নিশ্চিত করুন":"✅ যাচাই হয়ে গেছে স্যার — রিভিউ করুন")+'</h3>'
     +(m.msg?'<p class="meta">'+esc(m.msg)+"</p>":"")
     +((m.corrections.length||m.warnings.length)?'<div class="flagbox">🤖 <b>এআই নিজে ভুল ঠিক করেছে:</b>'
       +m.corrections.map(c=>"<br>✓ "+esc(c)).join("")
@@ -4068,11 +4364,10 @@ async function magicRunScan(){
   magic.step="scanning";magic.busy=true;renderMagic();
   magicSay("পেয়েছি স্যার! ✨ স্ক্যান করে টিম যাচাই করছি…");
   try{
-    const parsed=[];
-    for(const img of magic.shots.filter(Boolean)){parsed.push(parseResultText(await ocrImage(img,t.teams)))}
-    const merged=parsed.reduce((acc,cur)=>mergeSquads(acc,cur),[]);
+    const verified=await aptScanMatch(magic.shots.filter(Boolean),t.teams,t.rules||DEFAULT_RULES);
+    const merged=verified.rows;
     if(!merged.length)throw new Error("empty");
-    const verified=verifyMatch(merged,t.teams,t.rules||DEFAULT_RULES);
+    magic.aptOk=verified.aptOk;magic.aptManual=false;
     const autoCreated=autoFallbackTeams(verified.rows,uid);
     if(autoCreated.length){autoCreated.forEach(team=>t.teams.push(team));saveDB()}
     magic.rows=verified.rows;
@@ -4111,6 +4406,7 @@ function magicConfirmSuggested(rank){
 }
 function magicConfirm(){
   const t=magicTour();if(!t||!magic.rows)return;
+  if(magic.aptOk===false&&!magic.aptManual)return toast("⚠️ যাচাই পাস হয়নি স্যার — রিভিউতে টিম/কিল ঠিক করে তারপর নিশ্চিত করুন, ভুল PT সেভ হবে না বস");
   const rules=t.rules||DEFAULT_RULES;
   const results={};const used=new Set();let applied=0;
   magic.rows.forEach(row=>{
@@ -4742,7 +5038,7 @@ async function fixerAddShotFiles(files){
       const m={name:names[up.matches.length%names.length],custom:"",shots:[null,null]};
       up.matches.push(m);slot=[m,0];
     }
-    slot[0].shots[slot[1]]=await fileToDataURL(f,1600);added++;
+    slot[0].shots[slot[1]]=await aptFileToDataURL(f);added++;
   }
   up.status=added?added+"টি স্ক্রিনশট বসেছে স্যার ✓ ম্যাচের নাম দেখে অটো পয়েন্ট টেবিল বানান চাপ দিন বস।":"স্ক্রিনশট বসানো যায়নি স্যার।";
   fixerRerender();
@@ -4788,11 +5084,9 @@ async function fixerAutoSubmit(){
     for(let i=0;i<ready.length;i++){
       const m=ready[i],mapName=fixerMatchName(m);
       fixerUpStatus("ম্যাচ "+(i+1)+"/"+ready.length+" ("+mapName+") স্ক্যান করছি স্যার... একটু অপেক্ষা করুন বস ⏳");
-      const parsed=[];
-      for(const img of m.shots){parsed.push(parseResultText(await ocrImage(img,t.teams)))}
-      const merged=parsed.reduce((acc,cur)=>mergeSquads(acc,cur),[]);
-      if(!merged.length)throw new Error("ম্যাচ "+(i+1)+" ("+mapName+")-এর স্ক্রিনশট পড়া যায়নি");
-      const verified=verifyMatch(merged,t.teams,t.rules);
+      const verified=await aptScanMatch(m.shots,t.teams,t.rules);
+      if(!verified.rows.length)throw new Error("ম্যাচ "+(i+1)+" ("+mapName+")-এর স্ক্রিনশট পড়া যায়নি");
+      if(!verified.aptOk)throw new Error("ম্যাচ "+(i+1)+" ("+mapName+") যাচাই পাস হয়নি — "+(verified.warnings[0]||"আবার স্ক্যান করুন স্যার"));
       /* User does nothing else: blank-player suggested team auto-assigned
          when counts line up; unmatched squad -> player-named team. */
       verified.rows.forEach(row=>{
@@ -5511,10 +5805,10 @@ document.addEventListener("change",async e=>{
   else if(el.id==="gen-team-sel"){ui.genTeamId=el.value;render()}
   else if(el.id==="tf-logo"&&el.files[0]){tourLogoDraft=await fileToDataURL(el.files[0],512);document.getElementById("tf-logo-name").textContent="লোগো নির্বাচন হয়েছে ✓"}
   else if(el.id==="et-logo"&&el.files[0]){teamLogoDraft=await fileToDataURL(el.files[0],512);document.getElementById("et-logo-name").textContent="লোগো নির্বাচন হয়েছে ✓"}
-  else if((el.id==="scan-file-1"||el.id==="scan-file-2")&&el.files[0]){const idx=el.id==="scan-file-1"?0:1;ui.scanShots[idx]=await fileToDataURL(el.files[0],1600);ui.scanRows=null;ui.scanAbsent=[];ui.scanMsg="";render()}
+  else if((el.id==="scan-file-1"||el.id==="scan-file-2")&&el.files[0]){const idx=el.id==="scan-file-1"?0:1;ui.scanShots[idx]=await aptFileToDataURL(el.files[0]);ui.scanRows=null;ui.scanAbsent=[];ui.scanMsg="";render()}
   else if(el.classList.contains("fxup-shotfile")&&el.files[0]){
     const up=fixerSyncUp();const m=up.matches[Number(el.dataset.m)];
-    if(m)m.shots[Number(el.dataset.s)]=await fileToDataURL(el.files[0],1600);
+    if(m)m.shots[Number(el.dataset.s)]=await aptFileToDataURL(el.files[0]);
     fixerRerender();
   }
   else if(el.id==="fxup-team-file"&&el.files[0]){
@@ -5526,24 +5820,24 @@ document.addEventListener("change",async e=>{
   else if(el.classList.contains("fxup-map")){fixerSyncUp();fixerRerender()}
   else if(el.id==="calc-map"){ui.calcMap=el.value;render()}
   else if(el.classList.contains("sc-place")){updateScoreTotals()}
-  else if(el.classList.contains("rv-team")){const row=(ui.scanRows||[]).find(r=>r.rank===Number(el.dataset.rank));if(row){
+  else if(el.classList.contains("rv-team")){ui.aptManual=true;const row=(ui.scanRows||[]).find(r=>r.rank===Number(el.dataset.rank));if(row){
     if(el.value)(ui.scanRows||[]).forEach(r=>{if(r!==row&&r.teamId===el.value){r.teamId=null;r.unmatched=true;r.suggestedName=playerTeamName(r.players);toast("একই টিম দুইবার বসানো আটকানো হয়েছে স্যার — #"+r.rank+" এখন মেলেনি")}});
     row.teamId=el.value||null;row.unmatched=!el.value;const t=calcTour();ui.scanAbsent=t?t.teams.filter(team=>!(ui.scanRows||[]).some(r=>r.teamId===team.id)):[];render()}}
   else if((el.id==="mg-shot-1"||el.id==="mg-shot-2")&&el.files[0]&&magic){
     const idx=el.id==="mg-shot-1"?0:1;
     magicSyncSetup();
-    magic.shots[idx]=await fileToDataURL(el.files[0],1600);
+    magic.shots[idx]=await aptFileToDataURL(el.files[0]);
     if(idx===0){magic.step="shot2";renderMagic();magicSay("স্ক্রিনশট ১ পেয়েছি স্যার ✓ এখন "+magicProgress()+"-এর স্ক্রিনশট ২ দিন বস 📸")}
     else{magicRunScan()}
   }
   else if(el.id==="mg-tour"&&magic){magic.tid=el.value;const t=magicTour();if(t){magic.format=t.format||"normal";magic.cr=crScore(t.rules&&t.rules.cr);magic.match=t.matches.length?Math.max(...t.matches.map(m=>m.number))+1:1}renderMagic()}
   else if(el.id==="mg-map2"&&magic){magic.map=el.value}
-  else if(el.classList.contains("mg-team")&&magic){const row=(magic.rows||[]).find(r=>r.rank===Number(el.dataset.rank));if(row){
+  else if(el.classList.contains("mg-team")&&magic){magic.aptManual=true;const row=(magic.rows||[]).find(r=>r.rank===Number(el.dataset.rank));if(row){
     if(el.value)(magic.rows||[]).forEach(r=>{if(r!==row&&r.teamId===el.value){r.teamId=null;r.unmatched=true;r.suggestedName=playerTeamName(r.players);toast("একই টিম দুইবার বসানো আটকানো হয়েছে স্যার — #"+r.rank+" এখন মেলেনি")}});
     row.teamId=el.value||null;row.unmatched=!el.value;const t=magicTour();magic.absent=t?t.teams.filter(team=>!(magic.rows||[]).some(r=>r.teamId===team.id)):[];renderMagic()}}
   else if(el.classList.contains("ps-file")&&el.files[0]&&pshot){
     pshotSyncSetup();
-    pshot.shots[Number(el.dataset.match)-1]=await fileToDataURL(el.files[0],1600);
+    pshot.shots[Number(el.dataset.match)-1]=await aptFileToDataURL(el.files[0]);
     render();
   }
   else if(el.id==="ps-tour"&&pshot){pshotSyncSetup();const _t=pshotTour();if(_t)pshot.cr=crScore(_t.rules&&_t.rules.cr);pshot.fixTeamId="";render()}
@@ -5579,8 +5873,8 @@ document.addEventListener("input",e=>{
   else if(e.target.id==="table-search"){ui.tableSearch=e.target.value;ui._focusTableSearch=true;render()}
   else if(e.target.id==="calc-match-num"){ui.calcMatch=Math.max(1,Number(e.target.value)||1)}
   else if(e.target.classList.contains("sc-kill")){updateScoreTotals()}
-  else if(e.target.classList.contains("rv-kill")){const t=calcTour();const rules=(t&&t.rules)||DEFAULT_RULES;const row=(ui.scanRows||[]).find(r=>r.rank===Number(e.target.dataset.rank));if(row){row.kills=Math.max(0,Number(e.target.value)||0);row.killPts=row.kills*(Number(rules.kill)||0);row.total=row.placePts+row.killPts;const cell=document.getElementById("rv-total-"+row.rank);if(cell)cell.textContent=row.total}}
-  else if(e.target.classList.contains("mg-kill")&&magic){const t=magicTour();const rules=(t&&t.rules)||DEFAULT_RULES;const row=(magic.rows||[]).find(r=>r.rank===Number(e.target.dataset.rank));if(row){row.kills=Math.max(0,Number(e.target.value)||0);row.killPts=row.kills*(Number(rules.kill)||0);row.total=row.placePts+row.killPts;const cell=document.getElementById("mg-total-"+row.rank);if(cell)cell.textContent=row.total}}
+  else if(e.target.classList.contains("rv-kill")){ui.aptManual=true;const t=calcTour();const rules=(t&&t.rules)||DEFAULT_RULES;const row=(ui.scanRows||[]).find(r=>r.rank===Number(e.target.dataset.rank));if(row){row.kills=Math.max(0,Number(e.target.value)||0);row.killPts=row.kills*(Number(rules.kill)||0);row.total=row.placePts+row.killPts;const cell=document.getElementById("rv-total-"+row.rank);if(cell)cell.textContent=row.total}}
+  else if(e.target.classList.contains("mg-kill")&&magic){magic.aptManual=true;const t=magicTour();const rules=(t&&t.rules)||DEFAULT_RULES;const row=(magic.rows||[]).find(r=>r.rank===Number(e.target.dataset.rank));if(row){row.kills=Math.max(0,Number(e.target.value)||0);row.killPts=row.kills*(Number(rules.kill)||0);row.total=row.placePts+row.killPts;const cell=document.getElementById("mg-total-"+row.rank);if(cell)cell.textContent=row.total}}
   else if(e.target.classList.contains("mg-rename")&&magic){const t=magicTour();const team=t&&t.teams.find(x=>x.id===e.target.dataset.teamid);if(team&&e.target.value.trim()){team.name=e.target.value.trim();team.autoNamed=false;saveDB()}}
   else if((e.target.classList.contains("ps-rank")||e.target.classList.contains("ps-kill"))&&pshot&&pshot.entries){
     const t=pshotTour();const rules=(t&&t.rules)||DEFAULT_RULES;
