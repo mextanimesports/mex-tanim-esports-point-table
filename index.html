@@ -134,6 +134,12 @@ canvas.poster{width:100%;height:auto;border-radius:16px;border:1.5px solid var(-
 .modal{background:linear-gradient(180deg,#1b1b1f,#171310);border:1.5px solid var(--line);border-radius:24px 24px 0 0;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:20px 18px 30px;animation:fadeUp .3s ease both}
 .modal:before{content:"";display:block;width:52px;height:5px;border-radius:99px;background:#2f6b1688;margin:-6px auto 14px}
 .modal h3{margin:0 0 4px;font-size:20px}
+.info-pills{display:grid;gap:8px;margin:14px 0 16px}
+.info-pill{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:999px;background:linear-gradient(120deg,#daf1de,#eef9ef);border:1px solid #8eb69b;color:#0b2b26;font-size:14px;line-height:1.35}
+.info-pill span{color:#235347;font-weight:700;white-space:nowrap}
+.info-pill b{color:#051f20;text-align:right;overflow-wrap:anywhere}
+.info-pill.note{justify-content:flex-start;background:#163832;border-color:#235347;color:#daf1de;font-weight:700}
+.info-pill.note b{color:#daf1de;text-align:left}
 .chip.red{border-color:#ef444488;color:#fca5a5}
 .flagbox{border:1.5px solid #ef444488;background:#ef44441a;border-radius:14px;padding:12px 14px;margin:12px 0;line-height:1.55;font-size:13.5px}
 .okbox{border:1.5px solid #22c55e88;background:#22c55e14;border-radius:14px;padding:12px 14px;margin:12px 0;line-height:1.55;font-size:13.5px}
@@ -1849,7 +1855,7 @@ function selfCorrectSquads(squads){
     (sq.players||[]).forEach(pl=>{
       const before=byRank[rank].players.length;
       addShotPlayer(byRank[rank].players,pl);
-      if(byRank[rank].players.length===before)corrections.push("#"+rank+" duplicate player bad: "+pl.name);
+      if(byRank[rank].players.length===before)corrections.push("#"+rank+" একই খেলোয়াড় বাদ: "+pl.name);
     });
   });
   const out=Object.values(byRank).sort((a,b)=>a.rank-b.rank);
@@ -1857,7 +1863,7 @@ function selfCorrectSquads(squads){
     if(sq.players.length>4){warnings.push("#"+sq.rank+"-এ ৪-এর বেশি খেলোয়াড় পড়া গেছে — সেরা ৪ কিল রাখা হয়েছে, রিভিউ করুন");
       sq.players=sq.players.slice().sort((a,b)=>b.kills-a.kills).slice(0,4)}
     if(sq.players.length<4)warnings.push("#"+sq.rank+"-এ মাত্র "+sq.players.length+" খেলোয়াড় পড়া গেছে — কিল দেখুন");
-    sq.players.forEach(pl=>{if((Number(pl.kills)||0)<0){pl.kills=0;corrections.push("#"+sq.rank+" negative kill 0 kora hoyeche: "+pl.name)}});
+    sq.players.forEach(pl=>{if((Number(pl.kills)||0)<0){pl.kills=0;corrections.push("#"+sq.rank+" কিল ০ ধরা হয়েছে: "+pl.name)}});
   });
   const present=new Set(out.map(x=>x.rank));
   const missingRanks=[];for(let r=1;r<=12;r++)if(!present.has(r))missingRanks.push(r);
@@ -1901,7 +1907,7 @@ function verifyMatch(squads,teams,rules){
     const completeness=(row.players||[]).length>=4?100:(row.players||[]).length*22;
     row.confidence=row.teamId?Math.round(Math.min(100,(row.score||0)*0.8+completeness*0.2))
       :Math.round(completeness*0.7);
-    if(row.teamId&&seenTeam[row.teamId]){matched.warnings.push("একই টিম দুইবার বসানো আটকানো হয়েছে: "+dn(teamById[row.teamId])+" (#"+seenTeam[row.teamId]+" ar #"+row.rank+")");
+    if(row.teamId&&seenTeam[row.teamId]){matched.warnings.push("একই টিম দুইবার বসানো আটকানো হয়েছে: "+dn(teamById[row.teamId])+" (#"+seenTeam[row.teamId]+" ও #"+row.rank+")");
       row.teamId=null;row.unmatched=true;row.suggestedName=playerTeamName(row.players)}
     else if(row.teamId)seenTeam[row.teamId]=row.rank;
     if(row.matchedListed&&row.matchedShot&&normalizeIGN(row.matchedListed)!==normalizeIGN(row.matchedShot))
@@ -2122,7 +2128,7 @@ function fileToDataURL(file,maxDim){return new Promise((res,rej)=>{const img=new
 function authHTML(){
   const m=ui.authMode;
   let body="";
-  const passField=(id,label)=>'<div class="field"><label>'+label+'</label><div class="pill-in"><input id="'+id+'" type="'+(ui.showPass?"text":"password")+'" placeholder="••••••••" autocomplete="current-password"><button class="eye" data-act="toggle-pass" aria-label="Show or hide password">'+(ui.showPass?"🙈":"👁️")+"</button></div></div>";
+  const passField=(id,label)=>'<div class="field"><label>'+label+'</label><div class="pill-in"><input id="'+id+'" type="'+(ui.showPass?"text":"password")+'" placeholder="••••••••" autocomplete="current-password"><button class="eye" data-act="toggle-pass" aria-label="পাসওয়ার্ড দেখান বা লুকান">'+(ui.showPass?"🙈":"👁️")+"</button></div></div>";
   if(m==="login"){
     body='<h2>লগ ইন করুন, যাত্রা শুরু হোক</h2><p class="sub">আপনার অ্যাকাউন্টে লগ ইন করুন স্যার — পয়েন্ট টেবিল, পোস্টার আর ওয়ালেট সব এক জায়গায়।</p>'
     +'<div class="field"><label>Gmail</label><div class="pill-in"><input id="li-email" type="email" placeholder="you@gmail.com" autocomplete="email"></div></div>'
@@ -2219,14 +2225,14 @@ function shellHTML(inner){
   +'<button class="brand" data-act="brand-tap" title="MEX Tanim Esports পয়েন্ট টেবিল"><span class="header-logo-wrap" style="--mex-logo:url('+MEX_LOGO+')">'+mexLogoImg("header-logo")+'<span class="header-logo-shine" aria-hidden="true"></span></span><span style="text-align:left"><b>MEX Tanim Esports</b><span>পয়েন্ট টেবিল</span></span></button>'
   +'<nav class="main">'+nav.map(n=>'<button data-act="nav" data-view="'+n[0]+'" class="'+(ui.view===n[0]?"on":"")+'">'+n[1]+"</button>").join("")+"</nav>"
   +'<button class="balance-pill" data-act="nav" data-view="wallet">৳'+(Number(u.balance)||0)+"</button>"
-  +'<button class="avatar" data-act="nav" data-view="profile" title="Profile">'+(u.avatar?'<img src="'+u.avatar+'" alt="">':mexLogoImg("mex-default"))+"</button>"
+  +'<button class="avatar" data-act="nav" data-view="profile" title="প্রোফাইল">'+(u.avatar?'<img src="'+u.avatar+'" alt="">':mexLogoImg("mex-default"))+"</button>"
   +'</div></header><main class="wrap">'+inner+"</main>";
 }
 const PROMOS=[
  {t:"🏆 পয়েন্ট টেবিল পোস্টার তৈরি",p:"ম্যাচের স্কোর বসান, স্ট্যান্ডিং পোস্টার ডাউনলোড করে গ্রুপে শেয়ার করুন।",bg:"linear-gradient(120deg,#66af44,#2f6b16)"},
  {t:"📸 এআই স্ক্যান স্কোরকার্ড",p:"প্রতি ম্যাচে ২টি রেজাল্ট স্ক্রিনশট আপলোড করুন — টিম তালিকা যাচাই করে প্লেসমেন্ট ও কিল বসবে, রিভিউ করে সেভ করুন।",bg:"linear-gradient(120deg,#4c8c2f,#66af44)"},
  {t:"👑 ওয়ারহেডস &amp; ফ্র্যাগারস",p:"টপ ফ্র্যাগার পোস্টার, স্লট তালিকা আর সার্টিফিকেট — সব জেনারেটর এক জায়গায়।",bg:"linear-gradient(120deg,#2f6b16,#b45309)"},
- {t:"💳 ওয়ালেট &amp; Premium",p:"ব্যালেন্স যোগ করে প্রিমিয়াম পোস্টার আনলক করুন — ফুটার ছাড়া পরিষ্কার ডিজাইন।",bg:"linear-gradient(120deg,#065f46,#4c8c2f)"}
+ {t:"💳 ওয়ালেট ও প্রিমিয়াম",p:"ব্যালেন্স যোগ করে প্রিমিয়াম পোস্টার আনলক করুন — ফুটার ছাড়া পরিষ্কার ডিজাইন।",bg:"linear-gradient(120deg,#065f46,#4c8c2f)"}
 ];
 setInterval(()=>{if(me()&&ui.view==="home"&&!db.promoClosed){ui.promoIdx=(ui.promoIdx+1)%PROMOS.length;const el=document.getElementById("promo-box");if(el)el.outerHTML=promoHTML()}},4500);
 function promoHTML(){
@@ -2238,7 +2244,7 @@ function promoHTML(){
 function tourCardHTML(t){
   const rows=computeStandings(t);
   const open=ui.expanded===t.id;
-  const acts=[["calculate","🧮","Calculate"],["tables","🏆","Tables"],["warheads","👑","Warheads"],["fraggers","🎯","Fraggers"],["team","🛡️","Team poster"],["slot","📋","Slot list"],["certificate","🏅","Certificate"],["share","↗️","Share"],["edit","✏️","Edit"]];
+  const acts=[["calculate","🧮","হিসাব"],["tables","🏆","টেবিল"],["warheads","👑","ওয়ারহেডস"],["fraggers","🎯","ফ্র্যাগারস"],["team","🛡️","টিম পোস্টার"],["slot","📋","স্লট তালিকা"],["certificate","🏅","সার্টিফিকেট"],["share","↗️","শেয়ার"],["edit","✏️","ঠিক করুন"]];
   return '<div class="card"><div class="tcard">'
   +'<div class="tlogo">'+(t.logo?'<img src="'+t.logo+'" alt="">':mexLogoImg("mex-default"))+"</div>"
   +'<div style="flex:1;min-width:0"><h3>'+esc(t.name)+'</h3><div class="meta">'+esc(t.game)+" • "+esc(t.organiser||"MEX Tanim Esports")+(t.event?" • "+esc(t.event):"")+(t.week?" • "+esc(t.week):"")+(t.day?" • "+esc(t.day):"")+"</div>"
@@ -2376,9 +2382,9 @@ function initReveal(){
 function homeHTML(){
   const u=me();const list=myTournaments().filter(t=>!ui.search||(t.name+" "+t.game+" "+(t.organiser||"")).toLowerCase().includes(ui.search.toLowerCase()));
   return '<div class="banner"><span class="banner-logo-wrap" style="--mex-logo:url('+MEX_LOGO+')">'+mexLogoImg("banner-logo")+'<span class="banner-logo-shine" aria-hidden="true"></span></span><h2>আসসালামু আলাইকুম, '+esc(bnName(u.name.split(" ")[0]))+' স্যার 👋</h2><p>স্বাগতম স্যার — স্ক্রিনশট দিন, পোস্টার নিন।</p><div class="hero-chips"><span>👑 Champion Rush ৬ ম্যাচ</span><span>🏟️ Scrim ৩ ম্যাচ</span><span>📸 ২ স্ক্রিনশটে টেবিল</span></div></div>'
-  +'<div class="qa-head"><span class="eyebrow">Quick Actions</span><h2 class="page cat-title">দ্রুত অ্যাকশন</h2></div><div class="qa-row">'
-  +[["magic-open","","🤖","AI Magic"],["quick-scan","","📸","Scan"],["quick-teams","","👥","Teams"],["nav","tables","🏆","Tables"],["nav","wallet","💳","Wallet"],["nav","profile","👤","Profile"],["fixer-open","","🧠","Fixer"],["support-open","","🛟","Support"]].map(a=>'<button class="qa-item" data-act="'+a[0]+'"'+(a[1]?' data-view="'+a[1]+'"':"")+'><span class="qa-ic">'+a[2]+'</span><span>'+a[3]+'</span></button>').join("")
-  +'</div><button class="support-banner" data-act="support-open"><span class="sb-ic">🎧</span><span class="sb-tx"><b>সাপোর্ট লাগলে এখানে চাপুন স্যার</b><small>WhatsApp · Telegram · Channel</small></span><span class="sb-arrow">→</span></button>'
+  +'<div class="qa-head"><span class="eyebrow">দ্রুত কাজ</span><h2 class="page cat-title">দ্রুত অ্যাকশন</h2></div><div class="qa-row">'
+  +[["magic-open","","🤖","এআই ম্যাজিক"],["quick-scan","","📸","স্ক্যান"],["quick-teams","","👥","টিম"],["nav","tables","🏆","টেবিল"],["nav","wallet","💳","ওয়ালেট"],["nav","profile","👤","প্রোফাইল"],["fixer-open","","🧠","ফিক্সার"],["support-open","","🛟","সাপোর্ট"]].map(a=>'<button class="qa-item" data-act="'+a[0]+'"'+(a[1]?' data-view="'+a[1]+'"':"")+'><span class="qa-ic">'+a[2]+'</span><span>'+a[3]+'</span></button>').join("")
+  +'</div><button class="support-banner" data-act="support-open"><span class="sb-ic">🎧</span><span class="sb-tx"><b>সাপোর্ট লাগলে এখানে চাপুন স্যার</b><small>WhatsApp · Telegram · চ্যানেল</small></span><span class="sb-arrow">→</span></button>'
   +'<h2 class="page">আমার টুর্নামেন্ট</h2><p class="mut" style="margin-top:0">খুঁজুন, কার্ড থেকে অ্যাকশন নিন।</p>'
   +'<input class="search home-search-top" id="home-search" placeholder="🔎 টুর্নামেন্ট খুঁজুন..." value="'+esc(ui.search)+'">'
   +(list.length?list.map(tourCardHTML).join(""):'<div class="card empty"><span class="big">🏟️</span>'+(ui.search?"এই নামে টুর্নামেন্ট নেই স্যার।":"এখনো টুর্নামেন্ট নেই স্যার।<br>নিচের <b>+ টুর্নামেন্ট তৈরি করুন</b> বাটন চেপে শুরু করুন।")+"</div>")
@@ -2572,12 +2578,12 @@ function calculateHTML(){
   }).join("");
   const champ=rows.find(r=>r.champion);
   const step=(n,title,sub,body)=>'<section class="calc-step"><div class="step-head"><span class="step-no">'+n+'</span><span><b>'+title+'</b><small>'+sub+'</small></span></div>'+body+'</section>';
-  return '<h2 class="page">🧮 Calculate</h2><p class="mut" style="margin-top:0">৫ ধাপ · সিরিয়ালি করুন</p><div class="calc-flow">'
+  return '<h2 class="page">🧮 হিসাব</h2><p class="mut" style="margin-top:0">৫ ধাপ · সিরিয়ালি করুন</p><div class="calc-flow">'
   +step(1,"টুর্নামেন্ট","নাম · ম্যাচ · ম্যাপ",'<div class="grid two"><div class="f"><label class="lbl">টুর্নামেন্টের নাম</label><select class="inp" id="calc-tour-sel">'+tours.map(x=>'<option value="'+x.id+'"'+(x.id===t.id?" selected":"")+">"+esc(x.name)+"</option>").join("")+'</select></div><div class="f"><label class="lbl">ম্যাচ</label><input class="inp" id="calc-match-num" type="number" min="1" value="'+ui.calcMatch+'"></div></div><div class="f"><label class="lbl">ম্যাপ</label><select class="inp" id="calc-map">'+MAPS.map(m=>'<option'+(m===ui.calcMap?" selected":"")+">"+m+"</option>").join("")+'</select></div><span class="chip">'+(t.format==="cr"?"👑 Champion Rush · "+(t.matchCount||6)+" ম্যাচ":"🏟️ Scrim · "+(t.matchCount||3)+" ম্যাচ")+'</span>'+(champ?'<span class="chip gold">🏆 '+esc(dn(champ.team))+'</span>':""))
   +step(2,"টিম লিস্ট",t.teams.length+"/12 টিম",'<div class="team-pills">'+(t.teams.length?t.teams.map((x,i)=>'<span>'+(i+1)+'. '+esc(dn(x))+'</span>').join(""):'<span>টিম নেই</span>')+'</div><button class="btn primary" data-act="open-teams" data-id="'+t.id+'">👥 টিম লিস্ট দিন / ঠিক করুন</button>')
-  +step(3,"স্ক্রিনশট সাবমিট","প্রতি ম্যাচে ২টি",scanHTML(t)+(t.teams.length?'<div class="score-mini"><h3>Match '+ui.calcMatch+' · '+esc(ui.calcMap)+'</h3><div class="tbl-scroll"><table class="data-tbl score-tbl"><tr><th class="l">টিম</th><th>অবস্থান</th><th>কিল</th><th>মোট</th></tr>'+scoreRows+"</table></div></div>":"")+'<div class="row calc-actions"><button class="btn primary" data-act="save-match">💾 Save Match</button><button class="btn alt" data-act="next-match">পরের ম্যাচ →</button></div>')
-  +step(4,"PT ডিজাইন","থিম · পোস্টার",'<button class="btn primary" data-act="nav" data-view="tables">🎨 ডিজাইন বাছুন</button>')
-  +step(5,"Final PT","স্ট্যান্ডিং",standingsTableHTML(rows,t)+'<button class="btn primary" data-act="nav" data-view="tables" style="margin-top:12px">🏆 Final PT / Download</button>')
+  +step(3,"স্ক্রিনশট সাবমিট","প্রতি ম্যাচে ২টি",scanHTML(t)+(t.teams.length?'<div class="score-mini"><h3>ম্যাচ '+ui.calcMatch+' · '+esc(ui.calcMap)+'</h3><div class="tbl-scroll"><table class="data-tbl score-tbl"><tr><th class="l">টিম</th><th>অবস্থান</th><th>কিল</th><th>মোট</th></tr>'+scoreRows+"</table></div></div>":"")+'<div class="row calc-actions"><button class="btn primary" data-act="save-match">💾 ম্যাচ সেভ করুন</button><button class="btn alt" data-act="next-match">পরের ম্যাচ →</button></div>')
+  +step(4,"পয়েন্ট টেবিল ডিজাইন","থিম · পোস্টার",'<button class="btn primary" data-act="nav" data-view="tables">🎨 ডিজাইন বাছুন</button>')
+  +step(5,"ফাইনাল পয়েন্ট টেবিল","স্ট্যান্ডিং",standingsTableHTML(rows,t)+'<button class="btn primary" data-act="nav" data-view="tables" style="margin-top:12px">🏆 ফাইনাল টেবিল / ডাউনলোড</button>')
   +'</div>';
 }
 function standingsTableHTML(rows,t){
@@ -2586,11 +2592,11 @@ function standingsTableHTML(rows,t){
   return '<div class="tbl-scroll"><table class="data-tbl standings-tbl"><tr><th>র‍্যাংক</th><th class="l">টিম</th><th>ম্যাচ</th><th>জয়</th><th>প্লেসমেন্ট</th><th>কিল</th>'
   +'<th>মোট</th></tr>'
   +rows.map(r=>'<tr class="'+(r.rank===1?"top1":"")+'"><td>'+(r.rank===1?"🥇":r.rank===2?"🥈":r.rank===3?"🥉":r.rank)+'</td><td class="l"><b>'+esc(dn(r.team))+"</b>"
-    +(r.champion?' <span class="chip gold">🏆 Champion</span>':r.crEligible?' <span class="chip gold">CR ✓</span>':"")
+    +(r.champion?' <span class="chip gold">🏆 চ্যাম্পিয়ন</span>':r.crEligible?' <span class="chip gold">CR ✓</span>':"")
     +teamFixBtnHTML(t.id,r.team.id)
     +"</td><td>"+r.matches+"</td><td>"+r.wins+"</td><td>"+r.placePts+"</td><td>"+r.kills+"</td>"
     +"<td><b>"+r.total+"</b></td></tr>").join("")+"</table></div>"
-  +'<p class="meta">Tie-break: Total → Win → Kill → Place point → Last match position.</p>'
+  +'<p class="meta">সমান পয়েন্টে: মোট → জয় → কিল → প্লেসমেন্ট → শেষ ম্যাচ।</p>'
   +'<div style="margin-top:10px">'+manualBtnHTML(t.id)+'</div>';
 }
 function readScorecard(){
@@ -2642,14 +2648,14 @@ function saveMatch(next){
   t.matches.sort((a,b)=>a.number-b.number);saveDB();
   ui.pendingPlayerKills={};
   const leader=computeStandings(t)[0];
-  const serialMsg=leader&&leader.total>0?" পয়েন্ট টেবিল আপডেট: "+dn(leader.team)+" "+leader.total+" পয়েন্ট (জয় "+leader.wins+") — poster-o auto update hobe Sir.":"";
-  if(next){ui.calcMatch=Math.max(...t.matches.map(m=>m.number))+1;ui.scanShots=[null,null];ui.scanRows=null;ui.scanAbsent=[];ui.scanCorrections=[];ui.scanWarnings=[];ui.scanMsg="";render();toast("Match save — ekhon Match "+ui.calcMatch+" Sir."+serialMsg)}
+  const serialMsg=leader&&leader.total>0?" পয়েন্ট টেবিল আপডেট: "+dn(leader.team)+" "+leader.total+" পয়েন্ট (জয় "+leader.wins+") — পোস্টারও আপডেট হবে স্যার।":"";
+  if(next){ui.calcMatch=Math.max(...t.matches.map(m=>m.number))+1;ui.scanShots=[null,null];ui.scanRows=null;ui.scanAbsent=[];ui.scanCorrections=[];ui.scanWarnings=[];ui.scanMsg="";render();toast("ম্যাচ সেভ হয়েছে — এখন ম্যাচ "+ui.calcMatch+" স্যার।"+serialMsg)}
   else{render();toast("Match "+ui.calcMatch+" সেভ হয়েছে স্যার ✅"+serialMsg)}
 }
 function rulesHTML(t){
   const r=t.rules;
   return "<h3>⚙️ পয়েন্টের নিয়ম — "+esc(t.name)+'</h3><p class="mut">Default preset: <b>Garena/Free Fire Esports</b> — ১ম ১২, ২য় ৯, ৩য় ৮, ৪র্থ ৭, ৫ম ৬, ৬ষ্ঠ ৫, ৭ম ৪, ৮ম ৩, ৯ম ২, ১০ম ১, ১১–১২তম ০, ১ কিল = ১ পয়েন্ট। সব সম্পাদনা করা যাবে স্যার। সমতা ভাঙা: মোট → জয় → কিল → প্লেসমেন্ট → শেষ ম্যাচের অবস্থান।</p>'
-  +'<label class="lbl">Placement Points (র‍্যাংক 1–12)</label><div class="grid three" style="grid-template-columns:repeat(4,1fr)">'
+  +'<label class="lbl">প্লেসমেন্ট পয়েন্ট (র‍্যাংক ১–১২)</label><div class="grid three" style="grid-template-columns:repeat(4,1fr)">'
   +r.placement.map((p,i)=>'<div class="f"><label class="lbl">#'+(i+1)+'</label><input class="inp rule-place" data-i="'+i+'" type="number" value="'+p+'"></div>').join("")+"</div>"
   +'<div class="grid two"><div class="f"><label class="lbl">কিল পয়েন্ট (প্রতি কিলে)</label><input class="inp" id="rule-kill" type="number" step="0.5" value="'+r.kill+'"></div>'
   +'<div class="f"><label class="lbl">Champion Rush-এর সীমা</label><input class="inp" id="rule-cr" type="number" value="'+r.cr+'"></div></div>'
@@ -2747,9 +2753,9 @@ async function runScan(){
     const matched=verified.rows.filter(r=>r.teamId).length;
     const unmatched=verified.rows.filter(r=>r.unmatched).length;
     ui.scanMsg=shots.length+" স্ক্রিনশট মিলিয়ে "+merged.length+" র‍্যাংক পাওয়া গেছে — "+matched+" টিম যাচাই হয়েছে"
-      +(autoCreated.length?", "+autoCreated.length+" team player name diye auto toiri ("+autoCreated.map(x=>x.name).join(", ")+")":"")
-      +(unmatched?", "+unmatched+" squad confirm baki (blank-player team suggestion)":"")
-      +(verified.absent.length?", "+verified.absent.length+" team match-e nai":"")
+      +(autoCreated.length?", "+autoCreated.length+"টি টিম খেলোয়াড়ের নামে তৈরি ("+autoCreated.map(x=>x.name).join(", ")+")":"")
+      +(unmatched?", "+unmatched+"টি স্কোয়াড নিশ্চিত বাকি":"")
+      +(verified.absent.length?", "+verified.absent.length+"টি টিম ম্যাচে নেই":"")
       +"। রিভিউ করে প্রয়োগ করুন স্যার।";
   }catch(e){
     ui.scanRows=Array.from({length:12},(_,i)=>{
@@ -2806,7 +2812,7 @@ function applyScan(){
     applied++;
   });
   saveDB();updateScoreTotals();
-  toast(applied+" টিম স্কোরকার্ডে বসেছে"+(skipped?", "+skipped+" unmatched bad geche":"")+" — দেখে ম্যাচ সেভ করুন চাপ দিন স্যার");
+  toast(applied+" টিম স্কোরকার্ডে বসেছে"+(skipped?", "+skipped+"টি মিলেনি":"")+" — দেখে ম্যাচ সেভ করুন চাপ দিন স্যার");
   window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
 }
 /* ================= Poster canvas engine (original designs) ================= */
@@ -2970,34 +2976,34 @@ function tablesHTML(){
   const tours=myTournaments().filter(t=>!ui.tableSearch||t.name.toLowerCase().includes(ui.tableSearch.toLowerCase()));
   if(!myTournaments().length)return '<h2 class="page">🏆 টেবিল</h2><div class="card empty"><span class="big">🏟️</span>আগে টুর্নামেন্ট বানান স্যার।<br><br><button class="btn primary" data-act="create-tour" style="width:auto">＋ টুর্নামেন্ট তৈরি করুন</button></div>';
   const t=tableTour()||tours[0];if(t)ui.tableTid=t.id;
-  return '<h2 class="page">🏆 Tables</h2><p class="mut" style="margin-top:0">Standing · Poster · Download</p>'
+  return '<h2 class="page">🏆 টেবিল</h2><p class="mut" style="margin-top:0">স্ট্যান্ডিং · পোস্টার · ডাউনলোড</p>'
   +'<input class="search home-search-top" id="table-search" placeholder="🔎 টুর্নামেন্ট খুঁজুন..." value="'+esc(ui.tableSearch)+'">'
   +'<div class="card"><div class="f"><label class="lbl">টুর্নামেন্ট</label><select class="inp" id="table-tour-sel">'
   +myTournaments().map(x=>'<option value="'+x.id+'"'+(t&&x.id===t.id?" selected":"")+">"+esc(x.name)+"</option>").join("")+"</select></div>"
-  +(t?'<div class="row between"><span class="meta">'+esc(t.game)+" • "+t.teams.length+" টিম • "+t.matches.length+' matches</span><button class="btn ghost small" data-act="table-info">ℹ️ ডিজাইনের তথ্য</button></div>':"")
+  +(t?'<div class="row between"><span class="meta">'+esc(t.game)+" • "+t.teams.length+" টিম • "+t.matches.length+' ম্যাচ</span><button class="btn ghost small" data-act="table-info">ℹ️ ডিজাইনের তথ্য</button></div>':"")
   +'</div>'
   +(t&&t.matches.length?
-    '<div class="poster-carousel"><div class="row between"><button class="iconbtn" data-act="tpl-prev">‹</button><b>Template '+(ui.tableTemplate+1)+" / "+TABLE_TEMPLATES+'</b><button class="iconbtn" data-act="tpl-next">›</button></div>'
+    '<div class="poster-carousel"><div class="row between"><button class="iconbtn" data-act="tpl-prev">‹</button><b>টেমপ্লেট '+(ui.tableTemplate+1)+" / "+TABLE_TEMPLATES+'</b><button class="iconbtn" data-act="tpl-next">›</button></div>'
     +'<div class="poster-stage"><canvas class="poster" id="table-canvas" width="1080" height="1350"></canvas></div></div>'
-    +'<div class="card table-tools"><label class="lbl">🎨 Color</label><div class="swatches">'+THEMES.map((th,i)=>'<button class="sw'+(ui.tableColor===i?" on":"")+'" data-act="table-color" data-i="'+i+'" title="'+th.name+'" style="background:linear-gradient(145deg,'+th.a+","+th.b+')"></button>').join("")+'</div>'
-    +'<div class="row" style="margin-top:14px;flex-wrap:wrap"><label class="filebtn pill-file">🖼️ Background<input type="file" accept="image/*" class="hidden" id="table-bg-file"></label>'
+    +'<div class="card table-tools"><label class="lbl">🎨 রঙ</label><div class="swatches">'+THEMES.map((th,i)=>'<button class="sw'+(ui.tableColor===i?" on":"")+'" data-act="table-color" data-i="'+i+'" title="'+th.name+'" style="background:linear-gradient(145deg,'+th.a+","+th.b+')"></button>').join("")+'</div>'
+    +'<div class="row" style="margin-top:14px;flex-wrap:wrap"><label class="filebtn pill-file">🖼️ পটভূমি<input type="file" accept="image/*" class="hidden" id="table-bg-file"></label>'
     +(ui.tableBg?'<button class="btn ghost small" data-act="table-bg-clear">পটভূমি সরান</button>':"")
-    +'<button class="btn ghost small" data-act="more-toggle">⋯ More</button></div>'
+    +'<button class="btn ghost small" data-act="more-toggle">⋯ আরও</button></div>'
     +(ui.moreOpen?moreHTML(t):"")
     +'<label class="lbl" style="margin-top:16px">পোস্টারের ধরন</label><div class="seg">'
     +[["free","ফ্রি"],["premium","প্রিমিয়াম"],["custom","কাস্টম"]].map(m=>'<button data-act="table-mode" data-mode="'+m[0]+'" class="'+(ui.tableMode===m[0]?"on":"")+'">'+m[1]+"</button>").join("")+"</div>"
-    +'<p class="meta">'+(ui.tableMode==="free"?"ফ্রি পোস্টারে নিচে MEX ফুটার থাকবে।":ui.tableMode==="premium"?"প্রিমিয়ামে ফুটার থাকবে না — সাবস্ক্রিপশন বা ওয়ালেট ব্যালেন্স লাগবে।":"Custom-e nijer footer text + background — subscription ba wallet balance lagbe.")+"</p>"
-    +(ui.tableMode==="custom"?'<div class="f"><label class="lbl">নিজের ফুটার লেখা</label><input class="inp" id="custom-footer" placeholder="যেমন: MEX Tanim Esports — Official" value="'+esc(ui.customFooter)+'"></div>':"")
+    +'<p class="meta">'+(ui.tableMode==="free"?"ফ্রি পোস্টারে নিচে MEX ফুটার থাকবে।":ui.tableMode==="premium"?"প্রিমিয়ামে ফুটার থাকবে না — সাবস্ক্রিপশন বা ওয়ালেট ব্যালেন্স লাগবে।":"কাস্টমে নিজের ফুটার ও পটভূমি — সাবস্ক্রিপশন বা ব্যালেন্স লাগবে।")+"</p>"
+    +(ui.tableMode==="custom"?'<div class="f"><label class="lbl">নিজের ফুটার লেখা</label><input class="inp" id="custom-footer" placeholder="যেমন: MEX Tanim Esports" value="'+esc(ui.customFooter)+'"></div>':"")
     +'<div style="margin:12px 0">'+manualBtnHTML(t.id)+'</div>'
     +'<div class="grid two"><button class="btn primary" data-act="download-table">⬇ PNG ডাউনলোড</button><button class="btn alt" data-act="share-table" style="background:#ffffff;color:#111827;border-color:var(--line)">↗ শেয়ার</button></div>'
     +'<button class="btn ghost" data-act="export-csv" style="margin-top:10px">📄 CSV রপ্তানি</button></div>'
   :'<div class="card empty"><span class="big">📭</span>এখনো ম্যাচ সেভ হয়নি স্যার — আগে হিসাব থেকে স্কোর বসান।<br><br><button class="btn primary" data-act="goto-calc" data-id="'+(t?t.id:"")+'" style="width:auto">🧮 হিসাব</button></div>');
 }
 function moreHTML(t){
-  return '<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px"><label class="lbl">⋯ More Options</label>'
+  return '<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px"><label class="lbl">⋯ আরও অপশন</label>'
   +'<div class="f"><label class="lbl">সাজানোর পছন্দ</label><select class="inp" id="more-sort"><option value="total"'+(t.settings.sort==="total"?" selected":"")+'>মোট আগে</option><option value="placement"'+(t.settings.sort==="placement"?" selected":"")+'>প্লেসমেন্ট আগে</option><option value="kills"'+(t.settings.sort==="kills"?" selected":"")+'>কিল আগে</option></select></div>'
-  +'<div class="f"><label class="lbl">Champion Rush Activation Point (MEX preset 60)</label><input class="inp" id="more-cr" type="number" value="'+t.rules.cr+'"></div>'
-  +'<div class="row" style="flex-wrap:wrap"><button class="btn ghost small" data-act="more-save" data-id="'+t.id+'">সাজানো + CR সেভ করুন</button>'
+  +'<div class="f"><label class="lbl">Champion Rush চালুর পয়েন্ট (৬০)</label><input class="inp" id="more-cr" type="number" value="'+t.rules.cr+'"></div>'
+  +'<div class="row" style="flex-wrap:wrap"><button class="btn ghost small" data-act="more-save" data-id="'+t.id+'">সাজানো সেভ করুন</button>'
   +'<button class="btn ghost small" data-act="edit-tour" data-id="'+t.id+'">✏️ ইভেন্টের তথ্য</button>'
   +'<button class="btn ghost small" data-act="open-teams" data-id="'+t.id+'">👥 টিম যোগ/সরান</button>'
   +'<button class="btn ghost small" data-act="export-csv">📄 CSV রপ্তানি</button></div></div>';
@@ -3024,7 +3030,7 @@ function gateMode(mode,proceed){
   +'<div class="kv"><span>আপনার ব্যালেন্স</span><b>৳'+(Number(u.balance)||0)+"</b></div>"
   +'<div class="kv"><span>প্রতি ডাউনলোডের দাম</span><b>'+(price==null?"মালিক দাম বসাননি":"৳"+price)+"</b></div>"
   +'<div class="row" style="margin-top:16px;flex-wrap:wrap"><button class="btn ghost" data-act="close-modal">বাতিল</button>'
-  +'<button class="btn alt" data-act="nav" data-view="wallet" style="background:#ffffff;color:#111827;border-color:var(--line)">💳 ওয়ালেট / Subscribe</button>'
+  +'<button class="btn alt" data-act="nav" data-view="wallet" style="background:#ffffff;color:#111827;border-color:var(--line)">💳 ওয়ালেটে যান</button>'
   +(price!=null?'<button class="btn primary" data-act="pay-download" data-mode="'+mode+'">ব্যালেন্স দিয়ে আনলক করুন (৳'+price+")</button>":"")
   +"</div>");
   gateMode._proceed=proceed;
@@ -3041,15 +3047,15 @@ function generatorsHTML(){
   +'<div class="seg" style="overflow-x:auto">'+Object.keys(GEN_TYPES).map(k=>'<button data-act="gen-type" data-type="'+k+'" class="'+(ui.genType===k?"on":"")+'" style="white-space:nowrap">'+GEN_TYPES[k].label+"</button>").join("")+"</div>"
   +'<div class="card"><div class="f"><label class="lbl">টুর্নামেন্ট</label><select class="inp" id="gen-tour-sel">'+tours.map(x=>'<option value="'+x.id+'"'+(x.id===t.id?" selected":"")+">"+esc(x.name)+"</option>").join("")+"</select></div>"
   +(ui.genType==="team"?'<div class="f"><label class="lbl">টিম</label><select class="inp" id="gen-team-sel">'+t.teams.map(x=>'<option value="'+x.id+'"'+(x.id===ui.genTeamId?" selected":"")+">"+esc(x.name)+"</option>").join("")+"</select></div>":"")
-  +(ui.genType==="certificate"?'<div class="f"><label class="lbl">সার্টিফিকেট Rank</label><div class="seg">'+[1,2,3,4,5].map(r=>'<button data-act="cert-rank" data-rank="'+r+'" class="'+(ui.certRank===r?"on":"")+'">'+["1st","2nd","3rd","4th","5th"][r-1]+"</button>").join("")+"</div></div>":"")
-  +'<label class="lbl">Design ('+g.count+'টি) — ডিজাইন '+(ui.genDesign+1)+'</label><div class="designs">'
+  +(ui.genType==="certificate"?'<div class="f"><label class="lbl">সার্টিফিকেটের র‍্যাংক</label><div class="seg">'+[1,2,3,4,5].map(r=>'<button data-act="cert-rank" data-rank="'+r+'" class="'+(ui.certRank===r?"on":"")+'">'+["১ম","২য়","৩য়","৪র্থ","৫ম"][r-1]+"</button>").join("")+"</div></div>":"")
+  +'<label class="lbl">ডিজাইন ('+g.count+'টি) — '+(ui.genDesign+1)+'</label><div class="designs">'
   +Array.from({length:g.count},(_,i)=>'<button data-act="gen-design" data-i="'+i+'" class="'+(ui.genDesign===i?"on":"")+'">'+(i+1)+"</button>").join("")+"</div>"
   +'<label class="lbl" style="margin-top:14px">🎨 রঙের থিম</label><div class="swatches">'+THEMES.map((th,i)=>'<button class="sw'+(ui.genColor===i?" on":"")+'" data-act="gen-color" data-i="'+i+'" title="'+th.name+'" style="background:linear-gradient(145deg,'+th.a+","+th.b+')"></button>').join("")+'</div>'
   +'<div class="row" style="margin-top:14px;flex-wrap:wrap"><label class="filebtn">🖼️ পটভূমি আপলোড<input type="file" accept="image/*" class="hidden" id="gen-bg-file"></label>'
   +(ui.genBg?'<button class="btn ghost small" data-act="gen-bg-clear">পটভূমি সরান</button>':"")+"</div></div>"
   +'<canvas class="poster" id="gen-canvas" width="1080" height="1350"></canvas>'
   +'<div class="grid two" style="margin-top:14px"><button class="btn primary" data-act="download-gen">⬇ PNG ডাউনলোড</button><button class="btn alt" data-act="share-gen" style="background:#ffffff;color:#111827;border-color:var(--line)">↗ শেয়ার</button></div>'
-  +(ui.genType==="certificate"?'<button class="btn ghost" data-act="download-certs-all" style="margin-top:10px">🏅 Download All (1st–5th)</button>':"");
+  +(ui.genType==="certificate"?'<button class="btn ghost" data-act="download-certs-all" style="margin-top:10px">🏅 সব ডাউনলোড (১ম–৫ম)</button>':"");
 }
 function genPosterOpts(t,certRank){
   const base={theme:ui.genColor,design:ui.genDesign,bg:ui.genBg,logo:t.logo||MEX_LOGO,footer:"MEX Tanim Esports পয়েন্ট টেবিল",autoFit:t.settings.autoFit};
@@ -3063,7 +3069,7 @@ function genPosterOpts(t,certRank){
       note:rows.length?"":"ম্যাচের স্কোর বসালে ফ্র্যাগারের তথ্য আসবে স্যার"});
   }
   if(ui.genType==="slot"){
-    return Object.assign(base,{title:"SLOT LIST",subtitle:sub,
+    return Object.assign(base,{title:"স্লট তালিকা",subtitle:sub,
       cols:[{label:"স্লট",w:.16},{label:"টিমের নাম",w:.84,left:true}],
       rows:t.teams.map((team,i)=>[i+1,dn(team)]),note:t.teams.length+"/১২ স্লট ভরা"});
   }
@@ -3072,7 +3078,7 @@ function genPosterOpts(t,certRank){
     if(!team)return Object.assign(base,{title:"টিম পোস্টার",subtitle:sub,cols:[],rows:[],note:"আগে টিম যোগ করুন স্যার"});
     const row=computeStandings(t).find(r=>r.team.id===team.id);
     return Object.assign(base,{logo:team.logo||t.logo||MEX_LOGO,title:dn(team).toUpperCase(),subtitle:sub+" • অফিসিয়াল টিম",
-      bigText:row?("#"+row.rank+"  •  "+row.total+" PTS"):"",
+      bigText:row?("#"+row.rank+"  •  "+row.total+" পয়েন্ট"):"",
       cols:[{label:"খেলোয়াড়",w:.7,left:true},{label:"কিল",w:.3}],
       rows:(team.players.length?team.players:[{name:"খেলোয়াড়ের তালিকা খালি",kills:0}]).map(p=>[p.name,p.kills||0]),
       note:row?("জয় "+row.wins+" • ম্যাচ "+row.matches+" • টিমের কিল "+row.kills):""});
@@ -3080,11 +3086,11 @@ function genPosterOpts(t,certRank){
   /* certificate */
   const rank=certRank||ui.certRank;
   const row=computeStandings(t)[rank-1];
-  const label=["1st","2nd","3rd","4th","5th"][rank-1];
+  const label=["১ম","২য়","৩য়","৪র্থ","৫ম"][rank-1];
   return Object.assign(base,{title:"সার্টিফিকেট",subtitle:"অর্জনের সনদ • "+sub,
     bigText:row?dn(row.team).toUpperCase():"—",
     cols:[],rows:[],
-    note:row?("অভিনন্দন! "+label+" স্থান • "+row.total+" পয়েন্ট • "+row.wins+" জয় • "+row.kills+" Kills"):"ম্যাচের ফল বসালে সার্টিফিকেট তৈরি হবে স্যার"});
+    note:row?("অভিনন্দন! "+label+" স্থান • "+row.total+" পয়েন্ট • "+row.wins+" জয় • "+row.kills+" কিল"):"ম্যাচের ফল বসালে সার্টিফিকেট তৈরি হবে স্যার"});
 }
 function postRender(){
   const tc=document.getElementById("table-canvas");
@@ -3102,31 +3108,31 @@ function walletHTML(){
   const u=me();
   const txs=db.transactions.filter(x=>x.userId===u.id).slice().reverse();
   const mp=db.owner.prices.monthly;
-  return '<h2 class="page">💳 Wallet</h2><p class="mut" style="margin-top:0">ব্যালেন্স যোগ করুন, প্রিমিয়াম পোস্টার আনলক করুন স্যার।</p>'
+  return '<h2 class="page">💳 ওয়ালেট</h2><p class="mut" style="margin-top:0">ব্যালেন্স যোগ করুন, প্রিমিয়াম পোস্টার আনলক করুন স্যার।</p>'
   +'<div class="banner wallet-balance"><p style="margin:0">বর্তমান ব্যালেন্স</p><div class="big-balance">৳'+(Number(u.balance)||0)+'</div><span class="chip '+(planActive(u)?"gold":"")+'">'+(planActive(u)?"👑 প্রিমিয়াম প্ল্যান চালু":"ফ্রি প্ল্যান")+"</span>"
-  +(planActive(u)&&u.planUntil?'<span class="chip">Until '+fmtDate(u.planUntil)+"</span>":"")+"</div>"
+  +(planActive(u)&&u.planUntil?'<span class="chip">মেয়াদ: '+fmtDate(u.planUntil)+"</span>":"")+"</div>"
   +'<div class="card wallet-card add-balance"><h3 style="margin-top:0">➕ ব্যালেন্স যোগ করুন</h3>'
   +'<p class="mut">পেমেন্ট করে পাঠানোর নম্বর আর লেনদেনের আইডি দিন। মালিক অনুমোদন করলে ব্যালেন্স যোগ হবে — এখানে আসল টাকা অটো কাটা/জমা হয় না স্যার।</p>'
-  +'<label class="lbl">Amount (৳)</label><div class="amt-chips">'+[50,100,200,500].map(a=>'<button data-act="amt-chip" data-amt="'+a+'" class="'+(walletAmt===a?"on":"")+'">৳'+a+"</button>").join("")+"</div>"
+  +'<label class="lbl">পরিমাণ (৳)</label><div class="amt-chips">'+[50,100,200,500].map(a=>'<button data-act="amt-chip" data-amt="'+a+'" class="'+(walletAmt===a?"on":"")+'">৳'+a+"</button>").join("")+"</div>"
   +'<div class="f" style="margin-top:12px"><label class="lbl">নিজের পরিমাণ</label><input class="inp" id="w-amt" type="number" min="1" value="'+walletAmt+'"></div>'
   +'<div class="f"><label class="lbl">পেমেন্টের মাধ্যম</label><div class="seg">'+["bKash","Nagad","Rocket"].map(m=>'<button data-act="wallet-method" data-m="'+m+'" class="'+(walletMethod===m?"on":"")+'">'+m+"</button>").join("")+"</div></div>"
   +'<div class="grid two"><div class="f"><label class="lbl">পাঠানোর নম্বর</label><input class="inp" id="w-sender" inputmode="tel" placeholder="01XXXXXXXXX"></div>'
   +'<div class="f"><label class="lbl">লেনদেনের আইডি</label><input class="inp" id="w-trxid" placeholder="লেনদেনের আইডি"></div></div>'
   +'<button class="btn primary" data-act="submit-balance">অনুমোদনের জন্য জমা দিন</button></div>'
-  +'<div class="card wallet-card sub-card"><h3 style="margin-top:0">👑 Premium Subscription</h3><p class="mut">30 days · সব পোস্টার আনলক</p>'
+  +'<div class="card wallet-card sub-card"><h3 style="margin-top:0">👑 প্রিমিয়াম সাবস্ক্রিপশন</h3><p class="mut">৩০ দিন · সব পোস্টার আনলক</p>'
   +(mp==null?'<p class="mut">মালিক এখনো সাবস্ক্রিপশনের দাম বসাননি স্যার। দাম বসলে এখান থেকে ব্যালেন্স দিয়ে সাবস্ক্রাইব করা যাবে।</p>'
     :'<div class="kv"><span>দাম</span><b>৳'+mp+'</b></div><div class="kv"><span>আপনার ব্যালেন্স</span><b>৳'+(Number(u.balance)||0)+'</b></div>'
-     +'<button class="btn primary" data-act="subscribe" style="margin-top:12px" '+(planActive(u)?"disabled":"")+">"+(planActive(u)?"Premium Active ✓":"ব্যালেন্স দিয়ে সাবস্ক্রাইব করুন")+"</button>")
+     +'<button class="btn primary" data-act="subscribe" style="margin-top:12px" '+(planActive(u)?"disabled":"")+">"+(planActive(u)?"প্রিমিয়াম চালু ✓":"ব্যালেন্স দিয়ে সাবস্ক্রাইব করুন")+"</button>")
   +'<p class="meta">প্রিমিয়ামে ফুটার ছাড়া পোস্টার, কাস্টম ডিজাইন আর সব টেমপ্লেট আনলক থাকবে।</p></div>'
   +'<div class="card"><h3 style="margin-top:0">🧾 সাম্প্রতিক লেনদেন</h3>'
-  +(txs.length?txs.map(x=>'<div class="tx"><div><b>'+(x.type==="spend"?"−":"+")+"৳"+x.amount+"</b> • "+esc(x.method||x.type)+'<div class="meta">'+fmtDate(x.created)+(x.trxid?" • লেনদেন আইডি: "+esc(x.trxid):"")+(x.note?" • "+esc(x.note):"")+'</div></div><span class="chip '+(x.status==="approved"?"green":x.status==="rejected"?"":"gold")+'">'+x.status+"</span></div>").join("")
+  +(txs.length?txs.map(x=>'<div class="tx"><div><b>'+(x.type==="spend"?"−":"+")+"৳"+x.amount+"</b> • "+esc(x.method||x.type)+'<div class="meta">'+fmtDate(x.created)+(x.trxid?" • লেনদেন আইডি: "+esc(x.trxid):"")+(x.note?" • "+esc(x.note):"")+'</div></div><span class="chip '+(x.status==="approved"?"green":x.status==="rejected"?"":"gold")+'">'+({approved:"অনুমোদিত",rejected:"বাতিল",pending:"অপেক্ষমাণ"}[x.status]||x.status)+"</span></div>").join("")
     :'<div class="empty">এখনো লেনদেন নেই স্যার।</div>')
   +"</div>";
 }
 function ownerHTML(){
   if(!db.owner.pinHash){
     return "<h3>🔐 মালিকের সেটআপ</h3><p class=\"mut\">প্রথমবার মালিকের PIN বসান স্যার। এই PIN দিয়ে অপেক্ষমাণ ব্যালেন্স অনুমোদন আর দাম বসবে। PIN কারো সাথে শেয়ার করবেন না।</p>"
-    +'<div class="f"><label class="lbl">New Owner PIN (4–8 digit)</label><input class="inp" id="owner-pin" type="password" inputmode="numeric" placeholder="••••"></div>'
+    +'<div class="f"><label class="lbl">নতুন মালিকের PIN (৪–৮ সংখ্যা)</label><input class="inp" id="owner-pin" type="password" inputmode="numeric" placeholder="••••"></div>'
     +'<div class="f"><label class="lbl">PIN আবার দিন</label><input class="inp" id="owner-pin2" type="password" inputmode="numeric" placeholder="••••"></div>'
     +'<div class="row"><button class="btn ghost" data-act="close-modal">বাতিল</button><button class="btn primary" data-act="owner-set-pin">PIN বসান</button></div>';
   }
@@ -3138,17 +3144,17 @@ function ownerHTML(){
   const pending=db.transactions.filter(x=>x.status==="pending");
   const p=db.owner.prices;
   return "<h3>🔐 মালিকের প্যানেল</h3><p class=\"mut\">অপেক্ষমাণ ব্যালেন্স অনুমোদন/বাতিল করুন, দাম বসান স্যার।</p>"
-  +'<label class="lbl">Pending Approvals ('+pending.length+")</label>"
+  +'<label class="lbl">অপেক্ষমাণ অনুমোদন ('+pending.length+")</label>"
   +(pending.length?pending.map(x=>{const usr=db.users.find(u=>u.id===x.userId);return '<div class="tx"><div><b>৳'+x.amount+"</b> • "+esc(x.method)+'<div class="meta">'+esc(usr?usr.name+" ("+usr.email+")":"অজানা")+"<br>পাঠিয়েছেন: "+esc(x.sender)+" • লেনদেন আইডি: "+esc(x.trxid)+"<br>"+fmtDate(x.created)+'</div></div><div class="row"><button class="btn primary small" data-act="owner-approve" data-id="'+x.id+'">অনুমোদন করুন</button><button class="btn danger small" data-act="owner-reject" data-id="'+x.id+'">বাতিল করুন</button></div></div>'}).join("")
     :'<p class="meta">অপেক্ষমাণ কিছু নেই স্যার ✓</p>')
-  +'<label class="lbl" style="margin-top:16px">Prices (৳) — khali rakhle public-e price dekhabe na</label>'
+  +'<label class="lbl" style="margin-top:16px">দাম (৳) — খালি রাখলে দাম দেখাবে না</label>'
   +'<div class="grid three"><div class="f"><label class="lbl">প্রিমিয়াম / ডাউনলোড</label><input class="inp" id="price-premium" type="number" min="0" value="'+(p.premium==null?"":p.premium)+'"></div>'
   +'<div class="f"><label class="lbl">কাস্টম / ডাউনলোড</label><input class="inp" id="price-custom" type="number" min="0" value="'+(p.custom==null?"":p.custom)+'"></div>'
-  +'<div class="f"><label class="lbl">Subscription / 30d</label><input class="inp" id="price-monthly" type="number" min="0" value="'+(p.monthly==null?"":p.monthly)+'"></div></div>'
+  +'<div class="f"><label class="lbl">সাবস্ক্রিপশন / ৩০ দিন</label><input class="inp" id="price-monthly" type="number" min="0" value="'+(p.monthly==null?"":p.monthly)+'"></div></div>'
   +'<button class="btn primary" data-act="owner-save-prices">দাম সেভ করুন</button>'
   +'<label class="lbl" style="margin-top:18px">মালিকের PIN বদলান</label>'
   +'<div class="row"><input class="inp" id="owner-new-pin" type="password" inputmode="numeric" placeholder="নতুন PIN"><button class="btn ghost small" data-act="owner-change-pin">বদলান</button></div>'
-  +'<button class="btn ghost" data-act="owner-lock" style="margin-top:16px">🔒 Lock Owner Panel</button>';
+  +'<button class="btn ghost" data-act="owner-lock" style="margin-top:16px">🔒 মালিকের প্যানেল বন্ধ করুন</button>';
 }
 /* ================= Profile / Backup ================= */
 function profileHTML(){
@@ -3264,7 +3270,7 @@ function magicStepHTML(){
     +"<br>আমি নিজেই ম্যাচ ১/"+magicTotal()+" থেকে ম্যাচ "+magicTotal()+"/"+magicTotal()+" পর্যন্ত ধারাবাহিকভাবে স্ক্রিনশট চেয়ে নেব বস।</p></div>"
     +'<div class="f"><label class="lbl">2️⃣ Tournament</label><select class="inp" id="mg-tour">'
     +'<option value="">✨ নতুন টুর্নামেন্ট বানাই</option>'
-    +tours.map(x=>'<option value="'+x.id+'"'+(x.id===m.tid?" selected":"")+">"+esc(x.name)+" ("+x.matches.length+" match)</option>").join("")
+    +tours.map(x=>'<option value="'+x.id+'"'+(x.id===m.tid?" selected":"")+">"+esc(x.name)+" ("+x.matches.length+" ম্যাচ)</option>").join("")
     +"</select></div>"
     +(m.tid?"":'<div class="f"><label class="lbl">টুর্নামেন্টের নাম</label><div class="row"><input class="inp" id="mg-name" placeholder="যেমন: Daily Champion Rush" value="'+esc(m.name)+'"><button class="iconbtn" data-act="magic-mic" data-target="mg-name" title="ভয়েসে বলুন">🎤</button></div></div>')
     +'<div class="grid two"><div class="f"><label class="lbl">ম্যাচ নম্বর ('+magicProgress()+')</label><input class="inp" id="mg-match" type="number" min="1" value="'+m.match+'"></div>'
@@ -3281,7 +3287,7 @@ function magicStepHTML(){
     +'<p class="meta">প্রতি টিমের ২ খেলোয়াড়ের ইন-গেম নাম দিন স্যার। টিমের নাম বা ২য় খেলোয়াড় খালি থাকলেও চলবে। স্ক্রিনশটে ওই নাম খুঁজেই আমি টিম যাচাই করব।</p></div>'
     +'<div class="row"><button class="btn ghost" data-act="magic-team-skip">এড়িয়ে যান — List Nai</button>'
     +'<button class="iconbtn" data-act="magic-mic" data-target="mg-teamlist" title="ভয়েসে বলুন">🎤</button>'
-    +'<button class="btn primary" data-act="magic-team-next">Team List Ready ✓</button></div></div>';
+    +'<button class="btn primary" data-act="magic-team-next">টিম লিস্ট তৈরি ✓</button></div></div>';
   }
   if(m.step==="shot1"||m.step==="shot2"){
     const idx=m.step==="shot1"?0:1;
@@ -3484,8 +3490,8 @@ async function magicRunScan(){
     const matched=verified.rows.filter(r=>r.teamId).length;
     const unmatched=verified.rows.filter(r=>r.unmatched).length;
     magic.msg="2 স্ক্রিনশট মিলিয়ে "+merged.length+" র‍্যাংক পাওয়া গেছে — "+matched+" টিম যাচাই হয়েছে"
-      +(autoCreated.length?", "+autoCreated.length+" team player name diye auto toiri ("+autoCreated.map(x=>x.name).join(", ")+")":"")
-      +(unmatched?", "+unmatched+" squad confirm baki":"")+".";
+      +(autoCreated.length?", "+autoCreated.length+"টি টিম খেলোয়াড়ের নামে তৈরি ("+autoCreated.map(x=>x.name).join(", ")+")":"")
+      +(unmatched?", "+unmatched+"টি স্কোয়াড নিশ্চিত বাকি":"")+".";
   }catch(e){
     const rules=t.rules||DEFAULT_RULES;
     magic.rows=Array.from({length:12},(_,i)=>{
@@ -3863,12 +3869,12 @@ const FIXER_KB=[
   s:"পোস্টারের আগে <b>এক ম্যাচ সেভ</b> লাগবে; টেবিল পেজ থেকে PNG নিন।",
   acts:[["🏆 টেবিল ও পোস্টার","tables"]]},
  {k:["পুরোনো","cache","ক্যাশ","refresh","রিফ্রেশ","আপডেট দেখাচ্ছে না","overlap","উপরে উঠে","কেটে গেছে","লেখা কাটা","purano dekhacche","ager moto"],
-  a:"<b>পুরোনো দেখালে স্যার:</b> refresh করুন; তবু হলে <b>tab close করে আবার খুলুন</b> (cache)।\nলেখা কাটা/overlap হলে screenshot সাপোর্টে পাঠান — শুধু ওই জায়গা ঠিক হবে।",
-  s:"পুরোনো দেখালে refresh, না হলে <b>tab close করে আবার খুলুন</b>।",
+  a:"<b>পুরোনো দেখালে স্যার:</b> রিফ্রেশ করুন। না হলে <b>ট্যাব বন্ধ করে আবার খুলুন</b>।\nলেখা কাটা হলে স্ক্রিনশট সাপোর্টে পাঠান।",
+  s:"পুরোনো দেখালে রিফ্রেশ করুন, না হলে <b>ট্যাব বন্ধ করে আবার খুলুন</b>।",
   acts:[["🛟 সাপোর্ট","support"]]},
  {k:["সাউন্ড","sound","শব্দ","আওয়াজ","click sound","swipe","shobdo nai","শব্দ নাই","শব্দ হচ্ছে না"],
-  a:"<b>সাউন্ড স্যার:</b> click = শুধু click শব্দ, swipe = শুধু swipe শব্দ। আলাদা on/off নেই।\nনা শুনলে <b>media volume</b> বাড়ান, silent mode বন্ধ করুন।",
-  s:"Click/swipe-এর আলাদা শব্দ; না শুনলে <b>media volume</b> দেখুন।",
+  a:"<b>সাউন্ড স্যার:</b> ক্লিকে ক্লিক শব্দ, সোয়াইপে সোয়াইপ শব্দ।\nনা শুনলে <b>মিডিয়া ভলিউম</b> বাড়ান।",
+  s:"ক্লিক/সোয়াইপের আলাদা শব্দ; না শুনলে <b>মিডিয়া ভলিউম</b> দেখুন।",
   acts:[["🤖 এআই ম্যাজিক","magic"]]},
  {k:["zoom","জুম","বড় হচ্ছে","ছোট হচ্ছে","boro hocche"],
   a:"স্যার, <b>zoom বন্ধ</b> রাখা হয়েছে যাতে ফোনে লেখা এলোমেলো না হয়। পেজ নিজেই ফোনের মাপে সাজানো।",
@@ -4044,7 +4050,7 @@ function fixerUpHTML(){
   +'<option value="normal"'+(up.format==="normal"?" selected":"")+'>Scrim</option>'
   +'<option value="cr"'+(up.format==="cr"?" selected":"")+'>Champion Rush (CR ৬০)</option></select></div></div>'
   +'<div class="f"><label class="lbl">👥 টিম তালিকা — এখানে পেস্ট করুন বা ফাইল দিন</label>'
-  +'<textarea class="inp fxup-team" id="fxup-team" rows="4" placeholder="TEAM NAME :- টিমের নাম&#10;1ST PLAYER / LEADER NAME :- প্রথম খেলোয়াড়&#10;2ND PLAYER NAME :- দ্বিতীয় খেলোয়াড়">'+esc(up.teamText)+"</textarea>"
+  +'<textarea class="inp fxup-team" id="fxup-team" rows="4" placeholder="টিমের নাম&#10;প্রথম খেলোয়াড়&#10;দ্বিতীয় খেলোয়াড়">'+esc(up.teamText)+"</textarea>"
   +'<div class="row between" style="margin-top:6px"><label class="filebtn small">📄 টিম তালিকার ফাইল<input type="file" accept=".txt,text/plain" class="hidden" id="fxup-team-file"></label>'
   +'<span class="meta" id="fxup-team-count">'+(tc?tc+"টি টিম পাওয়া গেছে ✓":"তালিকা না দিলেও চলবে — খেলোয়াড়ের নামে টিম হবে")+"</span></div></div>"
   +up.matches.map((m,mi)=>
@@ -4708,7 +4714,7 @@ document.addEventListener("click",async e=>{
     case "signup-step2":signupStep2();break;
     case "forgot-step1":forgotStep1();break;
     case "forgot-step2":forgotStep2();break;
-    case "google-info":infoBox("চালিয়ে যান with Google","<p>Google লগ ইন চালু করতে মালিককে Google Cloud-এ OAuth Client ID বানিয়ে ওয়েবসাইটে বসাতে হবে স্যার — চাবি ছাড়া Google লগ ইন ভুয়া করে দেখানো হবে না।</p><p>ততদিন Gmail ও পাসওয়ার্ড দিয়ে লগ ইন/সাইন আপ করুন, সব ফিচারই চলবে।</p>");break;
+    case "google-info":infoBox("Google দিয়ে চালিয়ে যান","<p>Google লগ ইন চালু করতে মালিককে Google Cloud-এ OAuth Client ID বানিয়ে ওয়েবসাইটে বসাতে হবে স্যার — চাবি ছাড়া Google লগ ইন ভুয়া করে দেখানো হবে না।</p><p>ততদিন Gmail ও পাসওয়ার্ড দিয়ে লগ ইন/সাইন আপ করুন, সব ফিচারই চলবে।</p>");break;
     case "download-app":downloadApp();break;
     case "logout":logout();break;
     case "nav":closeModal();ui.view=el.dataset.view;render();window.scrollTo({top:0});break;
@@ -4772,7 +4778,7 @@ document.addEventListener("click",async e=>{
     case "table-mode":ui.tableMode=el.dataset.mode;render();break;
     case "more-toggle":ui.moreOpen=!ui.moreOpen;render();break;
     case "more-save":{const t=tourById(id);t.settings.sort=document.getElementById("more-sort").value;t.rules.cr=Number(document.getElementById("more-cr").value)||60;saveDB();render();toast("সাজানো + CR সেভ হয়েছে স্যার");break}
-    case "table-info":infoBox("ডিজাইনের তথ্য","<p><b>টেমপ্লেট:</b> "+(ui.tableTemplate+1)+" / "+TABLE_TEMPLATES+"<br><b>থিম:</b> "+THEMES[ui.tableColor].name+"<br><b>Size:</b> 1080 × 1350 PNG (poster ratio)<br><b>Columns:</b> Rank, Team Name, Wins, Match, Place, Kill, Total</p><p>★ chinno mane Champion Rush threshold par hoyeche. Free poster-e MEX footer thake, Premium/Custom-e thake na.</p>");break;
+    case "table-info":infoBox("ডিজাইনের তথ্য",'<div class="info-pills"><div class="info-pill"><span>টেমপ্লেট</span><b>'+(ui.tableTemplate+1)+" / "+TABLE_TEMPLATES+'</b></div><div class="info-pill"><span>থিম</span><b>'+esc(THEMES[ui.tableColor].name)+'</b></div><div class="info-pill"><span>সাইজ</span><b>১০৮০ × ১৩৫০</b></div><div class="info-pill"><span>কলাম</span><b>র‍্যাংক · টিম · জয় · ম্যাচ · প্লেসমেন্ট · কিল · মোট</b></div><div class="info-pill note"><b>★ = Champion Rush পয়েন্ট পার</b></div><div class="info-pill note"><b>ফ্রি পোস্টারে MEX ফুটার থাকবে</b></div></div>');break;
     case "download-table":{const t=tableTour();const cf=document.getElementById("custom-footer");if(cf)ui.customFooter=cf.value;
       gateMode(ui.tableMode,async()=>{showGlassLoad("পোস্টার তৈরি হচ্ছে","একটু অপেক্ষা করুন স্যার");try{render();await new Promise(r=>setTimeout(r,60));const c=document.getElementById("table-canvas");await canvasPNG(c,"mex-standings-"+t.name.replace(/\s+/g,"-").toLowerCase()+".png");toast("পোস্টার ডাউনলোড হয়েছে স্যার 🎉")}finally{hideGlassLoad()}});break}
     case "share-table":{const t=tableTour();const cf=document.getElementById("custom-footer");if(cf)ui.customFooter=cf.value;
@@ -4783,7 +4789,7 @@ document.addEventListener("click",async e=>{
       u.balance-=price;db.transactions.push({id:uid(),userId:u.id,type:"spend",amount:price,method:mode+" poster",status:"approved",created:Date.now(),note:"প্রতি ডাউনলোড আনলক"});
       saveDB();closeModal();toast("আনলক হয়েছে স্যার 👑");if(gateMode._proceed)gateMode._proceed();break}
     case "export-csv":{const t=tableTour()||calcTour();if(!t)return toast("টুর্নামেন্ট নেই স্যার");
-      downloadBlob(new Blob(["\ufeff"+standingsCSV(t)],{type:"text/csv"}),"mex-standings-"+t.name.replace(/\s+/g,"-").toLowerCase()+".csv");toast("CSV download hoyeche Sir");break}
+      downloadBlob(new Blob(["\ufeff"+standingsCSV(t)],{type:"text/csv"}),"mex-standings-"+t.name.replace(/\s+/g,"-").toLowerCase()+".csv");toast("CSV ডাউনলোড হয়েছে স্যার");break}
     case "gen-type":ui.genType=el.dataset.type;ui.genDesign=0;render();break;
     case "gen-design":ui.genDesign=Number(el.dataset.i);render();break;
     case "gen-color":ui.genColor=Number(el.dataset.i);render();break;
