@@ -3493,16 +3493,33 @@ function aptAssign(squads,teams,rules){
   return {rows,absent,corrections:[],warnings:[]};
 }
 /* Full match scan with self-verification + automatic re-scan passes. */
+async function aptCloudEntries(img,teams){
+  /* Cloud vision brain (Gemini/Groq/OpenRouter via Supabase proxy) running
+     Muse's PT method prompt server-side. Entries cross-check geometry. */
+  try{
+    const text=await Promise.race([
+      cloudOcrImage(img,teams),
+      new Promise(r=>setTimeout(()=>r(""),35000))
+    ]);
+    if(!text)return [];
+    const sq=parseResultText(text);const es=[];
+    sq.forEach(x=>x.players.forEach((pl,i)=>es.push({rank:x.rank,slot:i,name:pl.name,kills:pl.kills,src:"cloud"})));
+    return es;
+  }catch(e){return []}
+}
 async function aptScanMatch(shots,teams,rules){
   const warnings=[];
+  /* PRIMARY brain: cloud vision AI (both shots in parallel) with Muse
+     method prompt. CROSS-CHECK: OCR.space geometry. Kill voting merges
+     both; disagreement = conflict warning, never silent wrong save. */
+  const cloudPromise=Promise.all(shots.map(img=>aptCloudEntries(img,teams)));
   const perShot=[];
   for(const img of shots)perShot.push(await aptScanShot(img));
-  let merged=aptMergeEntries(perShot.map(s=>s.entries));
+  const cloudLists=await cloudPromise;
+  const cloudEntries=cloudLists.flat();
+  let merged=aptMergeEntries(perShot.map(s=>s.entries).concat([cloudEntries]));
   let comp=aptCompleteness(merged.squads);
-  // Cross-check: kill agreement between the 2 screenshots per rank+slot.
-  const conflicts=merged.conflicts;
   if(comp.ranks<12||comp.players<48){
-    // Re-scan pass 2: crops for both shots regardless of first-pass result.
     const extra=[];
     for(const img of shots){
       for(const side of ["L","R"]){
@@ -3511,22 +3528,8 @@ async function aptScanMatch(shots,teams,rules){
         extra.push(aptEntries(await aptOcrSpace(crop),cd[0],cd[1],side));
       }
     }
-    merged=aptMergeEntries(perShot.map(s=>s.entries).concat(extra));
+    merged=aptMergeEntries(perShot.map(s=>s.entries).concat([cloudEntries],extra));
     comp=aptCompleteness(merged.squads);
-  }
-  if(comp.ranks<12||comp.players<48){
-    // Pass 3: cloud AI text (structured) converted to entries.
-    for(const img of shots){
-      try{
-        const text=await cloudOcrImage(img,teams);
-        if(text){
-          const sq=parseResultText(text);
-          const es=[];sq.forEach(s=>s.players.forEach((p,i)=>es.push({rank:s.rank,slot:i,name:p.name,kills:p.kills,src:"cloud"})));
-          merged=aptMergeEntries([merged.squads.flatMap(s=>s.players.map(p=>({rank:s.rank,slot:p.slot,name:p.name,kills:p.kills,src:"geo"}))),es]);
-          comp=aptCompleteness(merged.squads);
-        }
-      }catch(e){}
-    }
   }
   const verified=aptAssign(merged.squads,teams,rules);
   const checks={
@@ -3534,11 +3537,12 @@ async function aptScanMatch(shots,teams,rules){
     matchedTeams:verified.rows.filter(r=>r.teamId).length,
     totalTeams:(teams||[]).length,
     killConflicts:merged.conflicts.length,
+    cloudEntries:cloudEntries.length,
     passes:perShot.map(s=>s.passes.join(",")).join(" | ")
   };
   if(comp.ranks<12)warnings.push("মাত্র "+comp.ranks+"/12 র‍্যাংক পড়া গেছে (বাদ: #"+comp.missing.join(", #")+") — আবার স্ক্যান করুন বা ম্যানুয়ালি ঠিক করুন স্যার");
   if(comp.players<48)warnings.push("খেলোয়াড় "+comp.players+"/48 পড়া গেছে — কিল যাচাই করুন স্যার");
-  if(merged.conflicts.length)warnings.push(merged.conflicts.length+" জায়গায় দুই স্ক্রিনশটে কিল মেলেনি — রিভিউতে যাচাই করুন স্যার");
+  if(merged.conflicts.length)warnings.push(merged.conflicts.length+" জায়গায় কিল মেলেনি — রিভিউতে যাচাই করুন স্যার");
   const ok=comp.ranks>=12&&comp.players>=48&&checks.matchedTeams>=Math.min(12,checks.totalTeams||12);
   verified.warnings=warnings;
   verified.aptOk=ok;verified.aptChecks=checks;
