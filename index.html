@@ -1337,6 +1337,38 @@ body.ui-in .create-cta{animation-delay:.1s}body.ui-in .cat-head{animation-delay:
 .nextgen .hero-chips span{padding:9px 15px;font-size:13px;color:#eef7e6;background:#ffffff10;border:1px solid #ffffff26;backdrop-filter:blur(10px) saturate(1.3);-webkit-backdrop-filter:blur(10px) saturate(1.3);box-shadow:inset 0 1px 0 #ffffff24,0 8px 20px #00000038}
 @media(max-width:430px){.nextgen{padding:34px 18px 30px}.nextgen h2{font-size:27px}.nextgen p{font-size:14.5px}}
 @media(prefers-reduced-motion:reduce){.nextgen::before,.nextgen::after{animation:none!important}}
+
+/* ===== Glass glow loading (2026-12-29): frosted panel, dark track, warm light pill
+   travelling start->end, soft reflection below. Used for every AI loading state:
+   scan/OCR, AI Magic, player-shot scan, Fixer thinking, poster generate. ===== */
+.glass-load{position:relative;margin:14px 0 18px;padding:16px 18px 15px;border-radius:18px;text-align:center;
+ background:linear-gradient(160deg,rgba(226,232,240,.72),rgba(148,163,184,.42) 55%,rgba(203,213,225,.55));
+ border:1px solid rgba(255,255,255,.75);-webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35);
+ box-shadow:0 18px 38px rgba(71,85,105,.28),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -14px 28px rgba(100,116,139,.22),0 26px 34px -18px rgba(249,115,22,.45)}
+.gl-label{font-size:15.5px;font-weight:800;color:#334155;letter-spacing:.01em;text-shadow:0 1px 0 rgba(255,255,255,.65);margin-bottom:11px}
+.gl-track{position:relative;height:18px;border-radius:999px;background:linear-gradient(180deg,#1e293b,#334155);box-shadow:inset 0 2px 6px rgba(0,0,0,.65),inset 0 -1px 0 rgba(255,255,255,.22);overflow:hidden}
+.gl-track i{position:absolute;left:0;top:0;height:100%;min-width:34px;border-radius:999px;display:block;
+ background:linear-gradient(90deg,#fdba74,#fff7ed 55%,#ffffff);box-shadow:0 0 18px 4px rgba(251,146,60,.85),0 0 42px 10px rgba(249,115,22,.45);
+ transition:width .3s ease;animation:glPulse 1.5s ease-in-out infinite}
+.gl-track i::after{content:"";position:absolute;right:0;top:50%;width:52px;height:18px;transform:translateY(-50%);border-radius:999px;
+ background:radial-gradient(ellipse at center,#ffffff 0 34%,#ffedd5 58%,rgba(251,146,60,0) 78%)}
+.gl-pill{position:absolute;top:0;left:0;width:34%;height:100%;border-radius:999px;
+ background:linear-gradient(90deg,#fdba74,#ffffff 55%,#fff7ed);box-shadow:0 0 18px 4px rgba(251,146,60,.9),0 0 44px 12px rgba(249,115,22,.5);
+ animation:glTravel 1.7s cubic-bezier(.45,.05,.35,1) infinite}
+@keyframes glTravel{0%{left:0;opacity:.25}14%{opacity:1}86%{opacity:1}100%{left:66%;opacity:.25}}
+@keyframes glPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+.gl-sub{margin-top:10px;font-size:12.5px;color:#475569}
+.gl-reflect{position:absolute;left:8%;right:8%;bottom:-15px;height:12px;border-radius:50%;pointer-events:none;
+ background:radial-gradient(ellipse at center,rgba(251,146,60,.75),rgba(249,115,22,.28) 45%,transparent 72%);filter:blur(6px);
+ animation:glReflect 1.7s ease-in-out infinite}
+@keyframes glReflect{0%,100%{opacity:.45;transform:scaleX(.72)}50%{opacity:1;transform:scaleX(1)}}
+#glass-load-root{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:22px;pointer-events:none;
+ background:rgba(248,250,252,.34);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:glIn .25s ease both}
+#glass-load-root .glass-load{width:min(420px,100%);margin:0}
+@keyframes glIn{from{opacity:0}to{opacity:1}}
+.fixer-msg .glass-load{margin:2px 0 10px;padding:13px 14px 12px}
+@media(max-width:430px){.glass-load{padding:14px 14px 13px}.gl-label{font-size:14.5px}}
+@media(prefers-reduced-motion:reduce){.gl-pill,.gl-track i,.gl-reflect,#glass-load-root{animation:none!important}.gl-pill{left:33%}}
 </style>
 </head>
 <body>
@@ -1817,6 +1849,13 @@ function tourById(id){return db.tournaments.find(t=>t.id===id)||null}
 function currentTour(){return tourById(ui.currentTid)||myTournaments()[0]||null}
 function planActive(u){return u&&u.plan&&u.plan!=="free"&&(!u.planUntil||u.planUntil>Date.now())}
 function toast(msg){const r=document.getElementById("toast-root");r.innerHTML='<div class="toast">'+esc(msg)+"</div>";clearTimeout(toast._t);toast._t=setTimeout(()=>r.innerHTML="",3400)}
+/* Glass glow loading: frosted panel + dark track + warm light pill (see CSS).
+   Determinate: fill width = real OCR progress, glowing head travels with it.
+   Indeterminate: pill loops start->end. Never blocks the work itself. */
+function glassLoadHTML(label,id,sub,pct,indet){return '<div class="glass-load" role="status" aria-live="polite"><div class="gl-label">'+esc(label)+'</div><div class="gl-track">'+(indet?'<span class="gl-pill"></span>':'<i '+(id?'id="'+id+'" ':"")+'style="width:'+(pct||18)+'%"></i>')+"</div>"+(sub?'<div class="gl-sub">'+esc(sub)+"</div>":"")+'<div class="gl-reflect"></div></div>'}
+function showGlassLoad(label,sub){hideGlassLoad();const d=document.createElement("div");d.id="glass-load-root";d.innerHTML=glassLoadHTML(label,"glass-bar",sub,18,true);document.body.appendChild(d)}
+function setGlassLoad(pct,label){const b=document.getElementById("glass-bar");if(b){b.outerHTML='<i id="glass-bar" style="width:'+Math.max(4,Math.min(100,pct))+'%"></i>'}const l=document.querySelector("#glass-load-root .gl-label");if(l&&label)l.textContent=label}
+function hideGlassLoad(){const d=document.getElementById("glass-load-root");if(d)d.remove()}
 function logoMark(cls){return mexLogoImg(cls||"mark")}
 function initials(name){return esc((name||"M").trim().split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase()||"M")}
 function fmtDate(ts){try{return new Date(ts).toLocaleString()}catch(e){return ""}}
@@ -2428,7 +2467,7 @@ function scanHTML(t){
   +(t.teams.length?"":'<div class="flagbox">💡 <b>টিম তালিকা</b> না থাকলেও সমস্যা নেই স্যার — স্ক্রিনশটের খেলোয়াড়ের নাম দিয়েই টিম অটো তৈরি হয়ে পয়েন্ট টেবিল হবে, পরে আসল নামে বদলানো যাবে। চাইলে আগে টিম তালিকা বসাতে পারেন: <button class="btn primary small" data-act="open-teams" data-id="'+t.id+'">👥 Team List</button></div>')
   +'<div class="grid two">'+slot(0)+slot(1)+"</div>"
   +(ui.scanMsg?'<p class="mut">'+esc(ui.scanMsg)+"</p>":"")
-  +(ui.scanBusy?'<div class="progress"><i id="scan-bar" style="width:15%"></i></div><p class="meta">স্ক্যান চলছে স্যার, একটু অপেক্ষা করুন...</p>':"")
+  +(ui.scanBusy?glassLoadHTML("স্ক্যান হচ্ছে স্যার","scan-bar","একটু অপেক্ষা করুন বস",15):"")
   +((ui.scanShots[0]||ui.scanShots[1])&&!ui.scanBusy?'<button class="btn primary" data-act="run-scan" style="margin-top:12px">🔍 2 স্ক্রিনশট Scan + Verify</button>':"")
   +review+"</div>";
 }
@@ -2949,7 +2988,7 @@ function magicStepHTML(){
     return '<div class="magic-step card"><h3 style="margin-top:0">🔍 এআই স্ক্যান চলছে স্যার...</h3>'
     +'<div class="grid two">'
     +m.shots.map((s,i)=>'<div class="magic-scanbox"><img src="'+s+'" alt="স্ক্রিনশট '+(i+1)+'"><div class="magic-laser"></div></div>').join("")
-    +'</div><div class="progress" style="margin-top:14px"><i id="magic-bar" style="width:18%"></i></div>'
+    +'</div>'+glassLoadHTML("এআই স্ক্যান হচ্ছে","magic-bar",null,18)
     +'<p class="meta" id="magic-scan-msg">2 স্ক্রিনশট মিলিয়ে র‍্যাংক ১–১২ সাজাচ্ছি, টিম তালিকা যাচাই করছি, ভুল থাকলে নিজেই ঠিক করছি স্যার ✨</p></div>';
   }
   if(m.step==="review"){
@@ -3583,7 +3622,7 @@ function fixerRenderChat(){
 function fixerAsk(q){
   const text=String(q||"").trim();if(!text)return;
   fixerMsgs.push({who:"me",html:esc(text)});
-  fixerMsgs.push({who:"ai",html:'<span class="fixer-thinking"><i></i><i></i><i></i></span> ভাবছি স্যার...'});
+  fixerMsgs.push({who:"ai",html:glassLoadHTML("ভাবছি স্যার",null,"এআই উত্তর তৈরি হচ্ছে বস",null,true)});
   fixerRenderChat();
   setTimeout(()=>{
     const r=fixerAnswer(text);
@@ -3897,7 +3936,7 @@ function playerShotHTML(){
       +'<label class="filebtn" style="margin-top:8px">🖼️ '+(pshot.shots[i]?"আবার আপলোড":"আপলোড করুন")
       +'<input type="file" accept="image/*" class="hidden ps-file" data-match="'+(i+1)+'"></label></div>').join("")
     +"</div>"
-    +(pshot.busy?'<div class="progress" style="margin-top:14px"><i id="scan-bar" style="width:18%"></i></div><p class="meta">🔍 এআই স্ক্যান চলছে স্যার — অবস্থান, ম্যাপ আর কিল পড়ছি...</p>':"")
+    +(pshot.busy?glassLoadHTML("স্ক্যান হচ্ছে স্যার","scan-bar","অবস্থান, ম্যাপ আর কিল পড়ছি বস",18):"")
     +'<button class="btn primary" data-act="pshot-scan" style="margin-top:14px"'+(pshot.busy?" disabled":"")+">🔍 স্ক্যান করে রিভিউ দেখুন স্যার</button>"
     +'<button class="btn ghost" data-act="pshot-back" style="margin-top:10px">← সেটআপে ফিরুন</button></div>'
     +(t.matches.length?'<div class="card ps-step" style="margin-top:14px"><h3 style="margin-top:0">🏆 এখনকার পয়েন্ট টেবিল</h3>'+pshotStandingsHTML(t)+"</div>":"");
@@ -4062,9 +4101,9 @@ document.addEventListener("click",async e=>{
     case "more-save":{const t=tourById(id);t.settings.sort=document.getElementById("more-sort").value;t.rules.cr=Number(document.getElementById("more-cr").value)||60;saveDB();render();toast("সাজানো + CR সেভ হয়েছে স্যার");break}
     case "table-info":infoBox("ডিজাইনের তথ্য","<p><b>টেমপ্লেট:</b> "+(ui.tableTemplate+1)+" / "+TABLE_TEMPLATES+"<br><b>থিম:</b> "+THEMES[ui.tableColor].name+"<br><b>Size:</b> 1080 × 1350 PNG (poster ratio)<br><b>Columns:</b> Rank, Team Name, Wins, Match, Place, Kill, Total</p><p>★ chinno mane Champion Rush threshold par hoyeche. Free poster-e MEX footer thake, Premium/Custom-e thake na.</p>");break;
     case "download-table":{const t=tableTour();const cf=document.getElementById("custom-footer");if(cf)ui.customFooter=cf.value;
-      gateMode(ui.tableMode,async()=>{render();await new Promise(r=>setTimeout(r,60));const c=document.getElementById("table-canvas");await canvasPNG(c,"mex-standings-"+t.name.replace(/\s+/g,"-").toLowerCase()+".png");toast("পোস্টার ডাউনলোড হয়েছে স্যার 🎉")});break}
+      gateMode(ui.tableMode,async()=>{showGlassLoad("পোস্টার তৈরি হচ্ছে","একটু অপেক্ষা করুন স্যার");try{render();await new Promise(r=>setTimeout(r,60));const c=document.getElementById("table-canvas");await canvasPNG(c,"mex-standings-"+t.name.replace(/\s+/g,"-").toLowerCase()+".png");toast("পোস্টার ডাউনলোড হয়েছে স্যার 🎉")}finally{hideGlassLoad()}});break}
     case "share-table":{const t=tableTour();const cf=document.getElementById("custom-footer");if(cf)ui.customFooter=cf.value;
-      gateMode(ui.tableMode,async()=>{render();await new Promise(r=>setTimeout(r,60));await shareCanvas(document.getElementById("table-canvas"),"mex-standings.png",t.name+" Standings")});break}
+      gateMode(ui.tableMode,async()=>{showGlassLoad("পোস্টার তৈরি হচ্ছে","শেয়ারের জন্য সাজাচ্ছি স্যার");try{render();await new Promise(r=>setTimeout(r,60));await shareCanvas(document.getElementById("table-canvas"),"mex-standings.png",t.name+" Standings")}finally{hideGlassLoad()}});break}
     case "pay-download":{const mode=el.dataset.mode;const price=db.owner.prices[mode];
       if(price==null)return toast("মালিক দাম বসাননি স্যার");
       if((Number(u.balance)||0)<price)return toast("ব্যালেন্স কম স্যার — আগে ব্যালেন্স যোগ করুন");
@@ -4077,10 +4116,10 @@ document.addEventListener("click",async e=>{
     case "gen-color":ui.genColor=Number(el.dataset.i);render();break;
     case "gen-bg-clear":ui.genBg=null;render();break;
     case "cert-rank":ui.certRank=Number(el.dataset.rank);render();break;
-    case "download-gen":{const t=genTour();await canvasPNG(document.getElementById("gen-canvas"),"mex-"+ui.genType+"-design"+(ui.genDesign+1)+".png");toast("পোস্টার ডাউনলোড হয়েছে স্যার 🎉");break}
-    case "share-gen":await shareCanvas(document.getElementById("gen-canvas"),"mex-"+ui.genType+".png","MEX Tanim Esports");break;
+    case "download-gen":{const t=genTour();showGlassLoad("পোস্টার তৈরি হচ্ছে","একটু অপেক্ষা করুন স্যার");try{await canvasPNG(document.getElementById("gen-canvas"),"mex-"+ui.genType+"-design"+(ui.genDesign+1)+".png");toast("পোস্টার ডাউনলোড হয়েছে স্যার 🎉")}finally{hideGlassLoad()}break}
+    case "share-gen":showGlassLoad("পোস্টার তৈরি হচ্ছে","শেয়ারের জন্য সাজাচ্ছি স্যার");try{await shareCanvas(document.getElementById("gen-canvas"),"mex-"+ui.genType+".png","MEX Tanim Esports")}finally{hideGlassLoad()}break;
     case "download-certs-all":{const t=genTour();const c=document.createElement("canvas");
-      for(let r=1;r<=5;r++){drawPoster(c,genPosterOpts(t,r));await new Promise(res=>setTimeout(res,120));await canvasPNG(c,"mex-certificate-rank"+r+".png");await new Promise(res=>setTimeout(res,350))}
+      showGlassLoad("সার্টিফিকেট তৈরি হচ্ছে","১ থেকে ৫ নম্বর সাজাচ্ছি স্যার");try{for(let r=1;r<=5;r++){setGlassLoad(r*20,"সার্টিফিকেট তৈরি হচ্ছে — "+r+"/৫");drawPoster(c,genPosterOpts(t,r));await new Promise(res=>setTimeout(res,120));await canvasPNG(c,"mex-certificate-rank"+r+".png");await new Promise(res=>setTimeout(res,350))}}finally{hideGlassLoad()}
       toast("৫টি সার্টিফিকেট ডাউনলোড হয়েছে স্যার 🏅");break}
     case "amt-chip":walletAmt=Number(el.dataset.amt);render();break;
     case "wallet-method":walletMethod=el.dataset.m;render();break;
