@@ -5413,7 +5413,7 @@ document.addEventListener("pointerup",function(e){
   if(!gest||e.pointerId!==gest.id)return;
   var dx=e.clientX-gest.x,dy=e.clientY-gest.y;
   /* a tap (no swipe, no drag) on a clickable = click sound only, at the tap */
-  if(!gest.swiped&&gest.el&&Math.abs(dx)<12&&Math.abs(dy)<12&&Date.now()-gest.t<800){if(gest.el.closest("nav,[data-act='nav']"))swipeSnd();else clickSnd();}
+  if(!gest.swiped&&gest.el&&Math.abs(dx)<12&&Math.abs(dy)<12&&Date.now()-gest.t<800){if(document.body.classList.contains("guide-open")){}else if(gest.el.closest("nav,[data-act='nav']"))swipeSnd();else clickSnd();}
   gest=null;
 },true);
 document.addEventListener("pointercancel",function(){gest=null;},true);
@@ -5421,7 +5421,7 @@ document.addEventListener("pointercancel",function(){gest=null;},true);
    Pointer clicks already sounded on pointerup; a click right after a swipe
    is suppressed so a swipe never also makes the click sound. */
 document.addEventListener("click",function(e){
-  if(e.detail===0&&Date.now()-lastSwipeAt>500&&e.target.closest("button,a,.card,[data-act]")){if(e.target.closest("nav,[data-act='nav']"))swipeSnd();else clickSnd();}
+  if(e.detail===0&&Date.now()-lastSwipeAt>500&&e.target.closest("button,a,.card,[data-act]")){if(document.body.classList.contains("guide-open")){}else if(e.target.closest("nav,[data-act='nav']"))swipeSnd();else clickSnd();}
   if(Date.now()-lastSwipeAt>500&&e.target.closest("nav,[data-act='nav'],.tabbar,.bottomnav")){
     window.scrollTo(0,0);
     var m=document.querySelector(".wrap,.main")||document.body;
@@ -6212,13 +6212,13 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
   var target=Math.max(0,Math.min(maxPos,getPos()+delta));
   if(Math.abs(target-getPos())<2){done(0);return}
   setPos(target);
-  var last=getPos(),stable=0,t0=Date.now();
+  var last=getPos(),stable=0,t0=Date.now(),moved=false;
   (function poll(){
    if(!overlay){done(1);return}
    var now=getPos();
-   if(Math.abs(now-last)<0.6)stable++;else stable=0;
+   if(Math.abs(now-last)>=0.6){moved=true;stable=0}else if(moved||Date.now()-t0>420)stable++;
    last=now;
-   if(stable>=2||Date.now()-t0>950){done(1);return}
+    if((stable>=3&&Math.abs(now-target)<2)||Date.now()-t0>1150){done(1);return}
    setTimeout(poll,50);
   })();
  }
@@ -6253,34 +6253,35 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
    if(!overlay)return;var end=overlay.querySelector('.mg-end');if(!end)return;
    end.classList.toggle('mg-end-low',y>window.innerHeight*0.60);
   }
-  function cursorTo(el,clickIt){
-  if(!el||!overlay)return;var tok=actToken;
-  clearHL();el.classList.add('mg-real-hl');
-  var cur=overlay.querySelector('.mg-cursor');if(!cur)return;
-  /* move cursor concurrently toward the predicted final centre so the
-     click lands inside the same voice segment, not after it */
-  var r0=el.getBoundingClientRect(),d0=guideDelta(el),z=guideSafeZone();
-  var px=Math.min(window.innerWidth-34,Math.max(6,r0.left+r0.width/2-4));
-  var py=Math.max(z.top,Math.min(z.bottom-24,r0.top-d0+Math.min(r0.height/2,z.height/2)-4));
-  cur.style.left=px+'px';cur.style.top=py+'px';
-  guideBring(el,function(){
-   if(!overlay||tok!==actToken)return;
-   var r=el.getBoundingClientRect(),zz=guideSafeZone();
-   var x=Math.min(window.innerWidth-34,Math.max(6,r.left+r.width/2-4));
-   var y=Math.max(zz.top,Math.min(zz.bottom-24,r.top+Math.min(r.height/2,zz.height/2)-4));
-   cur.style.left=x+'px';cur.style.top=y+'px';guideEndLow(y+4);
-    var zoomable=el.matches&&el.matches('button,summary,input,textarea,select,.fixer-act,.fixer-cat-item,.fixer-fab,.support-fab');
-    if(zoomable){el.classList.add('mg-zoom-target');setTimeout(function(){el.classList.remove('mg-zoom-target')},950);}
-    setTimeout(function(){
+   function cursorTo(el,clickIt){
+   if(!el||!overlay)return;var tok=actToken;
+   clearHL();el.classList.add('mg-real-hl');
+   var cur=overlay.querySelector('.mg-cursor');if(!cur)return;
+   function point(){var r=el.getBoundingClientRect(),z=guideSafeZone();
+    var top=Math.max(r.top,z.top),bot=Math.min(r.bottom,z.bottom);
+    if(bot<=top){top=r.top;bot=r.bottom}
+    return{x:r.left+r.width/2,y:(top+bot)/2};}
+   var p0=point();cur.style.left=(p0.x-4)+'px';cur.style.top=(p0.y-2)+'px';
+   guideBring(el,function(){
     if(!overlay||tok!==actToken)return;
-    cur.classList.remove('click');void cur.offsetWidth;cur.classList.add('click');
-    var rip=document.createElement('div');rip.className='mg-ripple';
-    rip.style.left=(x+8)+'px';rip.style.top=(y+6)+'px';overlay.appendChild(rip);
-    setTimeout(function(){rip.remove()},650);
-    if(clickIt){try{el.click()}catch(e){}}
-   },240);
-  });
- }
+    var zoomable=el.matches&&el.matches('button,summary,input,textarea,select,.fixer-act,.fixer-cat-item,.fixer-fab,.support-fab');
+    if(zoomable){el.classList.add('mg-zoom-target');setTimeout(function(){el.classList.remove('mg-zoom-target')},1050);}
+    var t0=Date.now(),stable=0;
+    (function settle(){
+     if(!overlay||tok!==actToken)return;
+     var p=point();cur.style.left=(p.x-4)+'px';cur.style.top=(p.y-2)+'px';guideEndLow(p.y);
+     var cr=cur.getBoundingClientRect(),dx=Math.abs((cr.left+4)-p.x),dy=Math.abs((cr.top+2)-p.y);
+     if(dx<2&&dy<2)stable++;else stable=0;
+     if(stable<2&&Date.now()-t0<800){requestAnimationFrame(settle);return}
+     var fp=point();cur.style.left=(fp.x-4)+'px';cur.style.top=(fp.y-2)+'px';
+     cur.classList.remove('click');void cur.offsetWidth;cur.classList.add('click');
+     var rip=document.createElement('div');rip.className='mg-ripple';
+     rip.style.left=fp.x+'px';rip.style.top=fp.y+'px';overlay.appendChild(rip);
+     setTimeout(function(){rip.remove()},650);
+     if(clickIt){try{el.click()}catch(e){}}
+    })();
+   });
+  }
  function typeInto(el,text){
   if(!el)return;var tok=actToken,i=0;
   clearInterval(typeTimer);guideLockInput(el);try{el.blur()}catch(e){}
@@ -6302,9 +6303,9 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
      3 laptop floating cards, 4 robot dashboard. Theme white/mint/green,
      no orange/black copy, no watermark/logo. Matched segment returns
      to the real website click; fallback never scrolls the page. */
-  var MG_UNMATCHED=[1,2,3,23]; /* welcome mobile-logo once + one light unmatched; never main practical work */
+  var MG_UNMATCHED=[1,2,3,4,5,23,27,28,29,30,60,63,64]; /* restored mobile animation, speech-matched unmatched only; practical steps stay real */
   function mgFallbackHTML(step){
-   var v=MG_UNMATCHED.indexOf(step); if(v<0)v=step; v=((v%4)+4)%4;
+   var v=((step%4)+4)%4;
    var label=(typeof SHORT!=='undefined'&&SHORT[step-1])?SHORT[step-1]:'AI অটোমেটিক';
    var head='<div class="mg-ai-head"><b>🤖 AI অটোমেটিক পয়েন্ট টেবিল</b><span>'+esc(label)+'</span></div>';
    if(step>=1&&step<=3)return '<div class="mg-ai-card mg-welcome-card" data-variant="welcome">'+head+'<div class="mg-ai-scene"><div class="mg-ai-base"></div><div class="mg-ai-phone mg-welcome-phone"><img class="mg-welcome-logo" src="'+LOGO+'" alt="MEX Tanim Esports logo"><b>স্বাগতম স্যার</b><span>আমি জেসিকা</span></div></div></div>';
@@ -6328,7 +6329,12 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
    if(!overlay)return false;
    var box=overlay.querySelector('.mg-ai-fallback'); if(!box)return false;
    clearHL();
-   box.innerHTML=mgFallbackHTML(step);
+   var variant=(step>=1&&step<=3)?'welcome':String(((step%4)+4)%4);
+   var curCard=box.querySelector('.mg-ai-card');
+   if(box.classList.contains('on')&&curCard&&curCard.getAttribute('data-variant')===variant){
+    var lbl=box.querySelector('.mg-ai-head span');
+    if(lbl&&typeof SHORT!=='undefined'&&SHORT[step-1])lbl.textContent=SHORT[step-1];
+   }else box.innerHTML=mgFallbackHTML(step);
    box.classList.add('on'); box.setAttribute('data-step',step);guideEndLow(0);
    var cur=overlay.querySelector('.mg-cursor'); if(cur)cur.style.opacity='0';
    return true;
@@ -6547,11 +6553,13 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
    overlay.querySelector('.mg-tapgate').addEventListener('pointerdown',function(e){e.stopPropagation();e.preventDefault();voiceOn=true;tryPlay()});
    /* first tap anywhere (except close/end) unlocks sound; capture so
       the same tap cannot then toggle mute off */
+   if(!window.__mgDocListeners){window.__mgDocListeners=1;
    document.addEventListener('pointerdown',unlockFromTap,true);
    document.addEventListener('touchend',unlockFromTap,true);
-   document.addEventListener('keydown',unlockFromTap,true);
-    document.addEventListener('focusin',function(e){if(overlay&&e.target&&e.target.matches&&e.target.matches('input,textarea,select,[contenteditable]')){guideLockInput(e.target);e.target.blur();}},true);
-    document.addEventListener('pointerdown',function(e){if(overlay&&e.target&&e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();guideLockAll();}},true);
+   document.addEventListener('keydown',unlockFromTap,true);}
+   if(!window.__mgLockListeners){window.__mgLockListeners=1;
+   document.addEventListener('focusin',function(e){if(overlay&&e.target&&e.target.matches&&e.target.matches('input,textarea,select,[contenteditable]')){guideLockInput(e.target);e.target.blur();}},true);
+    document.addEventListener('pointerdown',function(e){if(overlay&&e.target&&e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();guideLockAll();}},true);}
    tryPlay(); /* autoplay attempt; if browser blocks, clear tap gate shows */
  }
  document.addEventListener('visibilitychange',function(){
@@ -6993,5 +7001,20 @@ body.guide-open input,body.guide-open textarea,body.guide-open select{caret-colo
 </style>
 <!-- mex-saved-gmail-auto-login mex-opening-original-hands-677309c mex-music-saved-home-zero mex-music-hard-stop-opening-end mex-magic-no-blink mex-music-low-volume-mute-phase-only mex-guide-overhaul-keyboard-controls-zoom-fallback-music -->
 
+<style id="mex-guide-final-audit">
+/* Premium smooth logo: gentle 3D rotate + scale + glow on transparent logo itself, no layer/badge */
+.mg-welcome-phone{perspective:700px}
+.mg-welcome-logo{background:transparent!important;border:0!important;box-shadow:none!important;will-change:transform,filter;animation:mgLogoPremium 3.2s cubic-bezier(.45,0,.25,1) infinite alternate!important}
+@keyframes mgLogoPremium{0%{opacity:.92;transform:rotateY(-20deg) rotate(-4deg) scale(.94);filter:drop-shadow(0 10px 18px rgba(35,83,71,.28))}50%{opacity:1;transform:rotateY(0deg) rotate(0deg) scale(1.05);filter:drop-shadow(0 14px 26px rgba(87,181,43,.45))}100%{opacity:.96;transform:rotateY(20deg) rotate(4deg) scale(.98);filter:drop-shadow(0 10px 18px rgba(35,83,71,.30))}}
+/* Cursor tip = exact centre; click squash around tip, faster smooth travel */
+.mex-guide .mg-cursor{transform-origin:4px 2px;transition:left .5s cubic-bezier(.3,1,.3,1),top .5s cubic-bezier(.3,1,.3,1)}
+body.guide-open .mg-zoom-target{transform-origin:center center!important}
+/* Restored mobile animation: opaque separate page, home never behind, panel space kept */
+.mex-guide .mg-ai-fallback.on{inset:0!important;left:0!important;top:0!important;transform:none!important;width:auto!important;height:auto!important;min-height:0!important;padding:18px 14px calc(118px + env(safe-area-inset-bottom))!important;box-sizing:border-box;background:linear-gradient(160deg,#ffffff 0%,#f2f9ec 55%,#dff0d2 100%)!important;animation:mgAiPageIn .45s cubic-bezier(.2,1,.3,1) both!important}
+@keyframes mgAiPageIn{from{opacity:0}to{opacity:1}}
+.mex-guide .mg-ai-card{width:min(370px,94vw);height:min(500px,100%);margin:auto}
+@media(max-height:700px){.mex-guide .mg-ai-fallback.on{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}.mex-guide .mg-ai-card{height:100%}}
+</style>
+<!-- mex-guide-final-audit logo-rotate exact-centre-click mobile-fallback-restored no-guide-sfx -->
 </body>
 </html>
