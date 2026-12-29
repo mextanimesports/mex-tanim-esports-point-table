@@ -2567,30 +2567,18 @@ function calculateHTML(){
     +'<details><summary class="meta" style="cursor:pointer">খেলোয়াড়ের কিল</summary>'+pk+'</details></td>'
     +'<td><select class="num sc-place" data-team="'+team.id+'">'+opts+'</select></td>'
     +'<td><input class="num sc-kill" data-team="'+team.id+'" type="number" min="0" value="'+k+'"></td>'
-    +'<td id="pp-'+team.id+'">'+pp+'</td><td id="kp-'+team.id+'">'+kp+'</td>'
+    +'<span hidden id="pp-'+team.id+'">'+pp+'</span><span hidden id="kp-'+team.id+'">'+kp+'</span>'
     +'<td><b id="tot-'+team.id+'">'+(pp+kp)+"</b></td></tr>";
   }).join("");
   const champ=rows.find(r=>r.champion);
-  return '<h2 class="page">🧮 Calculate</h2><p class="mut" style="margin-top:0">Placement + Kill = Total</p>'
-  +'<div class="card calc-setup"><div class="grid two"><div class="f"><label class="lbl">টুর্নামেন্ট</label><select class="inp" id="calc-tour-sel">'+tours.map(x=>'<option value="'+x.id+'"'+(x.id===t.id?" selected":"")+">"+esc(x.name)+"</option>").join("")+'</select></div>'
-  +'<div class="f"><label class="lbl">ম্যাচ নম্বর</label><input class="inp" id="calc-match-num" type="number" min="1" value="'+ui.calcMatch+'"></div></div>'
-  +'<div class="grid two"><div class="f"><label class="lbl">ম্যাপ</label><select class="inp" id="calc-map">'+MAPS.map(m=>'<option'+(m===ui.calcMap?" selected":"")+">"+m+"</option>").join("")+'</select></div>'
-  +'<div class="f"><label class="lbl">ফরম্যাট</label><div style="padding-top:8px"><span class="chip '+(t.format==="cr"?"gold":"")+'">'+(t.format==="cr"?"👑 Champion Rush • "+(rules.cr||60)+" পয়েন্ট • "+(t.matchCount||6)+" ম্যাপ "+esc(t.mapRotation||"B/P/K/N/S/R"):"সাধারণ")+'</span>'
-  +(champ?'<span class="chip gold">🏆 চ্যাম্পিয়ন: '+esc(dn(champ.team))+(champ.championFallback?" (সার্বিক পয়েন্টে)":" (ম্যাচ "+champ.championMatch+" Booyah)")+"</span>":"")+"</div></div></div>"
-  +'<div class="seg"><button data-act="calc-mode" data-mode="scan" class="'+(ui.calcMode==="scan"?"on":"")+'">📸 এআই স্ক্যান (২ স্ক্রিনশট)</button><button data-act="calc-mode" data-mode="manual" class="'+(ui.calcMode==="manual"?"on":"")+'">✍️ ম্যানুয়াল এন্ট্রি</button></div>'
-  +'<div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn ghost small" data-act="open-setup" data-id="'+t.id+'">⚙️ হিসাব সেটআপ</button>'
-  +'<button class="btn ghost small" data-act="open-teams" data-id="'+t.id+'">👥 টিম ('+t.teams.length+'/12)</button>'
-  +'<button class="btn ghost small" data-act="rules-editor" data-id="'+t.id+'">⚙️ পয়েন্টের নিয়ম</button>'
-  +'<button class="btn ghost small" data-act="nav" data-view="tables">🏆 টেবিল</button></div></div>'
-  +(ui.calcMode==="scan"?scanHTML(t):"")
-  +'<div class="card scorecard-card"><div class="row between"><h3 style="margin:0">Match '+ui.calcMatch+' • '+esc(ui.calcMap)+' স্কোরকার্ড</h3><span class="chip gold">'+(existing?"সেভ করা ম্যাচ — সম্পাদনা করে আবার সেভ করুন":"নতুন ম্যাচ")+"</span></div>"
-  +(t.teams.length?'<div class="tbl-scroll"><table class="data-tbl score-tbl"><tr><th class="l">টিম</th><th>অবস্থান</th><th>কিল</th><th>প্লেস পয়েন্ট</th><th>কিল পয়েন্ট</th><th>মোট</th></tr>'+scoreRows+"</table></div>"
-    :'<div class="empty"><span class="big">👥</span>টিম তালিকা না থাকলেও সমস্যা নেই স্যার — ২টি স্ক্রিনশট স্ক্যান করলেই খেলোয়াড়ের নাম দিয়ে টিম তৈরি হয়ে পয়েন্ট টেবিল বনবে।<br><br><button class="btn primary" data-act="open-teams" data-id="'+t.id+'" style="width:auto">👥 Team List / টিম</button></div>')
-  +'<div class="row" style="margin-top:14px"><button class="btn ghost" data-act="nav" data-view="home">← পেছনে</button>'
-  +'<button class="btn primary" data-act="save-match">💾 Save Match</button>'
-  +'<button class="btn alt" data-act="next-match" style="background:#ffffff;color:#111827;border-color:var(--line)">পরের ম্যাচ →</button></div>'
-  +'<div style="margin-top:12px">'+manualBtnHTML(t.id)+'</div></div>'
-  +'<div class="card"><h3 style="margin-top:0">📊 পয়েন্ট টেবিল</h3>'+standingsTableHTML(rows,t)+"</div>";
+  const step=(n,title,sub,body)=>'<section class="calc-step"><div class="step-head"><span class="step-no">'+n+'</span><span><b>'+title+'</b><small>'+sub+'</small></span></div>'+body+'</section>';
+  return '<h2 class="page">🧮 Calculate</h2><p class="mut" style="margin-top:0">৫ ধাপ · সিরিয়ালি করুন</p><div class="calc-flow">'
+  +step(1,"টুর্নামেন্ট","নাম · ম্যাচ · ম্যাপ",'<div class="grid two"><div class="f"><label class="lbl">টুর্নামেন্টের নাম</label><select class="inp" id="calc-tour-sel">'+tours.map(x=>'<option value="'+x.id+'"'+(x.id===t.id?" selected":"")+">"+esc(x.name)+"</option>").join("")+'</select></div><div class="f"><label class="lbl">ম্যাচ</label><input class="inp" id="calc-match-num" type="number" min="1" value="'+ui.calcMatch+'"></div></div><div class="f"><label class="lbl">ম্যাপ</label><select class="inp" id="calc-map">'+MAPS.map(m=>'<option'+(m===ui.calcMap?" selected":"")+">"+m+"</option>").join("")+'</select></div><span class="chip">'+(t.format==="cr"?"👑 Champion Rush · "+(t.matchCount||6)+" ম্যাচ":"🏟️ Scrim · "+(t.matchCount||3)+" ম্যাচ")+'</span>'+(champ?'<span class="chip gold">🏆 '+esc(dn(champ.team))+'</span>':""))
+  +step(2,"টিম লিস্ট",t.teams.length+"/12 টিম",'<div class="team-pills">'+(t.teams.length?t.teams.map((x,i)=>'<span>'+(i+1)+'. '+esc(dn(x))+'</span>').join(""):'<span>টিম নেই</span>')+'</div><button class="btn primary" data-act="open-teams" data-id="'+t.id+'">👥 টিম লিস্ট দিন / ঠিক করুন</button>')
+  +step(3,"স্ক্রিনশট সাবমিট","প্রতি ম্যাচে ২টি",scanHTML(t)+(t.teams.length?'<div class="score-mini"><h3>Match '+ui.calcMatch+' · '+esc(ui.calcMap)+'</h3><div class="tbl-scroll"><table class="data-tbl score-tbl"><tr><th class="l">টিম</th><th>অবস্থান</th><th>কিল</th><th>মোট</th></tr>'+scoreRows+"</table></div></div>":"")+'<div class="row calc-actions"><button class="btn primary" data-act="save-match">💾 Save Match</button><button class="btn alt" data-act="next-match">পরের ম্যাচ →</button></div>')
+  +step(4,"PT ডিজাইন","থিম · পোস্টার",'<button class="btn primary" data-act="nav" data-view="tables">🎨 ডিজাইন বাছুন</button>')
+  +step(5,"Final PT","স্ট্যান্ডিং",standingsTableHTML(rows,t)+'<button class="btn primary" data-act="nav" data-view="tables" style="margin-top:12px">🏆 Final PT / Download</button>')
+  +'</div>';
 }
 function standingsTableHTML(rows,t){
   if(!rows.length)return '<div class="empty">টিম যোগ করলেই পয়েন্ট টেবিল দেখাবে স্যার।</div>';
@@ -2715,8 +2703,8 @@ function scanHTML(t){
     +(ui.scanShots[i]?'<div style="margin-top:10px"><img class="scan-img" src="'+ui.scanShots[i]+'" alt="ম্যাচের স্ক্রিনশট '+(i+1)+'"></div><div class="meta">স্ক্রিনশট '+(i+1)+' তৈরি ✓</div>'
       :'<div class="meta" style="margin-top:8px">র‍্যাংক '+(i===0?"1–5 + 7–12":"1–11")+' দেখা যায় এমন স্ক্রিনশট দিন</div>')
     +"</div>";
-  return '<div class="card"><h3 style="margin-top:0">📸 এআই স্ক্যান — ম্যাচ '+ui.calcMatch+' ('+esc(ui.calcMap)+')</h3>'
-  +'<p class="mut">প্রতি ম্যাচে <b>২টি স্ক্রিনশট</b> আপলোড করুন স্যার। দুটি স্ক্রিনশট মিলিয়ে একই তথ্য বাদ দিয়ে র‍্যাংক ১–১২ সাজানো হবে, তারপর টিম তালিকার খেলোয়াড়ের নাম দিয়ে যাচাই হবে। ফ্রি ব্রাউজার-ভিত্তিক স্ক্যান (Tesseract), ইঞ্জিন লোড হতে ইন্টারনেট লাগবে। স্ক্যান কখনো অটো-সেভ হয় না।</p>'
+  return '<div class="scan-box"><h3 style="margin-top:0">📸 স্ক্রিনশট — ম্যাচ '+ui.calcMatch+' ('+esc(ui.calcMap)+')</h3>'
+  +'<p class="mut">২টি স্ক্রিনশট দিন · অটো যাচাই হবে</p>'
   +(t.teams.length?"":'<div class="flagbox">💡 <b>টিম তালিকা</b> না থাকলেও সমস্যা নেই স্যার — স্ক্রিনশটের খেলোয়াড়ের নাম দিয়েই টিম অটো তৈরি হয়ে পয়েন্ট টেবিল হবে, পরে আসল নামে বদলানো যাবে। চাইলে আগে টিম তালিকা বসাতে পারেন: <button class="btn primary small" data-act="open-teams" data-id="'+t.id+'">👥 Team List</button></div>')
   +'<div class="grid two">'+slot(0)+slot(1)+"</div>"
   +(ui.scanMsg?'<p class="mut">'+esc(ui.scanMsg)+"</p>":"")
@@ -3321,7 +3309,7 @@ function magicStepHTML(){
     +(m.msg?'<p class="meta">'+esc(m.msg)+"</p>":"")
     +((m.corrections.length||m.warnings.length)?'<div class="flagbox">🤖 <b>এআই নিজে ভুল ঠিক করেছে:</b>'
       +m.corrections.map(c=>"<br>✓ "+esc(c)).join("")
-      +m.warnings.map(w=>"<br>⚠️ "+esc(w)).join("")+"</div>"
+      +m.warnings.map(w=>"<br>⚠️ "+esc(w)).join("")+"</div>":"")
     +'<div class="tbl-scroll"><table class="data-tbl review-tbl magic-review-tbl"><tr><th>অবস্থান</th><th class="l">টিম</th><th>প্লেসমেন্ট</th><th>কিল</th><th>মোট</th></tr>'
     +rows.map((row,i)=>{
       const opts='<option value="">⚠️ টিম নির্বাচন করুন</option>'
@@ -5422,6 +5410,16 @@ body.guide-open .modal-bg,body.guide-open .magic-bg{padding-bottom:158px!importa
 .poster-stage{margin:12px 0}.poster-stage canvas{border-radius:24px!important}
 .table-tools{border-radius:28px!important}.swatches .sw{border-radius:999px!important}.pill-file{border-radius:999px!important}
 @media(max-width:640px){.qa-item{width:66px}.qa-ic{width:52px;height:52px}.support-banner{padding-right:62px}.sb-tx b{font-size:14.5px}}
+
+/* calculate serial steps */
+.calc-flow{display:flex;flex-direction:column;gap:14px}
+.calc-step{background:#fff;border:1.5px solid #cfe3d6;border-radius:28px;padding:16px;box-shadow:0 12px 28px rgba(5,31,32,.10)}
+.step-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}.step-no{width:42px;height:42px;flex:0 0 42px;border-radius:999px;display:grid;place-items:center;background:linear-gradient(145deg,#235347,#051F20);color:#DAF1DE;font-weight:900;font-size:18px}
+.step-head b{display:block;font-size:18px;color:#0B2B26}.step-head small{color:#52665a}
+.team-pills{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}.team-pills span{border-radius:999px;padding:7px 12px;background:#DAF1DE;color:#0B2B26;font-weight:700;font-size:12.5px}
+.scan-box{border:1.5px dashed #8EB69B;border-radius:24px;padding:14px;background:#f4faf6;margin-bottom:14px}
+.score-mini{margin-top:14px}.calc-actions{margin-top:14px}.calc-actions .btn{border-radius:999px!important}
+.calc-step .btn{border-radius:999px!important}.calc-step .inp{border-radius:999px!important}
 </style>
 <script>
 /* ===== Auto user-guide: voice-word synced practical click demo (67 whisper segments) ===== */
