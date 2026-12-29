@@ -2310,16 +2310,17 @@ function forgotStep2(){
   ui.pendingUser=null;ui.pendingCode=null;ui.authStep=1;ui.authMode="login";render();toast("পাসওয়ার্ড বদলেছে, লগ ইন করুন স্যার");
 }
 function logout(){db.session=null;sessionStorage.removeItem("mexpt_session");ui.ownerAuthed=false;saveDB();ui.view="home";ui.authMode="login";ui.authStep=1;render();toast("লগ আউট হয়েছে স্যার")}
+function categoriesHTML(){return '<button class="cat-row hot" style="animation-delay:0ms" data-act="magic-open"><span class="cat-num">০১</span><span class="cat-ic">🤖</span><span class="cat-tx"><b>এআই ম্যাজিক পয়েন্ট টেবিল</b><small>টিম তালিকা + ২ স্ক্রিনশট দিন</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row hot" style="animation-delay:70ms" data-act="pshot-open"><span class="cat-num">০২</span><span class="cat-ic">🖼️</span><span class="cat-tx"><b>প্লেয়ার স্ক্রিনশট PT</b><small>হোস্ট ভুললে টিমের স্ক্রিনশট</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row hot" style="animation-delay:140ms" data-act="fixer-open"><span class="cat-num">০৩</span><span class="cat-ic">🧠</span><span class="cat-tx"><b>অটো অল প্রবলেম ফিক্সার</b><small>AI সব সমস্যা ঠিক করবে</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:140ms" data-act="quick-scan"><span class="cat-num">০৪</span><span class="cat-ic">📸</span><span class="cat-tx"><b>নতুন স্ক্যান</b><small>২টি স্ক্রিনশট থেকে স্কোর বসান</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:210ms" data-act="quick-teams"><span class="cat-num">০৫</span><span class="cat-ic">👥</span><span class="cat-tx"><b>টিমের তথ্য</b><small>টিম তালিকা যাচাই, ১২ স্লট</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:280ms" data-act="nav" data-view="tables"><span class="cat-num">০৬</span><span class="cat-ic">🏆</span><span class="cat-tx"><b>পয়েন্ট টেবিল</b><small>স্ট্যান্ডিং পোস্টার ডাউনলোড/শেয়ার</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:350ms" data-act="nav" data-view="wallet"><span class="cat-num">০৭</span><span class="cat-ic">💳</span><span class="cat-tx"><b>ওয়ালেট</b><small>ব্যালেন্স ও প্রিমিয়াম প্ল্যান</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:420ms" data-act="nav" data-view="profile"><span class="cat-num">০৮</span><span class="cat-ic">👤</span><span class="cat-tx"><b>প্রোফাইল</b><small>অ্যাকাউন্ট, ব্যাকআপ ও সেটিংস</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:490ms" data-act="support-open"><span class="cat-num">০৯</span><span class="cat-ic">🛟</span><span class="cat-tx"><b>সাপোর্ট</b><small>ডেভেলপারের সাথে যোগাযোগ</small></span><span class="cat-arrow">→</span></button>'+'';}
 /* ================= Shell ================= */
 function shellHTML(inner){
   const u=me();
   const nav=[["home","হোম"],["calculate","হিসাব"],["tables","টেবিল"],["wallet","ওয়ালেট"]];
-  return '<header class="top"><div class="top-in">'
+  return '<header class="top"><div class="top-in"><button class="mex-burger" data-act="sidebar-open" aria-label="ক্যাটাগরি মেনু">☰</button>'
   +'<button class="brand" data-act="brand-tap" title="MEX Tanim Esports পয়েন্ট টেবিল"><span class="header-logo-wrap" style="--mex-logo:url('+MEX_LOGO+')">'+mexLogoImg("header-logo")+'<span class="header-logo-shine" aria-hidden="true"></span></span><span style="text-align:left"><b>MEX Tanim Esports</b><span>পয়েন্ট টেবিল</span></span></button>'
   +'<nav class="main">'+nav.map(n=>'<button data-act="nav" data-view="'+n[0]+'" class="'+(ui.view===n[0]?"on":"")+'">'+n[1]+"</button>").join("")+"</nav>"
   +'<button class="balance-pill" data-act="nav" data-view="wallet">৳'+(Number(u.balance)||0)+"</button>"
   +'<button class="avatar" data-act="nav" data-view="profile" title="প্রোফাইল">'+(u.avatar?'<img src="'+u.avatar+'" alt="">':mexLogoImg("mex-default"))+"</button>"
-  +'</div></header><main class="wrap">'+inner+"</main>";
+  +'</div></header><button class="mex-side-overlay" data-act="sidebar-close" aria-label="বন্ধ করুন"></button><aside class="mex-sidebar" aria-label="ক্যাটাগরি"><div class="mex-side-head"><b>ক্যাটাগরি</b><button data-act="sidebar-close" aria-label="বন্ধ করুন">✕</button></div><div class="cat-list mex-side-list">'+categoriesHTML()+'</div></aside><main class="wrap">'+inner+"</main>";
 }
 const PROMOS=[
  {t:"🏆 পয়েন্ট টেবিল পোস্টার তৈরি",p:"ম্যাচের স্কোর বসান, স্ট্যান্ডিং পোস্টার ডাউনলোড করে গ্রুপে শেয়ার করুন।",bg:"linear-gradient(120deg,#66af44,#2f6b16)"},
@@ -2475,26 +2476,11 @@ function initReveal(){
 function homeHTML(){
   const u=me();const list=myTournaments().filter(t=>!ui.search||(t.name+" "+t.game+" "+(t.organiser||"")).toLowerCase().includes(ui.search.toLowerCase()));
   return '<div class="banner"><span class="banner-logo-wrap" style="--mex-logo:url('+MEX_LOGO+')">'+mexLogoImg("banner-logo")+'<span class="banner-logo-shine" aria-hidden="true"></span></span><h2>আসসালামু আলাইকুম, '+esc(bnName(u.name.split(" ")[0]))+' স্যার 👋</h2><p>স্বাগতম স্যার — স্ক্রিনশট দিন, পোস্টার নিন।</p><div class="hero-chips"><span>👑 Champion Rush ৬ ম্যাচ</span><span>🏟️ Scrim ৩ ম্যাচ</span><span>📸 ২ স্ক্রিনশটে টেবিল</span></div></div>'
-  +'<div class="qa-head"><span class="eyebrow">দ্রুত কাজ</span><h2 class="page cat-title">দ্রুত অ্যাকশন</h2></div><div class="qa-row">'
-  +[["magic-open","","🤖","এআই ম্যাজিক"],["quick-scan","","📸","স্ক্যান"],["quick-teams","","👥","টিম"],["nav","tables","🏆","টেবিল"],["nav","wallet","💳","ওয়ালেট"],["nav","profile","👤","প্রোফাইল"],["fixer-open","","🧠","ফিক্সার"],["support-open","","🛟","সাপোর্ট"]].map(a=>'<button class="qa-item" data-act="'+a[0]+'"'+(a[1]?' data-view="'+a[1]+'"':"")+'><span class="qa-ic">'+a[2]+'</span><span>'+a[3]+'</span></button>').join("")
-  +'</div><button class="support-banner" data-act="support-open"><span class="sb-ic">🎧</span><span class="sb-tx"><b>সাপোর্ট লাগলে এখানে চাপুন স্যার</b><small>WhatsApp · Telegram · চ্যানেল</small></span><span class="sb-arrow">→</span></button>'
+  +'<button class="auto-pt" data-act="magic-open"><span class="auto-ic">🤖</span><span class="auto-tx"><b>অটো পয়েন্ট টেবিল তৈরি করুন</b><small>এক ক্লিকেই শুরু স্যার — টিম লিস্ট + ২ স্ক্রিনশট</small></span><span class="auto-arrow">→</span></button>'
   +'<h2 class="page">আমার টুর্নামেন্ট</h2><p class="mut" style="margin-top:0">খুঁজুন, কার্ড থেকে অ্যাকশন নিন।</p>'
   +'<input class="search home-search-top" id="home-search" placeholder="🔎 টুর্নামেন্ট খুঁজুন..." value="'+esc(ui.search)+'">'
   +(list.length?list.map(tourCardHTML).join(""):'<div class="card empty"><span class="big">🏟️</span>'+(ui.search?"এই নামে টুর্নামেন্ট নেই স্যার।":"এখনো টুর্নামেন্ট নেই স্যার।<br>নিচের <b>+ টুর্নামেন্ট তৈরি করুন</b> বাটন চেপে শুরু করুন।")+"</div>")
-  +'<div class="cat-head"><span class="eyebrow">সব ফিচার এক জায়গায়</span><h2 class="page cat-title">ক্যাটাগরি</h2></div><div class="cat-list">'
-+'<button class="cat-row hot" style="animation-delay:0ms" data-act="magic-open"><span class="cat-num">০১</span><span class="cat-ic">🤖</span><span class="cat-tx"><b>এআই ম্যাজিক পয়েন্ট টেবিল</b><small>টিম তালিকা + ২ স্ক্রিনশট দিন</small></span><span class="cat-arrow">→</span></button>'
-+'<button class="cat-row hot" style="animation-delay:70ms" data-act="pshot-open"><span class="cat-num">০২</span><span class="cat-ic">🖼️</span><span class="cat-tx"><b>প্লেয়ার স্ক্রিনশট PT</b><small>হোস্ট ভুললে টিমের স্ক্রিনশট</small></span><span class="cat-arrow">→</span></button>'
-+'<button class="cat-row hot" style="animation-delay:140ms" data-act="fixer-open"><span class="cat-num">০৩</span><span class="cat-ic">🧠</span><span class="cat-tx"><b>অটো অল প্রবলেম ফিক্সার</b><small>AI সব সমস্যা ঠিক করবে</small></span><span class="cat-arrow">→</span></button>'
-+'<button class="cat-row" style="animation-delay:140ms" data-act="quick-scan"><span class="cat-num">০৪</span><span class="cat-ic">📸</span><span class="cat-tx"><b>নতুন স্ক্যান</b><small>২টি স্ক্রিনশট থেকে স্কোর বসান</small></span><span class="cat-arrow">→</span></button>'
-+'<button class="cat-row" style="animation-delay:210ms" data-act="quick-teams"><span class="cat-num">০৫</span><span class="cat-ic">👥</span><span class="cat-tx"><b>টিমের তথ্য</b><small>টিম তালিকা যাচাই, ১২ স্লট</small></span><span class="cat-arrow">→</span></button>'
-+'<button class="cat-row" style="animation-delay:280ms" data-act="nav" data-view="tables"><span class="cat-num">০৬</span><span class="cat-ic">🏆</span><span class="cat-tx"><b>পয়েন্ট টেবিল</b><small>স্ট্যান্ডিং পোস্টার ডাউনলোড/শেয়ার</small></span><span class="cat-arrow">→</span></button>'
-+'<button class="cat-row" style="animation-delay:350ms" data-act="nav" data-view="wallet"><span class="cat-num">০৭</span><span class="cat-ic">💳</span><span class="cat-tx"><b>ওয়ালেট</b><small>ব্যালেন্স ও প্রিমিয়াম প্ল্যান</small></span><span class="cat-arrow">→</span></button>'
-+'<button class="cat-row" style="animation-delay:420ms" data-act="nav" data-view="profile"><span class="cat-num">০৮</span><span class="cat-ic">👤</span><span class="cat-tx"><b>প্রোফাইল</b><small>অ্যাকাউন্ট, ব্যাকআপ ও সেটিংস</small></span><span class="cat-arrow">→</span></button>'
-+'<button class="cat-row" style="animation-delay:490ms" data-act="support-open"><span class="cat-num">০৯</span><span class="cat-ic">🛟</span><span class="cat-tx"><b>সাপোর্ট</b><small>ডেভেলপারের সাথে যোগাযোগ</small></span><span class="cat-arrow">→</span></button>'
-+'</div>'
-+landingHTML(true)
-+promoHTML()
-  +'<button class="create-cta create-bottom" data-act="create-tour"><span class="cta-plus">+</span><span>টুর্নামেন্ট তৈরি করুন</span><span class="cta-arrow">→</span></button>'
+    +'<button class="create-cta create-bottom" data-act="create-tour"><span class="cta-plus">+</span><span>টুর্নামেন্ট তৈরি করুন</span><span class="cta-arrow">→</span></button>'
   +footerHTML(true);
 }
 /* ================= Modal helpers ================= */
@@ -4800,6 +4786,9 @@ function render(){
 document.addEventListener("click",async e=>{
   const el=e.target.closest("[data-act]");if(!el)return;
   const act=el.dataset.act,id=el.dataset.id;
+  if(act==="sidebar-open"){document.body.classList.add("mex-side-open");return}
+  if(act==="sidebar-close"){document.body.classList.remove("mex-side-open");return}
+  document.body.classList.remove("mex-side-open");
   const u=me();
   switch(act){
     case "toggle-pass":ui.showPass=!ui.showPass;render();break;
@@ -5125,7 +5114,6 @@ var gest=null,lastSwipeAt=0;
 document.addEventListener("pointerdown",function(e){
   var el=e.target.closest("button,a,.card,[data-act]");
   gest={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),el:el,swiped:false};
-  if(el&&(el.tagName==="BUTTON"||el.tagName==="A")){var r=el.getBoundingClientRect(),sp=document.createElement("span");sp.className="xte-ripple";var d=Math.min(140,Math.max(r.width,r.height));sp.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(e.clientX-r.left-d/2)+"px;top:"+(e.clientY-r.top-d/2)+"px";if(getComputedStyle(el).position==="static")el.style.position="relative";el.style.overflow="hidden";el.appendChild(sp);setTimeout(function(){sp.remove();},500);}
 },true);
 document.addEventListener("pointermove",function(e){
   if(!gest||e.pointerId!==gest.id||gest.swiped)return;
@@ -5181,10 +5169,6 @@ translate();mo.observe(document.body,{childList:true,subtree:true});
   var key=on?on.textContent+'|'+on.offsetLeft+'|'+on.offsetWidth:'';
   if(key!==lastKey){lastKey=key;place(on,true);}
  }
- document.addEventListener('pointerdown',function(e){
-  var b=e.target.closest&&e.target.closest('nav.main button');
-  if(b)place(b,true);
- },true);
  window.addEventListener('resize',function(){lastKey='';sync();});
  new MutationObserver(function(){requestAnimationFrame(sync);}).observe(document.body,{childList:true,subtree:true});
  requestAnimationFrame(sync);setTimeout(sync,300);
@@ -6095,6 +6079,35 @@ nav.main::-webkit-scrollbar{display:none}
 table{display:block;max-width:100%;overflow-x:auto}
 img{max-width:100%}
 @media(max-width:430px){.top-in{padding-left:10px!important;padding-right:10px!important}.cat-row{padding:10px 12px!important}.cat-tx b{font-size:15px}}
+</style>
+<style id="mex-sidebar-layout">
+.mex-burger{flex:0 0 auto;width:42px;height:42px;border-radius:14px;border:1px solid #cfe6c0;background:linear-gradient(145deg,#fff,#DAF1DE);color:#0B2B26;font-size:21px;font-weight:900;cursor:pointer;box-shadow:inset 0 1px 0 #fff,0 6px 16px #16383222}
+.mex-side-overlay{position:fixed;inset:0;z-index:12000;background:rgba(5,31,32,.45);backdrop-filter:blur(3px);border:0;opacity:0;pointer-events:none;transition:opacity .28s ease}
+.mex-sidebar{position:fixed;top:0;left:0;bottom:0;z-index:12001;width:min(86vw,340px);background:linear-gradient(180deg,#f7fcf4,#e9f6e4);box-shadow:24px 0 60px rgba(5,31,32,.35);transform:translateX(-108%);transition:transform .34s cubic-bezier(.2,.9,.25,1);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box}
+body.mex-side-open .mex-sidebar{transform:translateX(0)}
+body.mex-side-open .mex-side-overlay{opacity:1;pointer-events:auto}
+.mex-side-head{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 14px;color:#0B2B26}
+.mex-side-head b{font-size:21px}
+.mex-side-head button{width:38px;height:38px;border-radius:50%;border:1px solid #cfe6c0;background:#fff;color:#0B2B26;font-weight:900;cursor:pointer}
+.mex-side-list{display:grid;gap:10px}
+.mex-side-list .cat-row{width:100%}
+.auto-pt{position:relative;width:100%;display:flex;align-items:center;gap:13px;text-align:left;border:0;border-radius:999px;padding:16px 18px;margin:16px 0 20px;background:linear-gradient(115deg,#235347,#051F20 78%);color:#DAF1DE;cursor:pointer;overflow:hidden;box-shadow:inset 0 1px 0 #ffffff66,0 18px 38px rgba(5,31,32,.34),0 0 30px #23534744}
+.auto-pt::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 160% at 12% 0%,rgba(255,255,255,.36),transparent 52%);pointer-events:none}
+.auto-ic{position:relative;width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;font-size:27px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 8px 18px rgba(5,31,32,.3)}
+.auto-tx{position:relative;flex:1;min-width:0}
+.auto-tx b{display:block;font-size:19px;line-height:1.3;color:#fff}
+.auto-tx small{display:block;font-size:13px;color:#cfe8d8;margin-top:3px;line-height:1.4}
+.auto-arrow{position:relative;width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);font-size:19px}
+@keyframes mexLayoutIn{0%{opacity:0;transform:translate3d(26px,0,0)}55%{opacity:1;box-shadow:inset 0 1px 0 #ffffffcc,0 0 26px #57b52b77,0 12px 30px #23534755}100%{opacity:1;transform:translate3d(0,0,0)}}
+.cat-row,.auto-pt,.create-cta,.actions.tour-pills button,.sup-tool,.fixer-cat-item{animation:mexLayoutIn .5s cubic-bezier(.2,.9,.25,1) both!important}
+.cat-row:nth-child(1){animation-delay:.02s!important}.cat-row:nth-child(2){animation-delay:.09s!important}.cat-row:nth-child(3){animation-delay:.16s!important}.cat-row:nth-child(4){animation-delay:.23s!important}.cat-row:nth-child(5){animation-delay:.30s!important}.cat-row:nth-child(6){animation-delay:.37s!important}.cat-row:nth-child(7){animation-delay:.44s!important}.cat-row:nth-child(8){animation-delay:.51s!important}.cat-row:nth-child(9){animation-delay:.58s!important}
+.actions.tour-pills button:nth-child(2){animation-delay:.06s!important}.actions.tour-pills button:nth-child(3){animation-delay:.12s!important}.actions.tour-pills button:nth-child(4){animation-delay:.18s!important}.actions.tour-pills button:nth-child(5){animation-delay:.24s!important}.actions.tour-pills button:nth-child(6){animation-delay:.30s!important}.actions.tour-pills button:nth-child(7){animation-delay:.36s!important}.actions.tour-pills button:nth-child(8){animation-delay:.42s!important}.actions.tour-pills button:nth-child(9){animation-delay:.48s!important}
+.cat-row::after,.auto-pt::after{content:"✦";position:absolute;top:7px;right:52px;left:auto;width:auto;height:auto;background:none;z-index:2;color:#DAF1DE;font-size:14px;text-shadow:0 0 10px #57b52b;pointer-events:none;animation:mexAppearSpark .9s ease-out both}
+@keyframes mexAppearSpark{0%{opacity:0;transform:scale(.3) rotate(0)}40%{opacity:1;transform:scale(1.3) rotate(35deg)}100%{opacity:0;transform:scale(.6) translateY(-8px) rotate(80deg)}}
+button:active,a:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.auto-pt:active,.create-cta:active,.support-banner:active,.sup-tool:active,.fixer-cat-item:active,.fab:active,.support-fab:active,.fixer-fab:active,.mex-press{transform:none!important}
+.xte-ripple,.mex-spark{display:none!important}
+@media(max-width:430px){.auto-tx b{font-size:17px}.auto-pt{padding:14px 15px}.mex-burger{width:38px;height:38px}}
+@media(prefers-reduced-motion:reduce){.cat-row,.auto-pt,.create-cta,.actions.tour-pills button,.sup-tool,.fixer-cat-item,.cat-row::after,.auto-pt::after{animation:none!important}.mex-sidebar{transition:none}}
 </style>
 </body>
 </html>
