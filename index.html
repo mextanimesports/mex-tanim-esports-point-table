@@ -5980,7 +5980,7 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
  /* fresh load: opening ends -> home moment -> guide. Minimize-return
     opening also fires this, but shown/done flags stop any replay. */
  window.addEventListener('mex-opening-done',function(){setTimeout(function(){openGuide(false)},350)});
- window.addEventListener('mex-auth-success',function(){ended=false;shown=false;try{sessionStorage.removeItem('mex_guide_done')}catch(e){}setTimeout(function(){openGuide(true)},2000)});
+ window.addEventListener('mex-auth-success',function(){ended=false;shown=false;try{sessionStorage.removeItem('mex_guide_done')}catch(e){}setTimeout(function(){openGuide(true)},2150)});
  /* reduced-motion: no opening overlay; guide only if already logged in */
  setTimeout(function(){if(!document.querySelector('.open-overlay'))openGuide(false)},900);
 })();
@@ -6155,7 +6155,7 @@ button:active,a:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,
 </style>
 <style id="mex-logo-magic-final">
 /* Logo: transparent only — no layer/badge/border/shadow/shine anywhere */
-.mex-logo-img,.auth-logo .mark,.brand img.mex-logo-img,.banner-logo,.magic-head-logo,.magic-card-logo,.mex-foot-logo,.header-logo,img.mex-default{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;filter:none!important;object-fit:contain!important}
+.mex-logo-img,.mg-logo,.auth-logo .mark,.brand img.mex-logo-img,.banner-logo,.magic-head-logo,.magic-card-logo,.mex-foot-logo,.header-logo,img.mex-default{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;filter:none!important;object-fit:contain!important}
 .banner-logo-shine,.header-logo-shine,.foot-logo-shine,.open-logo .shine{display:none!important}
 .banner-logo-wrap,.header-logo-wrap,.foot-logo-wrap,.welcome-logo{background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important;animation:none!important}
 .avatar:has(>img.mex-default),.tlogo:has(>img.mex-default),.tour-logo:has(>img.mex-default){background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
