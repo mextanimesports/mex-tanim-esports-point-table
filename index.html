@@ -2238,14 +2238,14 @@ function promoHTML(){
 function tourCardHTML(t){
   const rows=computeStandings(t);
   const open=ui.expanded===t.id;
-  const acts=[["calculate","🧮","Calculate"],["teams","👥","টিম"],["warheads","👑","ওয়ারহেডস"],["fraggers","🎯","ফ্র্যাগারস"],["team","🛡️","টিম পোস্টার"],["slot","📋","স্লট তালিকা"],["certificate","🏅","সার্টিফিকেট"],["share","↗️","শেয়ার"],["edit","✏️","সম্পাদনা"]];
+  const acts=[["calculate","🧮","Calculate"],["tables","🏆","Tables"],["warheads","👑","Warheads"],["fraggers","🎯","Fraggers"],["team","🛡️","Team poster"],["slot","📋","Slot list"],["certificate","🏅","Certificate"],["share","↗️","Share"],["edit","✏️","Edit"]];
   return '<div class="card"><div class="tcard">'
   +'<div class="tlogo">'+(t.logo?'<img src="'+t.logo+'" alt="">':mexLogoImg("mex-default"))+"</div>"
   +'<div style="flex:1;min-width:0"><h3>'+esc(t.name)+'</h3><div class="meta">'+esc(t.game)+" • "+esc(t.organiser||"MEX Tanim Esports")+(t.event?" • "+esc(t.event):"")+(t.week?" • "+esc(t.week):"")+(t.day?" • "+esc(t.day):"")+"</div>"
   +'<div><span class="chip">'+t.teams.length+'/12 টিম</span><span class="chip">'+t.matches.length+' ম্যাচ</span>'+(rows.length&&rows[0].total>0?'<span class="chip gold">🥇 '+esc(dn(rows[0].team))+" — "+rows[0].total+" পয়েন্ট</span>":"")+"</div></div>"
   +'<button class="iconbtn" data-act="expand-tour" data-id="'+t.id+'" title="অ্যাকশন">'+(open?"▴":"▾")+"</button>"
   +'<button class="iconbtn" data-act="delete-tour" data-id="'+t.id+'" title="মুছে ফেলুন">🗑️</button></div>'
-  +(open?'<div class="actions">'+acts.map(a=>'<button data-act="tour-action" data-id="'+t.id+'" data-kind="'+a[0]+'"><i>'+a[1]+"</i>"+a[2]+"</button>").join("")+"</div>":"")
+  +'<div class="actions tour-pills">'+acts.map(a=>'<button data-act="tour-action" data-id="'+t.id+'" data-kind="'+a[0]+'"><i>'+a[1]+"</i>"+a[2]+"</button>").join("")+"</div>"
   +"</div>";
 }
 
@@ -2376,7 +2376,12 @@ function initReveal(){
 function homeHTML(){
   const u=me();const list=myTournaments().filter(t=>!ui.search||(t.name+" "+t.game+" "+(t.organiser||"")).toLowerCase().includes(ui.search.toLowerCase()));
   return '<div class="banner"><span class="banner-logo-wrap" style="--mex-logo:url('+MEX_LOGO+')">'+mexLogoImg("banner-logo")+'<span class="banner-logo-shine" aria-hidden="true"></span></span><h2>আসসালামু আলাইকুম, '+esc(bnName(u.name.split(" ")[0]))+' স্যার 👋</h2><p>স্বাগতম স্যার — স্ক্রিনশট দিন, পোস্টার নিন।</p><div class="hero-chips"><span>👑 Champion Rush ৬ ম্যাচ</span><span>🏟️ Scrim ৩ ম্যাচ</span><span>📸 ২ স্ক্রিনশটে টেবিল</span></div></div>'
-  +'<button class="create-cta" data-act="create-tour"><span class="cta-plus">+</span><span>টুর্নামেন্ট তৈরি করুন</span><span class="cta-arrow">→</span></button>'
+  +'<div class="qa-head"><span class="eyebrow">Quick Actions</span><h2 class="page cat-title">দ্রুত অ্যাকশন</h2></div><div class="qa-row">'
+  +[["magic-open","","🤖","AI Magic"],["quick-scan","","📸","Scan"],["quick-teams","","👥","Teams"],["nav","tables","🏆","Tables"],["nav","wallet","💳","Wallet"],["nav","profile","👤","Profile"],["fixer-open","","🧠","Fixer"],["support-open","","🛟","Support"]].map(a=>'<button class="qa-item" data-act="'+a[0]+'"'+(a[1]?' data-view="'+a[1]+'"':"")+'><span class="qa-ic">'+a[2]+'</span><span>'+a[3]+'</span></button>').join("")
+  +'</div><button class="support-banner" data-act="support-open"><span class="sb-ic">🎧</span><span class="sb-tx"><b>সাপোর্ট লাগলে এখানে চাপুন স্যার</b><small>WhatsApp · Telegram · Channel</small></span><span class="sb-arrow">→</span></button>'
+  +'<h2 class="page">আমার টুর্নামেন্ট</h2><p class="mut" style="margin-top:0">খুঁজুন, কার্ড থেকে অ্যাকশন নিন।</p>'
+  +'<input class="search home-search-top" id="home-search" placeholder="🔎 টুর্নামেন্ট খুঁজুন..." value="'+esc(ui.search)+'">'
+  +(list.length?list.map(tourCardHTML).join(""):'<div class="card empty"><span class="big">🏟️</span>'+(ui.search?"এই নামে টুর্নামেন্ট নেই স্যার।":"এখনো টুর্নামেন্ট নেই স্যার।<br>নিচের <b>+ টুর্নামেন্ট তৈরি করুন</b> বাটন চেপে শুরু করুন।")+"</div>")
   +'<div class="cat-head"><span class="eyebrow">সব ফিচার এক জায়গায়</span><h2 class="page cat-title">ক্যাটাগরি</h2></div><div class="cat-list">'
 +'<button class="cat-row hot" style="animation-delay:0ms" data-act="magic-open"><span class="cat-num">০১</span><span class="cat-ic">🤖</span><span class="cat-tx"><b>এআই ম্যাজিক পয়েন্ট টেবিল</b><small>টিম তালিকা + ২ স্ক্রিনশট দিন</small></span><span class="cat-arrow">→</span></button>'
 +'<button class="cat-row hot" style="animation-delay:70ms" data-act="pshot-open"><span class="cat-num">০২</span><span class="cat-ic">🖼️</span><span class="cat-tx"><b>প্লেয়ারের স্ক্রিনশট দিয়ে পয়েন্ট টেবিল</b><small>হোস্ট স্ক্রিনশট নিতে ভুললে টিমের স্ক্রিনশট দিন</small></span><span class="cat-arrow">→</span></button>'
@@ -2390,9 +2395,8 @@ function homeHTML(){
 +'</div>'
 +landingHTML(true)
 +promoHTML()
-+'<h2 class="page">আমার টুর্নামেন্ট</h2><p class="mut" style="margin-top:0">টুর্নামেন্ট খুঁজুন, কার্ড খুলে সব জেনারেটর পান।</p>'
-  +'<input class="search" id="home-search" placeholder="🔎 টুর্নামেন্ট খুঁজুন..." value="'+esc(ui.search)+'">'
-  +(list.length?list.map(tourCardHTML).join(""):'<div class="card empty"><span class="big">🏟️</span>'+(ui.search?"এই নামে টুর্নামেন্ট নেই স্যার।":"এখনো টুর্নামেন্ট নেই স্যার।<br>উপরের <b>+ টুর্নামেন্ট তৈরি করুন</b> বাটন চেপে প্রথম টুর্নামেন্ট বানান।")+"</div>")+footerHTML(true);
+  +'<button class="create-cta create-bottom" data-act="create-tour"><span class="cta-plus">+</span><span>টুর্নামেন্ট তৈরি করুন</span><span class="cta-arrow">→</span></button>'
+  +footerHTML(true);
 }
 /* ================= Modal helpers ================= */
 function openModal(html){document.getElementById("modal-root").innerHTML='<div class="modal-bg" data-act="modal-bg"><div class="modal">'+html+"</div></div>"}
@@ -2567,8 +2571,8 @@ function calculateHTML(){
     +'<td><b id="tot-'+team.id+'">'+(pp+kp)+"</b></td></tr>";
   }).join("");
   const champ=rows.find(r=>r.champion);
-  return '<h2 class="page">🧮 হিসাব</h2><p class="mut" style="margin-top:0">প্রতি ম্যাচে: অবস্থানের পয়েন্ট + কিল পয়েন্ট যোগ হবে স্যার। জয় শুধু ওই ম্যাচের জন্য চিহ্নিত হবে, টেবিলে মোট জয়ের সংখ্যা দেখাবে।</p>'
-  +'<div class="card"><div class="grid two"><div class="f"><label class="lbl">টুর্নামেন্ট</label><select class="inp" id="calc-tour-sel">'+tours.map(x=>'<option value="'+x.id+'"'+(x.id===t.id?" selected":"")+">"+esc(x.name)+"</option>").join("")+'</select></div>'
+  return '<h2 class="page">🧮 Calculate</h2><p class="mut" style="margin-top:0">Placement + Kill = Total</p>'
+  +'<div class="card calc-setup"><div class="grid two"><div class="f"><label class="lbl">টুর্নামেন্ট</label><select class="inp" id="calc-tour-sel">'+tours.map(x=>'<option value="'+x.id+'"'+(x.id===t.id?" selected":"")+">"+esc(x.name)+"</option>").join("")+'</select></div>'
   +'<div class="f"><label class="lbl">ম্যাচ নম্বর</label><input class="inp" id="calc-match-num" type="number" min="1" value="'+ui.calcMatch+'"></div></div>'
   +'<div class="grid two"><div class="f"><label class="lbl">ম্যাপ</label><select class="inp" id="calc-map">'+MAPS.map(m=>'<option'+(m===ui.calcMap?" selected":"")+">"+m+"</option>").join("")+'</select></div>'
   +'<div class="f"><label class="lbl">ফরম্যাট</label><div style="padding-top:8px"><span class="chip '+(t.format==="cr"?"gold":"")+'">'+(t.format==="cr"?"👑 Champion Rush • "+(rules.cr||60)+" পয়েন্ট • "+(t.matchCount||6)+" ম্যাপ "+esc(t.mapRotation||"B/P/K/N/S/R"):"সাধারণ")+'</span>'
@@ -2579,7 +2583,7 @@ function calculateHTML(){
   +'<button class="btn ghost small" data-act="rules-editor" data-id="'+t.id+'">⚙️ পয়েন্টের নিয়ম</button>'
   +'<button class="btn ghost small" data-act="nav" data-view="tables">🏆 টেবিল</button></div></div>'
   +(ui.calcMode==="scan"?scanHTML(t):"")
-  +'<div class="card"><div class="row between"><h3 style="margin:0">Match '+ui.calcMatch+' • '+esc(ui.calcMap)+' স্কোরকার্ড</h3><span class="chip gold">'+(existing?"সেভ করা ম্যাচ — সম্পাদনা করে আবার সেভ করুন":"নতুন ম্যাচ")+"</span></div>"
+  +'<div class="card scorecard-card"><div class="row between"><h3 style="margin:0">Match '+ui.calcMatch+' • '+esc(ui.calcMap)+' স্কোরকার্ড</h3><span class="chip gold">'+(existing?"সেভ করা ম্যাচ — সম্পাদনা করে আবার সেভ করুন":"নতুন ম্যাচ")+"</span></div>"
   +(t.teams.length?'<div class="tbl-scroll"><table class="data-tbl score-tbl"><tr><th class="l">টিম</th><th>অবস্থান</th><th>কিল</th><th>প্লেস পয়েন্ট</th><th>কিল পয়েন্ট</th><th>মোট</th></tr>'+scoreRows+"</table></div>"
     :'<div class="empty"><span class="big">👥</span>টিম তালিকা না থাকলেও সমস্যা নেই স্যার — ২টি স্ক্রিনশট স্ক্যান করলেই খেলোয়াড়ের নাম দিয়ে টিম তৈরি হয়ে পয়েন্ট টেবিল বনবে।<br><br><button class="btn primary" data-act="open-teams" data-id="'+t.id+'" style="width:auto">👥 Team List / টিম</button></div>')
   +'<div class="row" style="margin-top:14px"><button class="btn ghost" data-act="nav" data-view="home">← পেছনে</button>'
@@ -2978,17 +2982,17 @@ function tablesHTML(){
   const tours=myTournaments().filter(t=>!ui.tableSearch||t.name.toLowerCase().includes(ui.tableSearch.toLowerCase()));
   if(!myTournaments().length)return '<h2 class="page">🏆 টেবিল</h2><div class="card empty"><span class="big">🏟️</span>আগে টুর্নামেন্ট বানান স্যার।<br><br><button class="btn primary" data-act="create-tour" style="width:auto">＋ টুর্নামেন্ট তৈরি করুন</button></div>';
   const t=tableTour()||tours[0];if(t)ui.tableTid=t.id;
-  return '<h2 class="page">🏆 স্ট্যান্ডিং টেবিল</h2><p class="mut" style="margin-top:0">টেমপ্লেট, রং আর পটভূমি সাজিয়ে পোস্টার ডাউনলোড/শেয়ার করুন স্যার।</p>'
-  +'<input class="search" id="table-search" placeholder="🔎 টুর্নামেন্ট খুঁজুন..." value="'+esc(ui.tableSearch)+'">'
+  return '<h2 class="page">🏆 Tables</h2><p class="mut" style="margin-top:0">Standing · Poster · Download</p>'
+  +'<input class="search home-search-top" id="table-search" placeholder="🔎 টুর্নামেন্ট খুঁজুন..." value="'+esc(ui.tableSearch)+'">'
   +'<div class="card"><div class="f"><label class="lbl">টুর্নামেন্ট</label><select class="inp" id="table-tour-sel">'
   +myTournaments().map(x=>'<option value="'+x.id+'"'+(t&&x.id===t.id?" selected":"")+">"+esc(x.name)+"</option>").join("")+"</select></div>"
   +(t?'<div class="row between"><span class="meta">'+esc(t.game)+" • "+t.teams.length+" টিম • "+t.matches.length+' matches</span><button class="btn ghost small" data-act="table-info">ℹ️ ডিজাইনের তথ্য</button></div>':"")
   +'</div>'
   +(t&&t.matches.length?
-    '<div class="row between"><button class="iconbtn" data-act="tpl-prev">‹</button><b>Template '+(ui.tableTemplate+1)+" / "+TABLE_TEMPLATES+'</b><button class="iconbtn" data-act="tpl-next">›</button></div>'
-    +'<div style="margin:12px 0"><canvas class="poster" id="table-canvas" width="1080" height="1350"></canvas></div>'
-    +'<div class="card"><label class="lbl">🎨 রঙের থিম</label><div class="swatches">'+THEMES.map((th,i)=>'<button class="sw'+(ui.tableColor===i?" on":"")+'" data-act="table-color" data-i="'+i+'" title="'+th.name+'" style="background:linear-gradient(145deg,'+th.a+","+th.b+')"></button>').join("")+'</div>'
-    +'<div class="row" style="margin-top:14px;flex-wrap:wrap"><label class="filebtn">🖼️ পটভূমি আপলোড<input type="file" accept="image/*" class="hidden" id="table-bg-file"></label>'
+    '<div class="poster-carousel"><div class="row between"><button class="iconbtn" data-act="tpl-prev">‹</button><b>Template '+(ui.tableTemplate+1)+" / "+TABLE_TEMPLATES+'</b><button class="iconbtn" data-act="tpl-next">›</button></div>'
+    +'<div class="poster-stage"><canvas class="poster" id="table-canvas" width="1080" height="1350"></canvas></div></div>'
+    +'<div class="card table-tools"><label class="lbl">🎨 Color</label><div class="swatches">'+THEMES.map((th,i)=>'<button class="sw'+(ui.tableColor===i?" on":"")+'" data-act="table-color" data-i="'+i+'" title="'+th.name+'" style="background:linear-gradient(145deg,'+th.a+","+th.b+')"></button>').join("")+'</div>'
+    +'<div class="row" style="margin-top:14px;flex-wrap:wrap"><label class="filebtn pill-file">🖼️ Background<input type="file" accept="image/*" class="hidden" id="table-bg-file"></label>'
     +(ui.tableBg?'<button class="btn ghost small" data-act="table-bg-clear">পটভূমি সরান</button>':"")
     +'<button class="btn ghost small" data-act="more-toggle">⋯ More</button></div>'
     +(ui.moreOpen?moreHTML(t):"")
@@ -3110,10 +3114,10 @@ function walletHTML(){
   const u=me();
   const txs=db.transactions.filter(x=>x.userId===u.id).slice().reverse();
   const mp=db.owner.prices.monthly;
-  return '<h2 class="page">💳 ওয়ালেট</h2><p class="mut" style="margin-top:0">ব্যালেন্স যোগ করুন, প্রিমিয়াম পোস্টার আনলক করুন স্যার।</p>'
-  +'<div class="banner"><p style="margin:0">বর্তমান ব্যালেন্স</p><div class="big-balance">৳'+(Number(u.balance)||0)+'</div><span class="chip '+(planActive(u)?"gold":"")+'">'+(planActive(u)?"👑 প্রিমিয়াম প্ল্যান চালু":"ফ্রি প্ল্যান")+"</span>"
+  return '<h2 class="page">💳 Wallet</h2><p class="mut" style="margin-top:0">ব্যালেন্স যোগ করুন, প্রিমিয়াম পোস্টার আনলক করুন স্যার।</p>'
+  +'<div class="banner wallet-balance"><p style="margin:0">বর্তমান ব্যালেন্স</p><div class="big-balance">৳'+(Number(u.balance)||0)+'</div><span class="chip '+(planActive(u)?"gold":"")+'">'+(planActive(u)?"👑 প্রিমিয়াম প্ল্যান চালু":"ফ্রি প্ল্যান")+"</span>"
   +(planActive(u)&&u.planUntil?'<span class="chip">Until '+fmtDate(u.planUntil)+"</span>":"")+"</div>"
-  +'<div class="card"><h3 style="margin-top:0">➕ ব্যালেন্স যোগ করুন</h3>'
+  +'<div class="card wallet-card add-balance"><h3 style="margin-top:0">➕ ব্যালেন্স যোগ করুন</h3>'
   +'<p class="mut">পেমেন্ট করে পাঠানোর নম্বর আর লেনদেনের আইডি দিন। মালিক অনুমোদন করলে ব্যালেন্স যোগ হবে — এখানে আসল টাকা অটো কাটা/জমা হয় না স্যার।</p>'
   +'<label class="lbl">Amount (৳)</label><div class="amt-chips">'+[50,100,200,500].map(a=>'<button data-act="amt-chip" data-amt="'+a+'" class="'+(walletAmt===a?"on":"")+'">৳'+a+"</button>").join("")+"</div>"
   +'<div class="f" style="margin-top:12px"><label class="lbl">নিজের পরিমাণ</label><input class="inp" id="w-amt" type="number" min="1" value="'+walletAmt+'"></div>'
@@ -3121,7 +3125,7 @@ function walletHTML(){
   +'<div class="grid two"><div class="f"><label class="lbl">পাঠানোর নম্বর</label><input class="inp" id="w-sender" inputmode="tel" placeholder="01XXXXXXXXX"></div>'
   +'<div class="f"><label class="lbl">লেনদেনের আইডি</label><input class="inp" id="w-trxid" placeholder="লেনদেনের আইডি"></div></div>'
   +'<button class="btn primary" data-act="submit-balance">অনুমোদনের জন্য জমা দিন</button></div>'
-  +'<div class="card"><h3 style="margin-top:0">👑 প্রিমিয়াম Subscription (30 days)</h3>'
+  +'<div class="card wallet-card sub-card"><h3 style="margin-top:0">👑 Premium Subscription</h3><p class="mut">30 days · সব পোস্টার আনলক</p>'
   +(mp==null?'<p class="mut">মালিক এখনো সাবস্ক্রিপশনের দাম বসাননি স্যার। দাম বসলে এখান থেকে ব্যালেন্স দিয়ে সাবস্ক্রাইব করা যাবে।</p>'
     :'<div class="kv"><span>দাম</span><b>৳'+mp+'</b></div><div class="kv"><span>আপনার ব্যালেন্স</span><b>৳'+(Number(u.balance)||0)+'</b></div>'
      +'<button class="btn primary" data-act="subscribe" style="margin-top:12px" '+(planActive(u)?"disabled":"")+">"+(planActive(u)?"Premium Active ✓":"ব্যালেন্স দিয়ে সাবস্ক্রাইব করুন")+"</button>")
@@ -3317,7 +3321,7 @@ function magicStepHTML(){
     +(m.msg?'<p class="meta">'+esc(m.msg)+"</p>":"")
     +((m.corrections.length||m.warnings.length)?'<div class="flagbox">🤖 <b>এআই নিজে ভুল ঠিক করেছে:</b>'
       +m.corrections.map(c=>"<br>✓ "+esc(c)).join("")
-      +m.warnings.map(w=>"<br>⚠️ "+esc(w)).join("")+"</div>":"")
+      +m.warnings.map(w=>"<br>⚠️ "+esc(w)).join("")+"</div>"
     +'<div class="tbl-scroll"><table class="data-tbl review-tbl magic-review-tbl"><tr><th>অবস্থান</th><th class="l">টিম</th><th>প্লেসমেন্ট</th><th>কিল</th><th>মোট</th></tr>'
     +rows.map((row,i)=>{
       const opts='<option value="">⚠️ টিম নির্বাচন করুন</option>'
@@ -4735,7 +4739,7 @@ document.addEventListener("click",async e=>{
       db.tournaments=db.tournaments.filter(x=>x.id!==id);saveDB();closeModal();render();toast("টুর্নামেন্ট মুছে ফেলা হয়েছে")});break}
     case "tour-action":{const t=tourById(id);ui.currentTid=id;ui.calcTid=id;ui.tableTid=id;ui.genTid=id;const kind=el.dataset.kind;
       if(kind==="calculate"){openSetupCalc(id,null,"scan")}
-      else if(kind==="teams")openTeams(id);
+      else if(kind==="tables"){ui.view="tables";render()}else if(kind==="teams")openTeams(id);
       else if(kind==="share"){const rows=computeStandings(t);shareText(t.name,t.name+" — "+t.game+"\n"+(rows.length&&t.matches.length?rows.slice(0,5).map(r=>"#"+r.rank+" "+dn(r.team)+" — "+r.total+" pts").join("\n"):"পয়েন্ট টেবিল তৈরি হচ্ছে")+"\n— MEX Tanim Esports পয়েন্ট টেবিল")}
       else if(kind==="edit")openModal(tourFormHTML(t));
       else{ui.genType=kind;ui.genDesign=0;ui.view="generators";render()}
@@ -4991,7 +4995,6 @@ var BN={
 "অ্যাকাউন্ট যাচাই করুন":"অ্যাকাউন্ট যাচাই করুন","নিচের কোডটি বসিয়ে অ্যাকাউন্ট তৈরি শেষ করুন।":"নিচের কোডটা বসিয়ে অ্যাকাউন্ট তৈরি শেষ করুন।","যাচাই কোড":"যাচাই কোড","যাচাই করে অ্যাকাউন্ট তৈরি করুন":"যাচাই করে অ্যাকাউন্ট তৈরি করুন",
 "চালিয়ে যেতে পাসওয়ার্ড রিসেট করুন":"চালিয়ে যেতে পাসওয়ার্ড রিসেট করুন","সাইন আপের Gmail দিন — রিসেট কোড দিয়ে নতুন পাসওয়ার্ড বসাতে পারবেন.":"সাইন আপের Gmail দিন — রিসেট কোড দিয়ে নতুন পাসওয়ার্ড বসাতে পারবেন।","রিসেট কোড পাঠান":"রিসেট কোড পাঠান","মনে পড়ে গেছে?":"মনে পড়ে গেছে?","সাইন ইন":"সাইন ইন","নতুন পাসওয়ার্ড বসান":"নতুন পাসওয়ার্ড দিন","কোড বসিয়ে নতুন পাসওয়ার্ড দিন।":"কোড বসিয়ে নতুন পাসওয়ার্ড দিন।","রিসেট কোড":"রিসেট কোড","নতুন পাসওয়ার্ড":"নতুন পাসওয়ার্ড","পাসওয়ার্ড রিসেট করুন":"পাসওয়ার্ড রিসেট করুন",
 "স্ট্যান্ডিং • স্কোরকার্ড • পোস্টার জেনারেটর":"স্ট্যান্ডিংস • স্কোরকার্ড • পোস্টার জেনারেটর","Home":"হোম","Calculate":"হিসাব","Tables":"টেবিল","Wallet":"ওয়ালেট","Profile":"প্রোফাইল","লগ আউট":"লগ আউট","＋ তৈরি করুন":"＋ তৈরি করুন",
-"দ্রুত কাজ":"দ্রুত কাজ","নতুন স্ক্যান":"নতুন স্ক্যান","২ স্ক্রিনশট থেকে স্কোর":"২ স্ক্রিনশট থেকে স্কোর","টিমের তথ্য":"টিমের তথ্য","টিম তালিকা যাচাই, ১২ স্লট":"টিম তালিকা যাচাই, ১২ স্লট","পয়েন্ট টেবিল":"পয়েন্ট টেবিল","পোস্টার ডাউনলোড/শেয়ার":"পোস্টার ডাউনলোড/শেয়ার","App":"অ্যাপ","ফোনে ইনস্টল করুন":"ফোনে ইনস্টল করুন","আমার টুর্নামেন্ট":"আমার টুর্নামেন্ট","টুর্নামেন্ট খুঁজুন, কার্ড খুলে সব জেনারেটর পান।":"টুর্নামেন্ট খুঁজুন, কার্ড খুলে সব জেনারেটর পান।","বাতিল":"বাতিল","হ্যাঁ, নিশ্চিত করুন":"হ্যাঁ, নিশ্চিত করুন","বুঝলাম স্যার":"বুঝলাম স্যার","← পেছনে":"← পেছনে","চালিয়ে যান →":"চালিয়ে যান →","চালিয়ে যান":"চালিয়ে যান",
 "টুর্নামেন্ট তৈরি করুন":"টুর্নামেন্ট তৈরি করুন","টুর্নামেন্টের তথ্য দিন স্যার।":"টুর্নামেন্টের তথ্য দিন স্যার।","টুর্নামেন্ট সম্পাদনা":"টুর্নামেন্ট সম্পাদনা","ইভেন্টের তথ্য সম্পাদনা করুন স্যার।":"ইভেন্টের তথ্য সম্পাদনা করুন স্যার।","টুর্নামেন্টের নাম *":"টুর্নামেন্টের নাম *","টুর্নামেন্টের নাম":"টুর্নামেন্টের নাম","Game":"গেম","Scrim / আয়োজকের নাম":"স্ক্রিম / আয়োজকের নাম","টুর্নামেন্টের লোগো (ঐচ্ছিক)":"টুর্নামেন্ট লোগো (ঐচ্ছিক)","🖼️ লোগো আপলোড":"🖼️ লোগো আপলোড","Event":"ইভেন্ট","Week":"সপ্তাহ","Day":"দিন",
 "ম্যাচ নম্বর":"ম্যাচ নম্বর","Format":"ফরম্যাট","Map":"ম্যাপ","টিম":"টিম","Team":"টিম","টিমের নাম":"টিমের নাম","র‍্যাংক":"র‍্যাংক","ম্যাচ":"ম্যাচ","জয়":"জয়","প্লেসমেন্ট":"প্লেসমেন্ট","কিল":"কিল","মোট":"মোট","Player":"খেলোয়াড়","খেলোয়াড়ের নাম":"খেলোয়াড়ের নাম","Kills":"কিল","শেয়ার":"শেয়ার","সম্পাদনা":"সম্পাদনা","সাধারণ":"সাধারণ","ফ্রি":"ফ্রি","প্রিমিয়াম":"প্রিমিয়াম","কাস্টম":"কাস্টম","ফ্রি প্ল্যান":"ফ্রি প্ল্যান",
 "🧮 হিসাব":"🧮 হিসাব","🏆 টেবিল":"🏆 টেবিল","📋 টিম তালিকা পেস্ট করুন":"📋 টিম তালিকা পেস্ট করুন","🎨 রঙের থিম":"🎨 রঙের থিম","🖼️ পটভূমি আপলোড":"🖼️ ব্যাকগ্রাউন্ড আপলোড","পটভূমি সরান":"ব্যাকগ্রাউন্ড সরান","⬇ PNG ডাউনলোড":"⬇ PNG ডাউনলোড","↗ শেয়ার":"↗ শেয়ার","📄 CSV রপ্তানি":"📄 CSV রপ্তানি","আপনার ব্যালেন্স":"আপনার ব্যালেন্স","🔐 মালিকের প্যানেল":"🔐 মালিক প্যানেল",
@@ -5393,6 +5396,32 @@ body.guide-open .modal-bg,body.guide-open .magic-bg{padding-bottom:158px!importa
 .sup-tool{padding-left:20px!important;padding-right:18px!important}
 @media(max-width:640px){.cat-list{gap:6px!important}.cat-row{min-height:64px!important;padding:9px 62px 9px 14px!important;gap:9px!important}.cat-row .cat-ic{width:38px!important;height:38px!important;flex-basis:38px!important}.cat-row .cat-num{min-width:27px;height:27px}.cat-row .cat-arrow{width:29px;height:29px}.cat-row .cat-tx b{font-size:15.5px!important}.cat-row .cat-tx small{font-size:12px!important}}
 @media(max-width:380px){.cat-row{padding-right:58px!important;padding-left:12px!important}.cat-row .cat-num{display:none}.cat-row .cat-tx b{font-size:15px!important}}
+
+/* arranged 4 screens 2026-12-29 */
+.qa-head{margin:20px 2px 8px}.qa-row{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}.qa-row::-webkit-scrollbar{display:none}
+.qa-item{flex:0 0 auto;width:72px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;font-size:12px;color:#0B2B26;cursor:pointer}
+.qa-ic{width:56px;height:56px;border-radius:999px;display:grid;place-items:center;font-size:25px;background:linear-gradient(145deg,#fff,#DAF1DE);border:1.5px solid #8EB69B;box-shadow:0 10px 20px rgba(5,31,32,.16)}
+.qa-item:nth-child(4n+1) .qa-ic{background:linear-gradient(145deg,#235347,#051F20)}
+.qa-item:nth-child(4n+2) .qa-ic{background:linear-gradient(145deg,#8EB69B,#235347)}
+.support-banner{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:999px;padding:12px 18px;margin:4px 0 18px;background:linear-gradient(115deg,#235347,#051F20 75%);color:#DAF1DE;box-shadow:0 16px 30px rgba(5,31,32,.28);cursor:pointer}
+.sb-ic{width:46px;height:46px;flex:0 0 46px;border-radius:999px;background:#fff;display:grid;place-items:center;font-size:23px}.sb-tx{flex:1;min-width:0}.sb-tx b{display:block;color:#fff;font-size:15.5px}.sb-tx small{color:#cfe8d8}.sb-arrow{width:32px;height:32px;border-radius:999px;background:rgba(255,255,255,.16);display:grid;place-items:center;color:#fff}
+.home-search-top{border-radius:999px!important;padding-left:20px!important;margin-bottom:12px}
+.actions.tour-pills{display:flex!important;flex-wrap:wrap;gap:7px;margin-top:12px}
+.actions.tour-pills button{display:inline-flex;align-items:center;gap:6px;border:0!important;border-radius:999px!important;padding:9px 14px!important;font-size:12.5px!important;font-weight:800;box-shadow:0 8px 16px rgba(5,31,32,.16)}
+.actions.tour-pills button i{display:inline!important;font-size:15px!important;margin:0!important}
+.actions.tour-pills button:nth-child(3n+1){background:linear-gradient(115deg,#235347,#051F20)!important;color:#DAF1DE!important}
+.actions.tour-pills button:nth-child(3n+2){background:linear-gradient(115deg,#8EB69B,#5d8a72)!important;color:#051F20!important}
+.actions.tour-pills button:nth-child(3n){background:linear-gradient(115deg,#fff,#DAF1DE)!important;color:#0B2B26!important}
+.create-bottom{margin:18px 0 8px!important;border-radius:999px!important}
+.wallet-balance{background:linear-gradient(135deg,#235347,#051F20)!important;color:#DAF1DE!important;border-radius:32px!important;padding:24px!important}
+.wallet-balance p,.wallet-balance .big-balance{color:#fff!important}.wallet-card{border-radius:28px!important}.sub-card{background:linear-gradient(145deg,#fff,#DAF1DE)!important}
+.amt-chips button,.seg button{border-radius:999px!important}
+.calc-setup,.scorecard-card{border-radius:28px!important}.score-tbl th{background:#0B2B26!important;color:#DAF1DE!important}.score-tbl td{background:#fff}.score-tbl tr:nth-child(even) td{background:#DAF1DE55}
+.poster-carousel{background:linear-gradient(160deg,#163832,#051F20);border-radius:32px;padding:14px;color:#DAF1DE;box-shadow:0 18px 36px rgba(5,31,32,.28);margin:12px 0}
+.poster-carousel .iconbtn{border-radius:999px;background:#DAF1DE;color:#051F20;border:0;width:42px;height:42px;font-size:24px}
+.poster-stage{margin:12px 0}.poster-stage canvas{border-radius:24px!important}
+.table-tools{border-radius:28px!important}.swatches .sw{border-radius:999px!important}.pill-file{border-radius:999px!important}
+@media(max-width:640px){.qa-item{width:66px}.qa-ic{width:52px;height:52px}.support-banner{padding-right:62px}.sb-tx b{font-size:14.5px}}
 </style>
 <script>
 /* ===== Auto user-guide: voice-word synced practical click demo (67 whisper segments) ===== */
