@@ -150,6 +150,48 @@ canvas.poster{width:100%;height:auto;border-radius:16px;border:1.5px solid var(-
 .scan-img{width:100%;border-radius:14px;border:1.5px solid var(--line);max-height:340px;object-fit:contain;background:#0d0622}
 .progress{height:10px;background:#1a0d40;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#db2777);transition:width .25s}
+/* ---------- AI Guided Magic Flow ---------- */
+.magic-orb{position:fixed;left:16px;bottom:22px;z-index:46;width:64px;height:64px;border-radius:50%;border:2px solid #ffd166aa;color:#fff;font-weight:900;font-size:13px;background:radial-gradient(circle at 32% 28%,#f9a8d4,#7c3aed 55%,#2a145e);box-shadow:0 0 0 0 #ec489966,0 16px 34px #7c3aed88;animation:orbPulse 1.8s ease-in-out infinite}
+.magic-orb small{display:block;font-size:9px;letter-spacing:.6px;color:#ffe9a8}
+@keyframes orbPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 #ec489966,0 16px 34px #7c3aed88}50%{transform:scale(1.07);box-shadow:0 0 0 14px #ec489900,0 16px 38px #db277799}}
+.magic-card{position:relative;overflow:hidden;border-radius:22px;padding:20px 18px;margin:14px 0 6px;border:1.5px solid #ffd16688;background:radial-gradient(420px 200px at 90% 0%,#ffd16655,transparent 60%),linear-gradient(120deg,#2a145e,#7c3aed 55%,#db2777);text-align:left;color:#fff;width:100%;animation:fadeUp .5s ease both}
+.magic-card h3{margin:0 0 5px;font-size:21px}.magic-card p{margin:0;color:#f3eaff;font-size:13.5px;line-height:1.55;max-width:88%}
+.magic-card .spark{position:absolute;right:16px;top:14px;font-size:34px;animation:orbFloat 2.2s ease-in-out infinite}
+@keyframes orbFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(5deg)}}
+.magic-bg{position:fixed;inset:0;z-index:90;overflow:auto;background:radial-gradient(700px 420px at 50% -8%,#7c3aed88,transparent 60%),radial-gradient(560px 380px at 100% 30%,#db277755,transparent 55%),linear-gradient(180deg,#1e0f45,#0d0622);animation:magicIn .38s ease both}
+@keyframes magicIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+.magic-wrap{max-width:680px;margin:0 auto;padding:18px 14px 60px;position:relative;z-index:2}
+.magic-particles{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.magic-particles i{position:absolute;border-radius:50%;background:#ffd166;opacity:.75;animation:sparkRise linear infinite}
+@keyframes sparkRise{from{transform:translateY(24px) scale(.6);opacity:0}25%{opacity:.9}to{transform:translateY(-92vh) scale(1.25);opacity:0}}
+.magic-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.magic-orb-big{width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;font-size:27px;background:radial-gradient(circle at 32% 28%,#f9a8d4,#7c3aed 55%,#2a145e);border:2px solid #ffd166aa;box-shadow:0 0 26px #db277788;animation:orbPulse 1.8s ease-in-out infinite}
+.magic-head h3{margin:0;font-size:20px}.magic-head .meta{color:#d8ccff}
+.magic-x{margin-left:auto;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:#ffffff14;color:#fff;font-size:16px}
+.magic-say{background:#ffffff12;border:1.5px solid #a78bfa77;border-radius:18px 18px 18px 6px;padding:15px 16px;font-size:16.5px;line-height:1.6;min-height:58px;box-shadow:0 14px 34px #0006}
+.magic-say:after{content:"▌";color:var(--gold);animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.magic-step{animation:magicStep .45s cubic-bezier(.2,.9,.25,1.2) both;margin-top:14px}
+@keyframes magicStep{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+.magic-dots{display:flex;gap:6px;margin:12px 2px 0}.magic-dots i{height:7px;flex:1;border-radius:99px;background:#ffffff2b}.magic-dots i.on{background:linear-gradient(90deg,#7c3aed,#db2777,#ffd166)}
+.magic-drop{border:2px dashed #a78bfaaa;border-radius:20px;padding:22px 14px;text-align:center;background:#8b5cf61a;cursor:pointer;display:block;animation:dropGlow 2s ease-in-out infinite}
+@keyframes dropGlow{0%,100%{box-shadow:0 0 0 0 #8b5cf600}50%{box-shadow:0 0 24px #8b5cf666}}
+.magic-drop .big{font-size:44px;display:block;margin-bottom:8px;animation:orbFloat 2.2s ease-in-out infinite}
+.magic-scanbox{position:relative;overflow:hidden;border-radius:16px;border:1.5px solid var(--line)}
+.magic-scanbox img{width:100%;max-height:300px;object-fit:contain;display:block;background:#0d0622}
+.magic-laser{position:absolute;left:0;right:0;height:4px;background:linear-gradient(90deg,transparent,#22d3ee,#ffd166,#ec4899,transparent);box-shadow:0 0 18px #22d3ee,0 0 34px #ec4899;animation:laserMove 1.5s ease-in-out infinite alternate}
+@keyframes laserMove{from{top:2%}to{top:96%}}
+.magic-row{animation:rowFly .55s cubic-bezier(.2,.9,.25,1.15) both}
+@keyframes rowFly{from{opacity:0;transform:translateX(-34px) scale(.97)}to{opacity:1;transform:none}}
+.magic-table{width:100%;border-collapse:separate;border-spacing:0 7px}
+.magic-table td{background:#ffffff10;border-top:1.5px solid #a78bfa55;border-bottom:1.5px solid #a78bfa55;padding:11px 7px}
+.magic-table td:first-child{border-left:1.5px solid #a78bfa55;border-radius:14px 0 0 14px}
+.magic-table td:last-child{border-right:1.5px solid #a78bfa55;border-radius:0 14px 14px 0}
+.magic-table tr.cr-row td{border-color:#ffd166aa;box-shadow:0 0 16px #ffd16644;background:#ffd16614}
+.magic-total{font-size:18px;font-weight:900;color:var(--gold)}
+.confetti{position:fixed;top:-14px;z-index:130;width:9px;height:15px;border-radius:3px;pointer-events:none;animation:confFall linear forwards}
+@keyframes confFall{to{transform:translateY(108vh) rotate(720deg);opacity:.15}}
+@media(max-width:640px){.magic-orb{width:58px;height:58px;left:12px;bottom:16px}.magic-say{font-size:15.5px}}
 @media(max-width:640px){
  .brand span{display:none}.brand b{font-size:12.5px;max-width:104px;white-space:normal}
  nav.main button{padding:8px 9px;font-size:12.5px}
@@ -167,6 +209,7 @@ canvas.poster{width:100%;height:auto;border-radius:16px;border:1.5px solid var(-
 <body>
 <div id="app"></div>
 <div id="modal-root"></div>
+<div id="magic-root"></div>
 <div id="toast-root"></div>
 <script>
 "use strict";
@@ -649,6 +692,7 @@ function shellHTML(inner){
   +'<button class="balance-pill" data-act="nav" data-view="wallet">৳'+(Number(u.balance)||0)+"</button>"
   +'<button class="avatar" data-act="nav" data-view="profile" title="Profile">'+(u.avatar?'<img src="'+u.avatar+'" alt="">':initials(u.name))+"</button>"
   +'</div></header><main class="wrap">'+inner+"</main>"
+  +'<button class="magic-orb" data-act="magic-open" title="AI Magic Point Table">✨ AI<small>MAGIC PT</small></button>'
   +(ui.view==="home"?'<button class="fab" data-act="create-tour">＋ Create</button>':"");
 }
 const PROMOS=[
@@ -680,6 +724,7 @@ function tourCardHTML(t){
 function homeHTML(){
   const u=me();const list=myTournaments().filter(t=>!ui.search||(t.name+" "+t.game+" "+(t.organiser||"")).toLowerCase().includes(ui.search.toLowerCase()));
   return '<div class="banner"><h2>Assalamu Alaikum, '+esc(u.name.split(" ")[0])+' Sir 👋</h2><p>MEX Tanim Esports Point Table-e sagotom. Tournament banan, match score bosan, premium standings poster download korun.</p></div>'
+  +'<button class="magic-card" data-act="magic-open"><span class="spark">✨</span><h3>🤖 AI Magic Point Table</h3><p>AI nijei team list + proti match-er 2 screenshot cheye nibe Sir — scan, verify, self-correct kore animated nirbhul point table baniye dibe. Apni sudhu screenshot din Boss!</p></button>'
   +promoHTML()
   +'<h2 class="page" style="margin-top:14px">Quick Actions</h2><div class="grid q">'
   +'<button class="quick" data-act="quick-scan"><span class="ic">📸</span>New Scan<span>2 screenshot theke score</span></button>'
@@ -1031,7 +1076,7 @@ async function ocrImage(img){
   if(!window.Tesseract){
     await new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)});
   }
-  const logger=m=>{const bar=document.getElementById("scan-bar");if(bar&&m.progress)bar.style.width=Math.round(m.progress*100)+"%"};
+  const logger=m=>{["scan-bar","magic-bar"].forEach(id=>{const bar=document.getElementById(id);if(bar&&m.progress)bar.style.width=Math.max(18,Math.round(m.progress*100))+"%"})};
   try{
     const out=await window.Tesseract.recognize(img,"eng+ben",{logger});
     return out.data.text;
@@ -1411,6 +1456,420 @@ async function downloadApp(){
   downloadBlob(new Blob([html],{type:"text/html"}),"mex-tanim-esports-point-table.html");
   infoBox("📱 App Install","<p>Standalone app file download hoyeche Sir — file-ta phone-e khullei website cholbe, internet charao (AI scan chara).</p><p><b>Home screen-e app banate:</b> browser menu (⋮) → <b>Add to Home screen / Install app</b> chap din. Published link theke khulle install option shohoje asbe.</p>");
 }
+/* ================= AI Guided Magic Flow =================
+   AI nije serially team list + proti match-er 2 screenshot cheye ney,
+   scan/verify/self-correct kore animated point table banay, tarpor
+   nije thekei next match-er screenshot chay. Existing OCR, fuzzy
+   team-list verify, player-name fallback ar standings logic reuse hoy.
+   Kono step-ei block hoy na: team list na mille player name diye team. */
+let magic=null;
+function magicFresh(){
+  const tours=myTournaments();
+  const cur=currentTour();
+  return {step:"setup",tid:cur?cur.id:"",name:"",format:cur?(cur.format||"normal"):"normal",
+    map:"Bermuda",match:cur&&cur.matches.length?Math.max(...cur.matches.map(m=>m.number))+1:1,
+    shots:[null,null],rows:null,absent:[],corrections:[],warnings:[],msg:"",
+    voice:false,typed:"",sayText:"",busy:false,lastWin:"",lastCR:[],finished:false};
+}
+function magicTour(){return magic&&magic.tid?tourById(magic.tid):null}
+/* Format rule: Champion Rush = 6 match (B/P/K/N/S/R, CR 60), Scrim = 3 match */
+function magicTotal(){return magic&&magic.format==="cr"?6:3}
+function magicFormatName(){return magic&&magic.format==="cr"?"Champion Rush":"Scrim"}
+function magicRotation(){return magic&&magic.format==="cr"
+  ?["Bermuda","Purgatory","Kalahari","NeXTerra","Solara","Alpine"]
+  :["Bermuda","Purgatory","Kalahari"]}
+function magicMapFor(match){const r=magicRotation();return r[(Math.max(1,match)-1)%r.length]}
+function magicIsFinal(){return !!magic&&(magic.finished||magic.match>=magicTotal())}
+function magicProgress(){return "Match "+Math.min(magic.match,magicTotal())+"/"+magicTotal()+(magic.match>magicTotal()?" (extra)":"")}
+function magicSpeak(text){
+  if(!magic||!magic.voice||!("speechSynthesis" in window))return;
+  try{speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text.replace(/[✨🏆👑📸👥🎉🔥]/g,""));
+    u.lang="bn-BD";u.rate=1.02;
+    const v=speechSynthesis.getVoices().find(x=>/^bn/i.test(x.lang));
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function magicSay(text){
+  if(!magic)return;
+  magic.sayText=text;magic.typed="";
+  clearInterval(magic._typeT);
+  let i=0;
+  magic._typeT=setInterval(()=>{
+    i+=2;magic.typed=text.slice(0,i);
+    const el=document.getElementById("magic-say");
+    if(el)el.textContent=magic.typed;
+    if(i>=text.length)clearInterval(magic._typeT);
+  },18);
+  magicSpeak(text);
+}
+function magicParticles(){
+  let out="";
+  for(let i=0;i<26;i++){
+    const left=(i*37)%100,size=3+(i%4)*2,dur=6+(i%7),delay=(i%9)*0.7;
+    out+='<i style="left:'+left+'%;bottom:-12px;width:'+size+'px;height:'+size+'px;animation-duration:'+dur+'s;animation-delay:'+delay+'s"></i>';
+  }
+  return '<div class="magic-particles">'+out+"</div>";
+}
+function magicConfetti(){
+  const colors=["#ffd166","#ec4899","#8b5cf6","#22d3ee","#22c55e","#fff"];
+  for(let i=0;i<70;i++){
+    const c=document.createElement("div");c.className="confetti";
+    c.style.left=(Math.random()*100)+"vw";
+    c.style.background=colors[i%colors.length];
+    c.style.animationDuration=(1.8+Math.random()*1.8)+"s";
+    c.style.animationDelay=(Math.random()*0.5)+"s";
+    c.style.transform="rotate("+(Math.random()*360)+"deg)";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4300);
+  }
+}
+function magicDots(){
+  const steps=["setup","teamlist","shot1","shot2","review","table"];
+  const cur=magic.step==="scanning"?"shot2":magic.step;
+  const idx=Math.max(0,steps.indexOf(cur));
+  return '<div class="row between" style="margin-top:12px"><span class="chip gold">'+(magic.format==="cr"?"👑 Champion Rush":"🏟️ Scrim")+'</span><span class="chip">'+magicProgress()+'</span></div>'
+  +'<div class="magic-dots">'+steps.map((s,i)=>'<i class="'+(i<=idx?"on":"")+'"></i>').join("")+"</div>";
+}
+function magicStepHTML(){
+  const m=magic,t=magicTour();
+  if(m.step==="setup"){
+    const tours=myTournaments();
+    return '<div class="magic-step card">'
+    +'<div class="f"><label class="lbl">1️⃣ Age Format Select Korun Sir</label><div class="seg">'
+    +[["cr","👑 Champion Rush"],["normal","🏟️ Scrim"]].map(x=>'<button data-act="magic-format" data-value="'+x[0]+'" class="'+(m.format===x[0]?"on":"")+'">'+x[1]+"</button>").join("")
+    +"</div>"
+    +'<p class="meta">'+(m.format==="cr"
+      ?"👑 <b>Champion Rush = 6 match</b> Sir — map B/P/K/N/S/R (Bermuda, Purgatory, Kalahari, NeXTerra, Solara, Alpine), CR activation <b>60 point</b>. 60 par kore porer match-e Booyah nile champion; 6 map shesh hole overall point-e winner."
+      :"🏟️ <b>Scrim = 3 match</b> Sir — Bermuda, Purgatory, Kalahari. 3 match shesh-e final point table + poster.")
+    +"<br>Ami nijei Match 1/"+magicTotal()+" theke Match "+magicTotal()+"/"+magicTotal()+" porjonto serially screenshot cheye nibo Boss.</p></div>"
+    +'<div class="f"><label class="lbl">2️⃣ Tournament</label><select class="inp" id="mg-tour">'
+    +'<option value="">✨ Notun Tournament banai</option>'
+    +tours.map(x=>'<option value="'+x.id+'"'+(x.id===m.tid?" selected":"")+">"+esc(x.name)+" ("+x.matches.length+" match)</option>").join("")
+    +"</select></div>"
+    +(m.tid?"":'<div class="f"><label class="lbl">Tournament Name</label><div class="row"><input class="inp" id="mg-name" placeholder="e.g. Daily Champion Rush" value="'+esc(m.name)+'"><button class="iconbtn" data-act="magic-mic" data-target="mg-name" title="Voice diye bolun">🎤</button></div></div>')
+    +'<div class="grid two"><div class="f"><label class="lbl">Match Number ('+magicProgress()+')</label><input class="inp" id="mg-match" type="number" min="1" value="'+m.match+'"></div>'
+    +'<div class="f"><label class="lbl">Map</label><select class="inp" id="mg-map">'
+    +MAPS.map(x=>'<option'+(x===m.map?" selected":"")+">"+x+"</option>").join("")+"</select></div></div>"
+    +'<p class="meta">Point system: Garena/Free Fire Esports — 12/9/8/7/6/5/4/3/2/1/0/0, 1 kill = 1 point.</p>'
+    +'<button class="btn purple" data-act="magic-setup-next">Shuru Kori Sir ✨</button></div>';
+  }
+  if(m.step==="teamlist"){
+    return '<div class="magic-step card">'
+    +(t&&t.teams.length?'<div class="okbox">👥 <b>'+esc(t.name)+'</b>-e ekhon '+t.teams.length+' team ache Sir. Notun list paste korle update hobe, na hole Skip chap din.</div>':"")
+    +'<div class="f"><label class="lbl">📋 Team List Paste Korun</label>'
+    +'<textarea class="inp" id="mg-teamlist" rows="8" placeholder=".1. TEAM :- Team Name&#10;1ST PLAYER :- Player IGN&#10;2ND PLAYER :- Player IGN&#10;.2. TEAM :- Team Name&#10;1ST PLAYER :- Player IGN&#10;2ND PLAYER :-"></textarea>'
+    +'<p class="meta">Proti team-er 2 player-er in-game name din Sir. Team name ba 2nd player khali thakleo cholbe. Screenshot-e oi name khujei ami team verify korbo.</p></div>'
+    +'<div class="row"><button class="btn ghost" data-act="magic-team-skip">Skip — List Nai</button>'
+    +'<button class="iconbtn" data-act="magic-mic" data-target="mg-teamlist" title="Voice diye bolun">🎤</button>'
+    +'<button class="btn purple" data-act="magic-team-next">Team List Ready ✓</button></div></div>';
+  }
+  if(m.step==="shot1"||m.step==="shot2"){
+    const idx=m.step==="shot1"?0:1;
+    return '<div class="magic-step card">'
+    +'<div class="row between"><b>📸 '+magicProgress()+" • "+esc(m.map)+'</b><span class="chip gold">Screenshot '+(idx+1)+' / 2</span></div>'
+    +(m.shots[0]&&idx===1?'<div class="magic-scanbox" style="margin:12px 0"><img src="'+m.shots[0]+'" alt="Screenshot 1"></div><p class="meta">Screenshot 1 peyechi ✓ Ekhon 2nd-ta din Sir.</p>':"")
+    +'<label class="magic-drop" style="margin-top:12px"><span class="big">🖼️</span><b>Screenshot '+(idx+1)+' Upload Korun</b>'
+    +'<br><span class="meta">'+(idx===0?"Rank 1–5 + 7–12 dekha jay emon result ss":"Rank 1–11 dekha jay emon result ss")+' — tap kore gallery theke nin Sir</span>'
+    +'<input type="file" accept="image/*" class="hidden" id="mg-shot-'+(idx+1)+'"></label>'
+    +'<div class="f" style="margin-top:12px"><label class="lbl">Map</label><select class="inp" id="mg-map2">'
+    +MAPS.map(x=>'<option'+(x===m.map?" selected":"")+">"+x+"</option>").join("")+"</select></div>"
+    +(idx===1?'<button class="btn ghost" data-act="magic-back-shot1">← Screenshot 1 Abar Din</button>':"")
+    +"</div>";
+  }
+  if(m.step==="scanning"){
+    return '<div class="magic-step card"><h3 style="margin-top:0">🔍 AI Scan Cholche Sir...</h3>'
+    +'<div class="grid two">'
+    +m.shots.map((s,i)=>'<div class="magic-scanbox"><img src="'+s+'" alt="Screenshot '+(i+1)+'"><div class="magic-laser"></div></div>').join("")
+    +'</div><div class="progress" style="margin-top:14px"><i id="magic-bar" style="width:18%"></i></div>'
+    +'<p class="meta" id="magic-scan-msg">2 screenshot mileye rank 1–12 sajacchi, team list verify korchi, bhul thakle nijei thik korchi Sir ✨</p></div>';
+  }
+  if(m.step==="review"){
+    const rows=m.rows||[];
+    return '<div class="magic-step card"><h3 style="margin-top:0">✅ Verify Hoye Geche Sir — Review Korun</h3>'
+    +(m.msg?'<p class="meta">'+esc(m.msg)+"</p>":"")
+    +((m.corrections.length||m.warnings.length)?'<div class="flagbox">🤖 <b>AI Self-Correction:</b>'
+      +m.corrections.map(c=>"<br>✓ "+esc(c)).join("")
+      +m.warnings.map(w=>"<br>⚠️ "+esc(w)).join("")+"</div>":"")
+    +'<div style="overflow-x:auto"><table><tr><th>Pos</th><th class="l">Team</th><th>Place</th><th>Kill</th><th>Total</th></tr>'
+    +rows.map((row,i)=>{
+      const opts='<option value="">⚠️ Team select korun</option>'
+        +(t?t.teams.map(team=>'<option value="'+team.id+'"'+(row.teamId===team.id?" selected":"")+">"+esc(dn(team))+"</option>").join(""):"");
+      return '<tr class="magic-row" style="animation-delay:'+(i*70)+'ms"><td><b>#'+row.rank+"</b>"+(row.win?'<br>🏆':"")+"</td>"
+      +'<td class="l"><select class="inp mg-team" data-rank="'+row.rank+'" style="min-width:145px">'+opts+"</select>"
+      +'<div class="meta">'+(row.players.length?row.players.map(p=>esc(p.name)+" ("+(Number(p.kills)||0)+")").join(", "):"Player pora jay ni — kill bosan")
+      +(row.teamId&&row.matchedListed?'<br>✓ '+esc(row.matchedListed)+" ~ "+esc(row.matchedShot)+" ("+row.score+"%)":"")
+      +'<br><span class="chip '+(row.confidence>=85?"gold":row.confidence>=65?"":"red")+'">Confidence '+(row.confidence||0)+"%</span>"
+      +((row.corrections||[]).length?row.corrections.map(c=>"<br>🤖 "+esc(c)).join(""):"")
+      +(row.autoCreated&&row.teamId?'<div class="row" style="margin-top:6px"><input class="inp mg-rename" data-teamid="'+row.teamId+'" value="'+esc(dn((t?t.teams:[]).find(x=>x.id===row.teamId)||{name:row.suggestedName}))+'" placeholder="Real team name" style="min-width:140px"><span class="meta">Rename korleo point thakbe</span></div>':"")
+      +(row.unmatched&&row.suggestedTeamId?'<div class="meta" style="margin-top:6px">💡 <b>'+esc(row.suggestedTeamName)+'</b>-er player faka — ei squad-i ki '+esc(row.suggestedTeamName)+'? <button class="btn purple small" data-act="magic-confirm-suggested" data-rank="'+row.rank+'">✓ Ha, Confirm</button></div>':"")
+      +'</div></td><td>'+row.placePts+'</td>'
+      +'<td><input class="num mg-kill" data-rank="'+row.rank+'" type="number" min="0" value="'+row.kills+'"></td>'
+      +'<td><b id="mg-total-'+row.rank+'">'+row.total+"</b></td></tr>";
+    }).join("")+"</table></div>"
+    +(m.absent.length?'<div class="flagbox">⚠️ <b>Ei match-e paoa jay ni:</b> '+m.absent.map(team=>esc(dn(team))).join(", ")+"<br>Era ei match-e point pabe na Sir.</div>":"")
+    +'<button class="btn purple" data-act="magic-review-confirm" style="margin-top:12px;font-size:17px;padding:17px">✨ Confirm — Point Table Banaw</button>'
+    +'<button class="btn ghost" data-act="magic-rescan" style="margin-top:10px">↺ Screenshot Abar Din</button></div>';
+  }
+  if(m.step==="table"&&t){
+    const rows=computeStandings(t);
+    const champ=rows.find(r=>r.champion);
+    const final=magicIsFinal();
+    return '<div class="magic-step card"><h3 style="margin-top:0">'+(final?"👑 Final Standings — ":"🏆 Point Table — ")+esc(t.name)+'</h3>'
+    +(final?'<div class="okbox" style="text-align:center;font-size:16px">🎉 <b>'+magicFormatName()+" shesh Sir!</b> "+(champ?"👑 Champion: <b>"+esc(dn(champ.team))+"</b>":rows.length?"🥇 Winner: <b>"+esc(dn(rows[0].team))+" — "+rows[0].total+" point</b>":"")+" 🎉</div>":"")
+    +'<p class="meta">'+magicProgress()+" ("+esc(m.map)+") porjonto • "+t.matches.length+" match save"
+    +(champ?' • <b style="color:var(--gold)">👑 Champion: '+esc(dn(champ.team))+"</b>":"")+"</p>"
+    +'<div style="overflow-x:auto"><table class="magic-table"><tr><th>Rank</th><th class="l">Team</th><th>Match</th><th>Win</th><th>Place</th><th>Kill</th><th>Total</th></tr>'
+    +rows.map((r,i)=>'<tr class="magic-row'+(r.crEligible||r.champion?" cr-row":"")+'" style="animation-delay:'+(i*110)+'ms">'
+      +"<td>"+(r.rank===1?"🥇":r.rank===2?"🥈":r.rank===3?"🥉":r.rank)+"</td>"
+      +'<td class="l"><b>'+esc(dn(r.team))+"</b>"
+      +(r.champion?' <span class="chip gold">👑 Champion</span>':r.crEligible?' <span class="chip gold">🔥 CR ✓</span>':"")
+      +(r.wins?' <span class="chip gold">🏆×'+r.wins+"</span>":"")
+      +"</td><td>"+r.matches+"</td><td>"+r.wins+"</td><td>"+r.placePts+"</td><td>"+r.kills+"</td>"
+      +'<td><span class="magic-total mg-count" data-to="'+r.total+'">0</span></td></tr>').join("")
+    +"</table></div>"
+    +'<p class="meta">Tie-break: Total → Win → Kill → Place → Last match position. Poster Tables theke auto update hobe Sir.</p>'
+    +(final
+      ?'<button class="btn purple" data-act="magic-poster" style="font-size:17px;padding:17px">🏆 Final Poster Banai Sir</button>'
+       +'<div class="row" style="margin-top:10px"><button class="btn ghost" data-act="magic-next-match">➕ Extra Match Khelbo</button>'
+       +'<button class="btn ghost" data-act="magic-close">Shesh Sir ✓</button></div>'
+      :'<button class="btn purple" data-act="magic-next-match" style="font-size:17px;padding:17px">📸 Next Match '+(m.match+1)+"/"+magicTotal()+' — Screenshot Dao Sir</button>'
+       +'<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn ghost" data-act="magic-poster">🏆 Poster Banai</button>'
+       +'<button class="btn ghost" data-act="magic-finish-early">🏁 Ekhanei Shesh Kori</button>'
+       +'<button class="btn ghost" data-act="magic-close">Bondho</button></div>')
+    +"</div>";
+  }
+  return "";
+}
+function renderMagic(){
+  const root=document.getElementById("magic-root");
+  if(!root)return;
+  if(!magic){root.innerHTML="";return}
+  root.innerHTML='<div class="magic-bg">'+magicParticles()
+  +'<div class="magic-wrap"><div class="magic-head"><div class="magic-orb-big">✨</div>'
+  +'<div><h3>MEX AI Magic Point Table</h3><div class="meta">Ami nijei SS + team list cheye nirbhul PT baniye dibo Sir</div></div>'
+  +'<button class="iconbtn" data-act="magic-voice" title="Voice on/off">'+(magic.voice?"🔊":"🔇")+"</button>"
+  +'<button class="magic-x" data-act="magic-close" aria-label="Close">✕</button></div>'
+  +'<div class="magic-say" id="magic-say">'+esc(magic.typed||magic.sayText)+"</div>"
+  +magicDots()+magicStepHTML()+"</div></div>";
+  if(magic.step==="table")magicCountUp();
+}
+function magicCountUp(){
+  document.querySelectorAll(".mg-count").forEach(el=>{
+    const to=Number(el.dataset.to)||0;const t0=performance.now(),dur=1100;
+    const tick=now=>{
+      const p=Math.min(1,(now-t0)/dur);
+      el.textContent=Math.round(to*(1-Math.pow(1-p,3)));
+      if(p<1)requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+function magicOpen(){
+  if(!me())return toast("Age login korun Sir");
+  magic=magicFresh();
+  renderMagic();
+  magicSay("Assalamu Alaikum Sir! ✨ Ami MEX AI. Age format bolun Boss — Champion Rush hole 6 match (B/P/K/N/S/R, CR 60), Scrim hole 3 match. Tarpor ami nijei team list ar Match 1 theke shesh match porjonto serially 2ta kore screenshot cheye nirbhul point table baniye dibo Sir.");
+}
+function magicClose(){
+  if(magic)clearInterval(magic._typeT);
+  if("speechSynthesis" in window)try{speechSynthesis.cancel()}catch(e){}
+  magic=null;renderMagic();render();
+}
+function magicSyncSetup(){
+  if(!magic)return;
+  const g=id=>document.getElementById(id);
+  if(g("mg-tour"))magic.tid=g("mg-tour").value;
+  if(g("mg-name"))magic.name=g("mg-name").value.trim();
+  if(g("mg-match"))magic.match=Math.max(1,Number(g("mg-match").value)||1);
+  if(g("mg-map"))magic.map=g("mg-map").value;
+  if(g("mg-map2"))magic.map=g("mg-map2").value;
+}
+function magicSetupNext(){
+  magicSyncSetup();
+  let t=magicTour();
+  if(!t){
+    if(magic.name.length<2)return toast("Tournament name din Sir — ba voice-e bolun 🎤");
+    t={id:uid(),ownerId:me().id,name:magic.name,game:"Free Fire",
+      organiser:"MEX Tanim Esports",event:"",week:"",day:"",logo:null,teams:[],matches:[],
+      format:magic.format,matchCount:magicTotal(),mapRotation:magic.format==="cr"?"B/P/K/N/S/R":"B/P/K",
+      rules:JSON.parse(JSON.stringify(DEFAULT_RULES)),
+      settings:{sort:"total",autoSort:true,autoFit:true},created:Date.now()};
+    db.tournaments.unshift(t);magic.tid=t.id;
+  }else{
+    t.format=magic.format;t.matchCount=magicTotal();
+    t.mapRotation=magic.format==="cr"?"B/P/K/N/S/R":"B/P/K";
+    if(!t.rules)t.rules=JSON.parse(JSON.stringify(DEFAULT_RULES));
+    if(magic.format==="cr"&&!t.rules.cr)t.rules.cr=60;
+  }
+  ui.currentTid=t.id;ui.calcTid=t.id;ui.tableTid=t.id;ui.genTid=t.id;
+  magic.map=magicMapFor(magic.match);magic.finished=false;
+  saveDB();magic.step="teamlist";renderMagic();
+  magicSay("Dhonnobad Sir! "+magicFormatName()+" — mot "+magicTotal()+" match hobe Boss ("+magicProgress()+" theke shuru). Ekhon team list-ta paste korun Boss — proti team-er 2 player-er in-game name. List na thakleo problem nai, Skip chap din, screenshot-er player name diyei team baniye dibo ✨");
+}
+function magicImportTeamList(text){
+  const t=magicTour();if(!t)return 0;
+  const parsed=parseTeamList(text);
+  if(!parsed.length)return 0;
+  const old=t.teams||[];
+  t.teams=parsed.map((pt,i)=>{
+    const prev=old.find(o=>o.name&&pt.name&&normalizeIGN(o.name)===normalizeIGN(pt.name))||old[i]||null;
+    return {id:prev?prev.id:uid(),name:pt.name,logo:prev?prev.logo:null,
+      players:pt.players.map(pl=>{const op=prev?(prev.players||[]).find(x=>normalizeIGN(x.name)===normalizeIGN(pl.name)):null;
+        return {name:pl.name,kills:op?(Number(op.kills)||0):0}}),
+      bonus:prev?(Number(prev.bonus)||0):0,penalty:prev?(Number(prev.penalty)||0):0,
+      bonusReason:prev?(prev.bonusReason||""):"",penaltyReason:prev?(prev.penaltyReason||""):""};
+  });
+  saveDB();return parsed.length;
+}
+function magicAskShot(){
+  magic.step="shot1";magic.shots=[null,null];magic.rows=null;magic.finished=false;
+  magic.map=magicMapFor(magic.match);
+  renderMagic();
+  magicSay("Sir, "+magicProgress()+" ("+magic.map+")-er Screenshot 1 din Boss 📸 "
+    +(magic.match>=magicTotal()?"Eta shesh match Sir — erpor final standings + champion celebration hobe 👑":"Result screen-er prothom screenshot-ta upload korun."));
+}
+function magicTeamNext(skip){
+  const t=magicTour();
+  if(!skip){
+    const el=document.getElementById("mg-teamlist");
+    const text=el?el.value.trim():"";
+    if(text){
+      const n=magicImportTeamList(text);
+      if(!n)return toast("Team list bujha jay ni Sir — format check korun, ba Skip chap din");
+      toast(n+" team import hoyeche Sir ✅");
+    }else if(!(t&&t.teams.length)){
+      return toast("Team list paste korun Sir — ba Skip chap din");
+    }
+  }
+  magicAskShot();
+}
+async function magicRunScan(){
+  const t=magicTour();if(!t)return;
+  magicSyncSetup();
+  magic.step="scanning";magic.busy=true;renderMagic();
+  magicSay("Peyechi Sir! ✨ 2 screenshot scan kore team list verify korchi — bhul thakle nijei thik kore nicchi Boss...");
+  try{
+    const parsed=[];
+    for(const img of magic.shots.filter(Boolean)){parsed.push(parseResultText(await ocrImage(img)))}
+    const merged=parsed.reduce((acc,cur)=>mergeSquads(acc,cur),[]);
+    if(!merged.length)throw new Error("empty");
+    const verified=verifyMatch(merged,t.teams,t.rules||DEFAULT_RULES);
+    const autoCreated=autoFallbackTeams(verified.rows,uid);
+    if(autoCreated.length){autoCreated.forEach(team=>t.teams.push(team));saveDB()}
+    magic.rows=verified.rows;
+    magic.absent=t.teams.filter(team=>!verified.rows.some(r=>r.teamId===team.id));
+    magic.corrections=verified.corrections||[];magic.warnings=verified.warnings||[];
+    const matched=verified.rows.filter(r=>r.teamId).length;
+    const unmatched=verified.rows.filter(r=>r.unmatched).length;
+    magic.msg="2 screenshot mileye "+merged.length+" rank paoa geche — "+matched+" team verify hoyeche"
+      +(autoCreated.length?", "+autoCreated.length+" team player name diye auto toiri ("+autoCreated.map(x=>x.name).join(", ")+")":"")
+      +(unmatched?", "+unmatched+" squad confirm baki":"")+".";
+  }catch(e){
+    const rules=t.rules||DEFAULT_RULES;
+    magic.rows=Array.from({length:12},(_,i)=>{
+      const rank=i+1;const placePts=Number(rules.placement[rank-1])||0;
+      return {rank,players:[],teamId:null,score:0,matchedListed:"",matchedShot:"",
+        suggestedName:"",suggestedTeamId:null,suggestedTeamName:"",unmatched:true,
+        kills:0,placePts,killPts:0,total:placePts,win:rank===1,confidence:0,corrections:[]};
+    });
+    magic.absent=t.teams.slice();magic.corrections=[];
+    magic.warnings=["OCR pora jay ni (internet check korun Sir) — screenshot dekhe team + kill bosiye Confirm korun, kaj atkabe na"];
+    magic.msg="Scan pora jay ni Sir, manual review diyechi — tobu point table hobei Boss.";
+  }
+  magic.busy=false;magic.step="review";renderMagic();
+  magicSay("Scan shesh Sir ✅ "+magic.msg+" Niche check kore ek tap-e Confirm chap din — point table magic-er moto baniye dibo ✨");
+}
+function magicConfirmSuggested(rank){
+  const t=magicTour();if(!t||!magic.rows)return;
+  const row=magic.rows.find(r=>r.rank===rank);
+  if(!row||!row.suggestedTeamId)return;
+  const team=t.teams.find(x=>x.id===row.suggestedTeamId);if(!team)return;
+  row.teamId=team.id;row.unmatched=false;row.confirmedSuggested=true;
+  (row.players||[]).forEach(p=>{if(!team.players.some(x=>normalizeIGN(x.name)===normalizeIGN(p.name)))team.players.push({name:p.name,kills:0})});
+  magic.absent=t.teams.filter(x=>!magic.rows.some(r=>r.teamId===x.id));
+  saveDB();renderMagic();
+  magicSay(dn(team)+" confirm hoyeche Sir ✅ Player name save kore rekhechi — porer match theke auto-match hobe Boss.");
+}
+function magicConfirm(){
+  const t=magicTour();if(!t||!magic.rows)return;
+  const rules=t.rules||DEFAULT_RULES;
+  const results={};const used=new Set();let applied=0;
+  magic.rows.forEach(row=>{
+    const sel=document.querySelector('.mg-team[data-rank="'+row.rank+'"]');
+    const killEl=document.querySelector('.mg-kill[data-rank="'+row.rank+'"]');
+    const teamId=sel?sel.value:row.teamId;
+    const kills=killEl?Math.max(0,Number(killEl.value)||0):row.kills;
+    if(!teamId||used.has(teamId))return;
+    used.add(teamId);
+    const placePts=row.rank>=1&&row.rank<=12?(Number(rules.placement[row.rank-1])||0):0;
+    const playerKills={};
+    const teamObj=t.teams.find(x=>x.id===teamId);
+    (row.players||[]).forEach(p=>{
+      playerKills[p.name]=Number(p.kills)||0;
+      if(teamObj&&!teamObj.players.some(x=>normalizeIGN(x.name)===normalizeIGN(p.name)))
+        teamObj.players.push({name:p.name,kills:0});
+    });
+    results[teamId]={placement:row.rank,kills,playerKills,penalty:0,penaltyReason:"",
+      played:true,win:row.rank===1,placePts,killPts:kills*(Number(rules.kill)||0),
+      total:placePts+kills*(Number(rules.kill)||0)};
+    applied++;
+  });
+  if(!applied)return toast("Komokkhhe ekta team select korun Sir");
+  const ex=t.matches.find(m=>m.number===magic.match);
+  if(ex){ex.results=results;ex.map=magic.map;ex.format=t.format||"normal"}
+  else t.matches.push({id:uid(),number:magic.match,map:magic.map,format:t.format||"normal",results});
+  t.matches.sort((a,b)=>a.number-b.number);
+  ui.currentTid=t.id;ui.calcTid=t.id;ui.tableTid=t.id;ui.genTid=t.id;
+  ui.calcMatch=magic.match;ui.calcMap=magic.map;
+  saveDB();
+  const rows=computeStandings(t);
+  const leader=rows[0];
+  const winRow=magic.rows.find(r=>r.rank===1&&r.teamId);
+  const winTeam=winRow?t.teams.find(x=>x.id===winRow.teamId):null;
+  magic.lastWin=winTeam?dn(winTeam):"";
+  magic.lastCR=rows.filter(r=>r.crEligible).map(r=>dn(r.team));
+  const champ=rows.find(r=>r.champion);
+  magic.step="table";renderMagic();magicConfetti();
+  if(magicIsFinal())setTimeout(magicConfetti,900);
+  magicSay("Hoiye geche Sir! 🎉 Match "+magic.match+" point table ready Boss"
+    +(magic.lastWin?" — Booyah: "+magic.lastWin+" 🏆":"")
+    +(leader?" Leader: "+dn(leader.team)+" "+leader.total+" point (Win "+leader.wins+").":"")
+    +(champ?" 👑 Champion: "+dn(champ.team)+"!":"")
+    +(!champ&&magic.lastCR.length?" 🔥 CR activated: "+magic.lastCR.join(", ")+".":"")
+    +(magicIsFinal()
+      ?" 🎉 "+magicFormatName()+"-er "+magicTotal()+" match shesh Sir — final poster banate niche button chap din Boss 👑"
+      :" Next Match "+(magic.match+1)+"/"+magicTotal()+"-er screenshot dite ready hole niche button chap din Sir, ami nijei cheye nibo ✨"));
+}
+function magicNextMatch(){
+  const t=magicTour();
+  magic.match=(t&&t.matches.length?Math.max(...t.matches.map(m=>m.number)):magic.match)+1;
+  magicAskShot();
+}
+function magicFinishEarly(){
+  magic.finished=true;magic.step="table";renderMagic();magicConfetti();
+  const t=magicTour();const rows=t?computeStandings(t):[];
+  magicSay("Thik ache Sir 🏁 Ekhanei shesh korlam Boss — final standings ready"
+    +(rows.length&&rows[0].total>0?": 🥇 "+dn(rows[0].team)+" "+rows[0].total+" point":"")
+    +". Final poster banate niche button chap din Sir 👑");
+}
+function magicMic(targetId){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return toast("Ei browser-e mic nai Sir — likhe din, kaj atkabe na Boss");
+  try{
+    const rec=new SR();rec.lang="bn-BD";rec.interimResults=false;
+    toast("🎤 Bolun Sir, shunchi...");
+    rec.onresult=e=>{
+      const text=e.results[0][0].transcript;
+      const el=document.getElementById(targetId);
+      if(el){el.value=(el.value?el.value+"\n":"")+text;el.focus()}
+      toast("Shunechi Sir: "+text);
+    };
+    rec.onerror=()=>toast("Mic-e shona jay ni Sir — likhe din Boss");
+    rec.start();
+  }catch(e){toast("Mic chalu hoy ni Sir — likhe din Boss")}
+}
 /* ================= Render ================= */
 function render(){
   const app=document.getElementById("app");
@@ -1567,6 +2026,21 @@ document.addEventListener("click",async e=>{
     case "export-backup":downloadBlob(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),"mex-point-table-backup.json");toast("Backup download hoyeche — private rakhben Sir");break;
     case "reset-data":confirmBox("Reset All Data?","Sob account, tournament, wallet data ei browser theke muche jabe Sir. Backup na thakle ferot asbe na.",()=>{
       db=blankDB();sessionStorage.removeItem("mexpt_session");saveDB();closeModal();ui.view="home";ui.authMode="login";render();toast("Sob data reset hoyeche")});break;
+    case "magic-open":closeModal();magicOpen();break;
+    case "magic-close":magicClose();break;
+    case "magic-voice":if(magic){magic.voice=!magic.voice;renderMagic();if(magic.voice)magicSay(magic.sayText);else if("speechSynthesis" in window)speechSynthesis.cancel();toast(magic.voice?"Voice on Sir 🔊":"Voice off Sir 🔇")}break;
+    case "magic-mic":magicMic(el.dataset.target);break;
+    case "magic-format":magicSyncSetup();magic.format=el.dataset.value;magic.match=1;magic.map=magicMapFor(1);renderMagic();magicSay(magic.format==="cr"?"👑 Champion Rush Sir — 6 match, map B/P/K/N/S/R, CR activation 60 point. Ami Match 1/6 theke 6/6 porjonto screenshot cheye nibo Boss.":"🏟️ Scrim Sir — 3 match, Bermuda/Purgatory/Kalahari. Ami Match 1/3 theke 3/3 porjonto screenshot cheye nibo Boss.");break;
+    case "magic-setup-next":magicSetupNext();break;
+    case "magic-team-next":magicTeamNext(false);break;
+    case "magic-team-skip":magicTeamNext(true);break;
+    case "magic-back-shot1":magic.shots=[null,null];magicAskShot();break;
+    case "magic-rescan":magicAskShot();break;
+    case "magic-confirm-suggested":magicConfirmSuggested(Number(el.dataset.rank));break;
+    case "magic-review-confirm":magicConfirm();break;
+    case "magic-next-match":magicNextMatch();break;
+    case "magic-finish-early":magicFinishEarly();break;
+    case "magic-poster":{const t=magicTour();if(t){ui.tableTid=t.id;ui.currentTid=t.id}magic=null;renderMagic();ui.view="tables";render();window.scrollTo({top:0});break}
     case "close-modal":closeModal();break;
     case "confirm-yes":if(confirmCb)confirmCb();confirmCb=null;break;
     case "modal-bg":if(e.target===el)closeModal();break;
@@ -1587,6 +2061,18 @@ document.addEventListener("change",async e=>{
   else if(el.classList.contains("rv-team")){const row=(ui.scanRows||[]).find(r=>r.rank===Number(el.dataset.rank));if(row){
     if(el.value)(ui.scanRows||[]).forEach(r=>{if(r!==row&&r.teamId===el.value){r.teamId=null;r.unmatched=true;r.suggestedName=playerTeamName(r.players);toast("Duplicate team assignment atkana hoyeche Sir — #"+r.rank+" ekhon unmatched")}});
     row.teamId=el.value||null;row.unmatched=!el.value;const t=calcTour();ui.scanAbsent=t?t.teams.filter(team=>!(ui.scanRows||[]).some(r=>r.teamId===team.id)):[];render()}}
+  else if((el.id==="mg-shot-1"||el.id==="mg-shot-2")&&el.files[0]&&magic){
+    const idx=el.id==="mg-shot-1"?0:1;
+    magicSyncSetup();
+    magic.shots[idx]=await fileToDataURL(el.files[0],1600);
+    if(idx===0){magic.step="shot2";renderMagic();magicSay("Screenshot 1 peyechi Sir ✓ Ekhon "+magicProgress()+"-er Screenshot 2 din Boss 📸")}
+    else{magicRunScan()}
+  }
+  else if(el.id==="mg-tour"&&magic){magic.tid=el.value;const t=magicTour();if(t){magic.format=t.format||"normal";magic.match=t.matches.length?Math.max(...t.matches.map(m=>m.number))+1:1}renderMagic()}
+  else if(el.id==="mg-map2"&&magic){magic.map=el.value}
+  else if(el.classList.contains("mg-team")&&magic){const row=(magic.rows||[]).find(r=>r.rank===Number(el.dataset.rank));if(row){
+    if(el.value)(magic.rows||[]).forEach(r=>{if(r!==row&&r.teamId===el.value){r.teamId=null;r.unmatched=true;r.suggestedName=playerTeamName(r.players);toast("Duplicate team assignment atkana hoyeche Sir — #"+r.rank+" ekhon unmatched")}});
+    row.teamId=el.value||null;row.unmatched=!el.value;const t=magicTour();magic.absent=t?t.teams.filter(team=>!(magic.rows||[]).some(r=>r.teamId===team.id)):[];renderMagic()}}
   else if(el.id==="table-bg-file"&&el.files[0]){ui.tableBg=await fileToDataURL(el.files[0],1080);render();toast("Background boseche Sir")}
   else if(el.id==="gen-bg-file"&&el.files[0]){ui.genBg=await fileToDataURL(el.files[0],1080);render();toast("Background boseche Sir")}
   else if(el.id==="pf-avatar"&&el.files[0]){me().avatar=await fileToDataURL(el.files[0],256);saveDB();render();toast("Avatar update hoyeche Sir")}
@@ -1603,6 +2089,8 @@ document.addEventListener("input",e=>{
   else if(e.target.id==="calc-match-num"){ui.calcMatch=Math.max(1,Number(e.target.value)||1)}
   else if(e.target.classList.contains("sc-kill")||e.target.classList.contains("sc-penalty")){updateScoreTotals()}
   else if(e.target.classList.contains("rv-kill")){const t=calcTour();const rules=(t&&t.rules)||DEFAULT_RULES;const row=(ui.scanRows||[]).find(r=>r.rank===Number(e.target.dataset.rank));if(row){row.kills=Math.max(0,Number(e.target.value)||0);row.killPts=row.kills*(Number(rules.kill)||0);row.total=row.placePts+row.killPts;const cell=document.getElementById("rv-total-"+row.rank);if(cell)cell.textContent=row.total}}
+  else if(e.target.classList.contains("mg-kill")&&magic){const t=magicTour();const rules=(t&&t.rules)||DEFAULT_RULES;const row=(magic.rows||[]).find(r=>r.rank===Number(e.target.dataset.rank));if(row){row.kills=Math.max(0,Number(e.target.value)||0);row.killPts=row.kills*(Number(rules.kill)||0);row.total=row.placePts+row.killPts;const cell=document.getElementById("mg-total-"+row.rank);if(cell)cell.textContent=row.total}}
+  else if(e.target.classList.contains("mg-rename")&&magic){const t=magicTour();const team=t&&t.teams.find(x=>x.id===e.target.dataset.teamid);if(team&&e.target.value.trim()){team.name=e.target.value.trim();team.autoNamed=false;saveDB()}}
   else if(e.target.id==="custom-footer"){ui.customFooter=e.target.value}
   else if(e.target.classList.contains("rv-newteam")){const row=(ui.scanRows||[]).find(r=>r.rank===Number(e.target.dataset.rank));if(row)row.suggestedName=e.target.value}
   else if(e.target.classList.contains("rv-rename")){const t=calcTour();const team=t&&t.teams.find(x=>x.id===e.target.dataset.teamid);if(team&&e.target.value.trim()){team.name=e.target.value.trim();team.autoNamed=false;saveDB()}}
@@ -1615,7 +2103,7 @@ document.addEventListener("keydown",e=>{
     else if(ui.authMode==="forgot"&&ui.authStep===1)forgotStep1();
     else if(ui.authMode==="forgot")forgotStep2();
   }
-  if(e.key==="Escape")closeModal();
+  if(e.key==="Escape"){if(magic)magicClose();else closeModal()}
 });
 render();
 </script>
