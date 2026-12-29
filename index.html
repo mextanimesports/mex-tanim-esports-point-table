@@ -2988,7 +2988,7 @@ function drawPoster(canvas,o){
     ctx.save();ctx.globalAlpha=0.16;ctx.fillStyle="#ffffff";
     if(d%4===0){for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(W-90-i*46,70+i*30,120-i*16,0,7);ctx.fill()}}
     else if(d%4===1){ctx.rotate(-0.5);for(let i=0;i<6;i++)ctx.fillRect(W-260+i*70,-260,26,620)}
-    else if(d%4===2){for(let i=0;i<26;i++){ctx.beginPath();ctx.arc((i*173)%W,(i*289)%H,4+(i%4)*3,0,7);ctx.fill()}}
+    else if(d%4===2){for(let i=0;i<8;i++){ctx.beginPath();ctx.arc((i*173)%W,(i*289)%H,4+(i%4)*3,0,7);ctx.fill()}}
     else{ctx.strokeStyle="#ffffff";ctx.lineWidth=3;for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(W/2,-160,320+i*90,0,7);ctx.stroke()}}
     ctx.restore();
     /* header */
@@ -4776,8 +4776,8 @@ function render(){
   else if(ui.view==="wallet")inner=walletHTML();
   else if(ui.view==="profile")inner=profileHTML();
   else if(ui.view==="playershot")inner=playerShotHTML();
-  else inner=homeHTML();
-  app.innerHTML=shellHTML(inner);
+  else inner=calculateHTML();
+  document.body.dataset.view=ui.view;app.innerHTML=shellHTML(inner);
   postRender();initReveal();
 }
 /* ================= Events ================= */
@@ -6189,6 +6189,21 @@ nav.main button{width:100%!important;min-width:0!important;height:40px!important
 .balance-pill{height:42px!important;min-width:46px!important;flex:0 0 auto!important;padding:0 10px!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:999px!important;box-sizing:border-box!important}
 .top-in .avatar{width:42px!important;height:42px!important;flex:0 0 42px!important;padding:0!important;box-sizing:border-box!important}
 @media(max-width:380px){.top-in{gap:5px!important;padding:8px!important}.mex-burger{width:38px!important;height:38px!important;flex-basis:38px!important}nav.main button{height:36px!important;min-height:36px!important;font-size:12px!important}.balance-pill{height:38px!important;min-width:40px!important;padding:0 7px!important}.top-in .avatar{width:38px!important;height:38px!important;flex-basis:38px!important}}
+</style>
+<style id="mex-isolation-smooth-final">
+/* Strict isolation: overlays opaque, home never behind (guide demo excepted by design) */
+.magic-bg,.modal-bg{position:fixed!important;inset:0!important;background:linear-gradient(165deg,#ffffff,#eef7e8)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body:has(.magic-bg) #app,body:has(.modal-bg) #app{visibility:hidden!important}
+body.guide-open:has(.magic-bg) #app,body.guide-open:has(.modal-bg) #app{visibility:visible!important}
+.mex-sidebar{background:#f4fbf1!important}
+body.mex-side-open .mex-side-overlay{background:rgba(5,31,32,.55)!important;backdrop-filter:none!important}
+/* Smooth: no blur/backdrop, fewer infinite/heavy animations, will-change cleanup */
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important}
+.magic-particles{display:none!important}
+.banner-logo-wrap,.header-logo-wrap,.foot-logo-wrap,.magic-orb,.magic-orb-big,.support-fab,.fixer-fab{animation:none!important}
+.card,.cat-row,.magic-step,.tour-row,.auto-pt,.create-cta{animation-duration:.22s!important}
+img{content-visibility:auto}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </body>
 </html>
