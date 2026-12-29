@@ -899,7 +899,7 @@ table.data-tbl .row>*{min-width:0}
 @media(max-width:640px){.dev-band{padding:16px}.dev-btn{flex:1 1 100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.dev-band{animation:none!important}}
 
-/* Support popup (in-flow button, modal, no floating/overlap) */
+/* Support popup (category/footer entries + right-lower floating trigger, modal above it) */
 .sup-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px;border:1px solid #e2e8f0;border-radius:16px;background:#fff;margin:10px 0;box-shadow:0 8px 24px #0f172a0d;animation:rowFly .45s cubic-bezier(.2,.9,.25,1.15) both}
 .sup-row .sup-ic{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:14px;background:#eef6e9;border:1px solid #d9e8cf;font-size:22px}
 .sup-row .sup-tx{flex:1 1 170px;min-width:0}
@@ -1032,10 +1032,33 @@ nav.main button{min-height:40px;padding:8px 12px;font-size:14px;font-weight:700;
  nav.main button{font-size:12.5px;padding:7px 7px}
  .cat-tx b{font-size:15px}
 }
+
+/* ===== Support trigger: RIGHT SIDE LOWER CORNER ===== */
+.support-fab{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:70;width:64px;height:64px;border-radius:50%;border:2px solid #ffffffd9;background:linear-gradient(145deg,#7cc24f,#66af44 45%,#2f6b16);color:#fff;box-shadow:0 14px 32px #2f6b1655,inset 0 1px 0 #ffffffaa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;font-family:inherit;padding:0;-webkit-tap-highlight-color:transparent;animation:supportFabIn .5s cubic-bezier(.2,1.3,.35,1) both;transition:transform .22s cubic-bezier(.34,1.45,.64,1)}
+.support-fab .sf-ic{font-size:24px;line-height:1}
+.support-fab .sf-tx{font-size:10.5px;font-weight:800;line-height:1.15;letter-spacing:0}
+.support-fab:active{transform:scale(.93)}
+.support-fab:focus-visible{outline:3px solid #2f6b16;outline-offset:3px}
+@keyframes supportFabIn{from{opacity:0;transform:translateY(26px) scale(.85)}to{opacity:1;transform:none}}
+/* popup opens above the right-lower button; modal z-index (120) stays above the trigger (70) */
+.modal-bg.support-pop{align-items:flex-end;justify-content:flex-end;padding:0 12px calc(92px + env(safe-area-inset-bottom))}
+.modal-bg.support-pop .modal{width:100%;max-width:430px;border-radius:20px;max-height:calc(100dvh - 112px - env(safe-area-inset-bottom));animation:supportPop .38s cubic-bezier(.2,1.25,.35,1) both;transform-origin:bottom right}
+@keyframes supportPop{from{opacity:0;transform:translateY(28px) scale(.92)}to{opacity:1;transform:none}}
+/* page bottom clearance so the floating button never covers card text/buttons */
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.wrap{padding-bottom:24px!important} /* + body 92px = 116px total clearance under last card */
+@media(max-width:430px){
+ .support-fab{right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:60px;height:60px}
+ .support-fab .sf-ic{font-size:22px}
+ .modal-bg.support-pop{padding:0 10px calc(86px + env(safe-area-inset-bottom))}
+ .modal-bg.support-pop .modal{max-height:calc(100dvh - 102px - env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.support-fab,.modal-bg.support-pop .modal{animation:none!important}}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<button type="button" class="support-fab" data-act="support-open" aria-label="সাপোর্ট পপআপ খুলুন" aria-haspopup="dialog" title="সাপোর্ট"><span class="sf-ic" aria-hidden="true">🛟</span><span class="sf-tx">সাপোর্ট</span></button>
 <div id="modal-root"></div>
 <div id="magic-root"></div>
 <div id="toast-root"></div>
@@ -3298,7 +3321,7 @@ function fixerOpen(){
 }
 function fixerGo(go){
   if(go==="diagnose"){fixerAsk("আমার সমস্যা নিজে খুঁজে দাও");return}
-  if(go==="support"){openModal(supportHTML());return}
+  if(go==="support"){openSupport();return}
   if(!me()){closeModal();ui.authMode="signup";ui.authStep=1;render();toast("আগে ফ্রি অ্যাকাউন্ট খুলুন স্যার — তারপর সরাসরি ওই জায়গায় নিয়ে যাব বস");return}
   if(go==="magic"){closeModal();magicOpen()}
   else if(go==="pshot"){closeModal();pshotOpen()}
@@ -3528,6 +3551,7 @@ function supportHTML(){
     '<a class="sup-btn chan" href="https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s" target="_blank" rel="noopener">📣 Channel-এ যোগ দিন</a>',320)
   +'<button class="btn primary" data-act="close-modal" style="margin-top:12px">বন্ধ করুন ✕</button>';
 }
+function openSupport(){openModal(supportHTML());const bg=document.querySelector("#modal-root .modal-bg");if(bg)bg.classList.add("support-pop")}
 function playerShotHTML(){
   if(!pshot)pshot=pshotFresh();
   const t=pshotTour();
@@ -3818,7 +3842,7 @@ document.addEventListener("click",async e=>{
     case "magic-next-match":magicNextMatch();break;
     case "magic-finish-early":magicFinishEarly();break;
     case "magic-poster":{const t=magicTour();if(t){ui.tableTid=t.id;ui.currentTid=t.id}magic=null;renderMagic();ui.view="tables";render();window.scrollTo({top:0});break}
-    case "support-open":openModal(supportHTML());break;
+    case "support-open":openSupport();break;
     case "fixer-open":fixerOpen();break;
     case "manual-open":manualOpen(el.dataset.tid,el.dataset.team);break;
     case "manual-add-team":manualSync();if(manualDraft.teams.length>=12){toast("১২ স্লট পূর্ণ স্যার")}else{manualDraft.teams.push({id:uid(),name:"নতুন টিম",isNew:true,results:{}});openModal(manualHTML())}break;
