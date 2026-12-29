@@ -2199,34 +2199,30 @@ function authHTML(){
     +'<div class="field"><div class="pill-in"><input id="li-contact" placeholder="Gmail অথবা নম্বর" autocomplete="username" inputmode="email"></div></div>'
     +passField("li-pass","পাসওয়ার্ড")
     +'<div class="linkrow"><label class="check"><input type="checkbox" id="li-remember" checked> মনে রাখুন</label><button class="linkbtn" data-act="auth-forgot">পাসওয়ার্ড ভুলে গেছেন?</button></div>'
-    +'<button class="btn" data-act="do-login">লগ ইন</button>'
+    +'<button class="btn auth-primary" data-act="do-login">লগ ইন</button>'
     +'<div class="or">অথবা</div>'
-    +'<p class="auth-switch">অ্যাকাউন্ট নেই? <button class="linkbtn" data-act="auth-signup">সাইন আপ করুন</button></p>'
-    +'<button class="btn alt" data-act="download-app" style="margin-top:16px">⬇ অ্যাপ ডাউনলোড</button>';
+    +'<button class="btn alt auth-secondary" data-act="auth-signup">সাইন আপ করুন</button>'
+    +'<p class="auth-switch">অ্যাকাউন্ট নেই? <button class="linkbtn" data-act="auth-signup">সাইন আপ</button></p>';
   }else if(m==="signup"){
-    if(ui.authStep===1){
-      body=authSteps(1)+'<h2>আপনার নাম কী?</h2><p class="sub">প্রথমে নাম দিন স্যার</p>'
-      +'<div class="field"><div class="pill-in"><input id="su-name" placeholder="আপনার নাম" autocomplete="name" value="'+esc(pending.name||"")+'"></div></div>'
-      +'<button class="btn" data-act="signup-name-next">পরের ধাপ →</button>'
-      +'<p class="auth-switch">আগেই অ্যাকাউন্ট আছে? <button class="linkbtn" data-act="auth-login">লগ ইন করুন</button></p>';
-    }else if(ui.authStep===2){
-      const contact=pending.contact||pending.email||"";
-      body=authSteps(2)+'<h2>Gmail অথবা নম্বর</h2><p class="sub">ঠিকমতো দিলেই কোডের অপশন আসবে</p>'
-      +'<div class="field"><div class="pill-in"><input id="su-contact" placeholder="Gmail অথবা নম্বর" autocomplete="username" inputmode="email" value="'+esc(contact)+'"></div></div>'
-      +'<button class="btn" id="su-send-code" data-act="signup-send-code" '+(validContact(contact)?"":"hidden")+'>কোড পাঠান</button>'
-      +'<p class="auth-switch"><button class="linkbtn" data-act="auth-back">← পেছনে</button></p>';
-    }else if(ui.authStep===3){
-      body=authSteps(3)+'<h2>কোড যাচাই করুন</h2><p class="sub">নিচের কোডটি বসান স্যার</p>'
-      +'<div class="codebox">কোড স্ক্রিনেই দেখানো হচ্ছে — Gmail/নম্বরে পাঠানো হয়নি<b>'+esc(ui.pendingCode||"")+'</b></div>'
-      +'<div class="field"><div class="pill-in"><input id="su-code" inputmode="numeric" autocomplete="one-time-code" placeholder="৬ সংখ্যার কোড"></div></div>'
-      +'<button class="btn" data-act="signup-verify-code">কোড যাচাই করুন</button>'
-      +'<p class="auth-switch"><button class="linkbtn" data-act="auth-back">← পেছনে</button> · <button class="linkbtn" data-act="signup-resend">নতুন কোড</button></p>';
-    }else{
-      body=authSteps(4)+'<h2>পাসওয়ার্ড দিন</h2><p class="sub">কমপক্ষে ৬ অক্ষর স্যার</p>'
-      +passField("su-pass","পাসওয়ার্ড")
-      +'<button class="btn" data-act="signup-create">সাইন আপ শেষ করুন</button>'
-      +'<p class="auth-switch"><button class="linkbtn" data-act="auth-back">← পেছনে</button></p>';
-    }
+    const st=ui.authStep, contact=pending.contact||pending.email||"";
+    const lock=n=>st<n?' auth-locked':'';
+    const dis=n=>st<n?' disabled':'';
+    let primary="";
+    if(st===1)primary='<button class="btn auth-primary" data-act="signup-name-next">পরের ধাপ →</button>';
+    else if(st===2)primary='<button class="btn auth-primary" id="su-send-code" data-act="signup-send-code" '+(validContact(contact)?"":"hidden")+'>কোড পাঠান</button>';
+    else if(st===3)primary='<button class="btn auth-primary" data-act="signup-verify-code">কোড যাচাই করুন</button>';
+    else primary='<button class="btn auth-primary" data-act="signup-create">সাইন আপ</button>';
+    body=authSteps(st)
+    +'<div class="field auth-f1"><div class="pill-in"><input id="su-name" placeholder="আপনার নাম" autocomplete="name" value="'+esc(pending.name||"")+'"'+(st>1?' readonly':'')+'></div></div>'
+    +'<div class="field auth-f2'+lock(2)+'"><div class="pill-in"><input id="su-contact" placeholder="Gmail অথবা নম্বর" autocomplete="username" inputmode="email" value="'+esc(contact)+'"'+dis(2)+(st>2?' readonly':'')+'></div></div>'
+    +(st>=3?'<div class="codebox auth-codebox">কোড স্ক্রিনেই দেখানো হচ্ছে — Gmail/নম্বরে পাঠানো হয়নি<b>'+esc(ui.pendingCode||"")+'</b></div>':'')
+    +'<div class="field auth-f3'+lock(3)+'"><div class="pill-in"><input id="su-code" inputmode="numeric" autocomplete="one-time-code" placeholder="যাচাই কোড"'+dis(3)+(st>3?' readonly':'')+'></div></div>'
+    +'<div class="field auth-f4'+lock(4)+'"><div class="pill-in"><input id="su-pass" type="'+(ui.showPass?"text":"password")+'" placeholder="পাসওয়ার্ড" autocomplete="new-password"'+dis(4)+'><button class="eye" data-act="toggle-pass" aria-label="পাসওয়ার্ড দেখান বা লুকান"'+dis(4)+'>'+(ui.showPass?"🙈":"👁️")+'</button></div></div>'
+    +primary
+    +'<div class="or">অথবা</div>'
+    +'<button class="btn alt auth-secondary" data-act="auth-login">লগ ইন করুন</button>'
+    +'<p class="auth-switch">আগেই অ্যাকাউন্ট আছে? <button class="linkbtn" data-act="auth-login">লগ ইন</button></p>'
+    +(st>1?'<p class="auth-back"><button class="linkbtn" data-act="auth-back">← পেছনে</button>'+(st===3?' · <button class="linkbtn" data-act="signup-resend">নতুন কোড</button>':'')+'</p>':'');
   }else{
     if(ui.authStep===1){
       body='<h2>পাসওয়ার্ড রিসেট</h2><p class="sub">সাইন আপের Gmail অথবা নম্বর দিন</p>'
@@ -6263,5 +6259,56 @@ body.ui-in .auth-logo .mex-logo-img{animation:logoSlideIn .65s cubic-bezier(.2,.
  setTimeout(function(){if(!document.querySelector('.open-overlay'))playLogin()},700);
 })();
 </script>
+
+<style id="mex-login-exact">
+/* Serial 1 redo: EXACT image layout — tall neumorphic card, centered title top,
+   large inset pills stacked big gaps, raised pill, or divider, secondary pill,
+   bottom account text. MEX white/mint/green theme. */
+.auth{align-items:stretch!important;padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))!important;background:linear-gradient(170deg,#f4f8f1,#e6f1df)!important}
+.auth-card{width:min(100%,430px)!important;min-height:calc(100dvh - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;margin:auto!important;padding:64px 34px 30px!important;border-radius:34px!important;background:linear-gradient(160deg,#fbfdf8,#eef6e9)!important;box-shadow:22px 22px 44px #c3d6ba,-14px -14px 34px #ffffff,inset 1px 1px 0 #fff!important;display:flex!important;flex-direction:column!important;overflow:visible!important}
+.auth-logo{text-align:center!important;margin:0 0 34px!important}
+.auth-logo .mark,.auth-logo .mex-logo-img{width:84px!important;height:84px!important;margin:0 auto!important}
+.auth-logo h1{font-size:34px!important;margin-top:10px!important;color:#123d18!important}
+.auth-logo p{font-size:13px!important;margin-top:3px!important}
+.auth h2{font-size:23px!important;margin:6px 0 4px!important}
+.auth .sub{margin:0 0 22px!important}
+.auth-steps{margin:0 0 26px!important}
+.auth .field{margin:0 0 26px!important}
+.auth .pill-in input{height:62px!important;padding:0 56px 0 28px!important;font-size:16.5px!important;background:#f3f8ef!important;box-shadow:inset 8px 8px 16px #d7e5cf,inset -8px -8px 16px #ffffff!important}
+.auth-locked{opacity:.42!important;filter:saturate(.5)}
+.auth-locked input{cursor:not-allowed}
+.auth .codebox{margin:-8px 0 22px!important;border-radius:26px!important}
+.auth .btn.auth-primary{min-height:62px!important;margin-top:6px!important;font-size:18px!important;background:linear-gradient(145deg,#fbfdf8,#e9f4e1)!important;color:#173d0b!important;box-shadow:10px 12px 24px #c9dcbf,-8px -8px 20px #ffffff,inset 1px 1px 0 #fff!important}
+.auth .btn.auth-primary:active{box-shadow:inset 7px 7px 15px #cfdfc6,inset -7px -7px 15px #fff!important;transform:none!important}
+.auth .or{margin:30px 2px 26px!important;font-size:13px!important}
+.auth .btn.alt.auth-secondary{min-height:62px!important;font-size:17px!important;color:#173d0b!important;background:linear-gradient(145deg,#fbfdf8,#e9f4e1)!important;box-shadow:10px 12px 24px #c9dcbf,-8px -8px 20px #ffffff,inset 1px 1px 0 #fff!important}
+.auth .auth-switch{margin-top:30px!important;font-size:14px!important}
+.auth .auth-back{margin:12px 0 0!important;text-align:center!important;font-size:13.5px!important}
+.auth .auth-note{margin-top:auto!important;padding-top:26px!important;font-size:11px!important;font-style:italic}
+.auth .linkrow{margin:0 4px 24px!important}
+/* fields slide/fade serially, clearly */
+@keyframes mexFieldIn{from{opacity:0;transform:translateX(38px)}to{opacity:1;transform:none}}
+.auth-card .auth-logo{animation:mexFieldIn .55s .05s cubic-bezier(.2,.9,.25,1) both!important}
+.auth-card .auth-steps,.auth-card h2,.auth-card .sub{animation:mexFieldIn .55s .22s cubic-bezier(.2,.9,.25,1) both!important}
+.auth-card .field{animation:mexFieldIn .55s cubic-bezier(.2,.9,.25,1) both!important}
+.auth-card .auth-f1{animation-delay:.38s!important}.auth-card .auth-f2{animation-delay:.56s!important}
+.auth-card .auth-f3{animation-delay:.74s!important}.auth-card .auth-f4{animation-delay:.92s!important}
+.auth-card .field:nth-of-type(1){animation-delay:.38s!important}.auth-card .field:nth-of-type(2){animation-delay:.56s!important}
+.auth-card .auth-codebox{animation:mexFieldIn .5s .1s cubic-bezier(.2,.9,.25,1) both!important}
+.auth-card .btn.auth-primary{animation:mexFieldIn .55s 1.1s cubic-bezier(.2,.9,.25,1) both!important}
+.auth-card .or{animation:mexFieldIn .55s 1.26s cubic-bezier(.2,.9,.25,1) both!important}
+.auth-card .btn.auth-secondary{animation:mexFieldIn .55s 1.4s cubic-bezier(.2,.9,.25,1) both!important}
+.auth-card .auth-switch,.auth-card .auth-back,.auth-card .auth-note{animation:mexFieldIn .55s 1.54s cubic-bezier(.2,.9,.25,1) both!important}
+/* logged-in welcome: same tall exact card */
+#mex-login-welcome{padding:14px 16px!important;background:linear-gradient(170deg,#f4f8f1,#e6f1df)!important}
+#mex-login-welcome .mlw-card{width:min(100%,430px)!important;min-height:calc(100dvh - 28px)!important;padding:84px 34px 34px!important;border-radius:34px!important;background:linear-gradient(160deg,#fbfdf8,#eef6e9)!important;box-shadow:22px 22px 44px #c3d6ba,-14px -14px 34px #ffffff!important;display:flex!important;flex-direction:column!important;align-items:center!important}
+#mex-login-welcome img{width:96px!important;height:96px!important}
+#mex-login-welcome h1{font-size:30px!important;margin-top:16px!important}
+#mex-login-welcome p{margin-bottom:44px!important}
+#mex-login-welcome .mlw-pill{width:100%!important;height:62px!important;background:linear-gradient(145deg,#fbfdf8,#e9f4e1)!important;color:#173d0b!important;box-shadow:10px 12px 24px #c9dcbf,-8px -8px 20px #ffffff!important}
+#mex-login-welcome .mlw-dots i{background:#57b52b!important}
+@media(max-width:380px){.auth-card{padding:48px 22px 24px!important}.auth-logo h1{font-size:29px!important}.auth .field{margin-bottom:20px!important}}
+@media(prefers-reduced-motion:reduce){.auth-card *{animation:none!important}}
+</style>
 </body>
 </html>
