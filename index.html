@@ -800,6 +800,69 @@ h2.sec{font-size:22px;font-weight:700;line-height:1.35;margin:22px 0 12px}
 @media(max-width:640px){.header-logo-wrap{width:53px;height:40px}}
 @media(max-width:380px){.header-logo-wrap{width:51px;height:38px}}
 @media(prefers-reduced-motion:reduce){.header-logo-wrap,.header-logo-shine{animation:none}}
+
+/* ===== Text-overlap scan fix + footer logo glass (2026-12-29) =====
+   Root cause: format table was 3-column but .lp-tbl widths first 42% + last 58%
+   = 100%, middle column got 0 width -> match text overlapped map text.
+   Now 2-column. Full scan: data tables explicit column widths, no min-width
+   squeeze, chips/selects wrap in cells, grids minmax(0,1fr). */
+.lp-tbl th:first-child,.lp-tbl td:first-child{width:38%}
+.lp-tbl th:last-child,.lp-tbl td:last-child{width:62%}
+.tbl-scroll{overflow-x:hidden;max-width:100%}
+table.data-tbl{width:100%!important;min-width:0!important;table-layout:fixed;border-collapse:collapse}
+table.data-tbl th,table.data-tbl td{overflow-wrap:anywhere;word-break:break-word;white-space:normal!important;vertical-align:middle;line-height:1.45;padding:8px 4px;font-size:12.5px}
+table.data-tbl .chip{white-space:normal;overflow-wrap:anywhere;padding:3px 7px;font-size:11px}
+table.data-tbl select,table.data-tbl input,table.data-tbl .inp{width:100%;max-width:100%;min-width:0!important;box-sizing:border-box}
+table.data-tbl .meta{overflow-wrap:anywhere;word-break:break-word}
+table.data-tbl .row{flex-wrap:wrap}
+table.data-tbl .row>*{min-width:0}
+.standings-tbl th:nth-child(1),.standings-tbl td:nth-child(1){width:11%}
+.standings-tbl th:nth-child(2),.standings-tbl td:nth-child(2){width:29%}
+.standings-tbl th:nth-child(3),.standings-tbl td:nth-child(3){width:11%}
+.standings-tbl th:nth-child(4),.standings-tbl td:nth-child(4){width:11%}
+.standings-tbl th:nth-child(5),.standings-tbl td:nth-child(5){width:15%}
+.standings-tbl th:nth-child(6),.standings-tbl td:nth-child(6){width:10%}
+.standings-tbl th:nth-child(7),.standings-tbl td:nth-child(7){width:13%}
+.score-tbl th:nth-child(1),.score-tbl td:nth-child(1){width:30%}
+.score-tbl th:nth-child(2),.score-tbl td:nth-child(2){width:15%}
+.score-tbl th:nth-child(3),.score-tbl td:nth-child(3){width:13%}
+.score-tbl th:nth-child(4),.score-tbl td:nth-child(4){width:16%}
+.score-tbl th:nth-child(5),.score-tbl td:nth-child(5){width:14%}
+.score-tbl th:nth-child(6),.score-tbl td:nth-child(6){width:12%}
+.review-tbl th:nth-child(1),.review-tbl td:nth-child(1){width:12%}
+.review-tbl th:nth-child(2),.review-tbl td:nth-child(2){width:42%}
+.review-tbl th:nth-child(3),.review-tbl td:nth-child(3){width:14%}
+.review-tbl th:nth-child(4),.review-tbl td:nth-child(4){width:14%}
+.review-tbl th:nth-child(5),.review-tbl td:nth-child(5){width:10%}
+.review-tbl th:nth-child(6),.review-tbl td:nth-child(6){width:8%}
+.magic-review-tbl th:nth-child(1),.magic-review-tbl td:nth-child(1){width:14%}
+.magic-review-tbl th:nth-child(2),.magic-review-tbl td:nth-child(2){width:44%}
+.magic-review-tbl th:nth-child(3),.magic-review-tbl td:nth-child(3){width:16%}
+.magic-review-tbl th:nth-child(4),.magic-review-tbl td:nth-child(4){width:13%}
+.magic-review-tbl th:nth-child(5),.magic-review-tbl td:nth-child(5){width:13%}
+.lp-grid>*,.lp-grid3>*,.actions>*,.designs>*,.grid>*{min-width:0;overflow-wrap:anywhere}
+@media(max-width:640px){
+ .lp-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .lp-grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .designs{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .actions button,.designs button{overflow-wrap:anywhere;padding-left:2px;padding-right:2px}
+ .row{flex-wrap:wrap}
+ .row>*{min-width:0}
+ table.data-tbl th,table.data-tbl td{font-size:12px;padding:7px 3px}
+}
+@media(max-width:430px){.lp-grid,.lp-grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:380px){
+ table.data-tbl th,table.data-tbl td{font-size:11.5px;padding:6px 2px}
+ .lp-tbl th:first-child,.lp-tbl td:first-child{width:36%}
+ .lp-tbl th:last-child,.lp-tbl td:last-child{width:64%}
+}
+/* Footer logo: NO border/badge, transparent, GLASS shine masked to logo alpha */
+.foot-logo-wrap{position:relative;display:inline-block;width:96px;margin:0 0 14px;background:transparent;border:0;box-shadow:none;transform-origin:50% 55%;animation:mexGlassFloat 4.6s ease-in-out infinite;will-change:transform}
+.foot-logo-wrap .mex-foot-logo{display:block;width:100%!important;height:auto;margin:0;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:none!important;object-fit:contain;animation:none}
+.foot-logo-shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.18) 42%,rgba(255,255,255,.75) 50%,rgba(210,240,255,.35) 57%,transparent 68%);background-size:260% 100%;background-position:130% 0;-webkit-mask-image:var(--mex-logo);mask-image:var(--mex-logo);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;animation:mexGlassShine 4.6s ease-in-out infinite;will-change:background-position}
+@media(max-width:640px){.foot-logo-wrap{width:92px}}
+@media(prefers-reduced-motion:reduce){.foot-logo-wrap,.foot-logo-shine{animation:none}}
 </style>
 </head>
 <body>
@@ -1327,7 +1390,7 @@ function footerHTML(signedIn){
   +'<div class="mex-foot-bar"><span>📞 ম্যানেজমেন্ট: <a href="tel:+8801405209541">01405209541</a> · <a href="tel:+8801624047104">01624047104</a></span>'
   +'<a href="https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s" target="_blank" rel="noopener">📣 WhatsApp Channel-এ যোগ দিন →</a></div>'
   +'<div class="mex-foot-grid">'
-  +'<div>'+mexLogoImg("mex-foot-logo")+'<p>MEX Tanim Esports-এর নিজস্ব পয়েন্ট টেবিল সিস্টেম স্যার — স্ক্রিনশট স্ক্যান, টিম যাচাই আর নির্ভুল স্ট্যান্ডিং পোস্টার, সব এক জায়গায়।</p>'
+  +'<div><span class="foot-logo-wrap" style="--mex-logo:url('+MEX_LOGO+')">'+mexLogoImg("mex-foot-logo")+'<span class="foot-logo-shine" aria-hidden="true"></span></span>'+'<p>MEX Tanim Esports-এর নিজস্ব পয়েন্ট টেবিল সিস্টেম স্যার — স্ক্রিনশট স্ক্যান, টিম যাচাই আর নির্ভুল স্ট্যান্ডিং পোস্টার, সব এক জায়গায়।</p>'
   +'<div class="mex-pay"><span class="bk">bKash</span><span class="ng">Nagad</span><span class="rk">Rocket</span></div></div>'
   +'<div><h4>আমাদের সেবাসমূহ</h4><ul>'+svc.map(x=>'<li><button '+go(x[2],x[3])+'><span class="fi">'+x[0]+'</span>'+x[1]+'</button></li>').join("")+'</ul></div>'
   +'<div><h4>জরুরি লিংক</h4><ul>'+links.map(x=>'<li><button '+go(x[2],x[3])+'><span class="fi">'+x[0]+'</span>'+x[1]+'</button></li>').join("")
@@ -1383,9 +1446,9 @@ function landingHTML(signedIn){
   +feat("💾","ব্যাকআপ","সব তথ্য রপ্তানি/আমদানি — অন্য ফোনেও নেওয়া যায় স্যার।")
   +"</div></section>"
   +'<section class="lp-sec lp-rev">'+head("ফরম্যাট","তৈরি ফরম্যাট","ফরম্যাট বেছে নিলেই ম্যাচ সংখ্যা ও ম্যাপ নিজে সাজিয়ে নেয়।")
-  +tbl(["ফরম্যাট","ম্যাচ","ম্যাপ ও নিয়ম"],[
-    ["👑 Champion Rush","৬ ম্যাচ","Bermuda / Purgatory / Kalahari / NeXTerra / Solara / Alpine — ৬০ পয়েন্টে CR চালু"],
-    ["🏟️ Scrim","৩ ম্যাচ","Bermuda / Purgatory / Kalahari — মোট পয়েন্টে র‍্যাংক"]])
+  +tbl(["ফরম্যাট","ম্যাচ ও ম্যাপ"],[
+    ["👑 Champion Rush","৬ ম্যাচ — Bermuda / Purgatory / Kalahari / NeXTerra / Solara / Alpine — ৬০ পয়েন্টে CR চালু"],
+    ["🏟️ Scrim","৩ ম্যাচ — Bermuda / Purgatory / Kalahari — মোট পয়েন্টে র‍্যাংক"]])
   +"</section>"
   +'<section class="lp-sec lp-rev">'+head("আউটপুট","যা যা বানানো যায়","আসল ম্যাচের তথ্য দিয়েই সব পোস্টার তৈরি হয় স্যার।")
   +tbl(["যা বানাবেন","যা পাবেন"],[
@@ -1634,7 +1697,7 @@ function calculateHTML(){
   +'<button class="btn ghost small" data-act="nav" data-view="tables">🏆 টেবিল</button></div></div>'
   +(ui.calcMode==="scan"?scanHTML(t):"")
   +'<div class="card"><div class="row between"><h3 style="margin:0">Match '+ui.calcMatch+' • '+esc(ui.calcMap)+' স্কোরকার্ড</h3><span class="chip gold">'+(existing?"সেভ করা ম্যাচ — সম্পাদনা করে আবার সেভ করুন":"নতুন ম্যাচ")+"</span></div>"
-  +(t.teams.length?'<div style="overflow-x:auto"><table><tr><th class="l">টিম</th><th>অবস্থান</th><th>কিল</th><th>প্লেস পয়েন্ট</th><th>কিল পয়েন্ট</th><th>মোট</th></tr>'+scoreRows+"</table></div>"
+  +(t.teams.length?'<div class="tbl-scroll"><table class="data-tbl score-tbl"><tr><th class="l">টিম</th><th>অবস্থান</th><th>কিল</th><th>প্লেস পয়েন্ট</th><th>কিল পয়েন্ট</th><th>মোট</th></tr>'+scoreRows+"</table></div>"
     :'<div class="empty"><span class="big">👥</span>টিম তালিকা না থাকলেও সমস্যা নেই স্যার — ২টি স্ক্রিনশট স্ক্যান করলেই খেলোয়াড়ের নাম দিয়ে টিম তৈরি হয়ে পয়েন্ট টেবিল বনবে।<br><br><button class="btn primary" data-act="open-teams" data-id="'+t.id+'" style="width:auto">👥 Team List / টিম</button></div>')
   +'<div class="row" style="margin-top:14px"><button class="btn ghost" data-act="nav" data-view="home">← পেছনে</button>'
   +'<button class="btn primary" data-act="save-match">💾 Save Match</button>'
@@ -1644,7 +1707,7 @@ function calculateHTML(){
 function standingsTableHTML(rows,t){
   if(!rows.length)return '<div class="empty">টিম যোগ করলেই পয়েন্ট টেবিল দেখাবে স্যার।</div>';
   if(!t.matches.length)return '<div class="empty">📭 এখনো ম্যাচ সেভ হয়নি স্যার — স্কোর বসিয়ে ম্যাচ সেভ করুন চাপ দিন।</div>';
-  return '<div style="overflow-x:auto"><table><tr><th>র‍্যাংক</th><th class="l">টিম</th><th>ম্যাচ</th><th>জয়</th><th>প্লেসমেন্ট</th><th>কিল</th>'
+  return '<div class="tbl-scroll"><table class="data-tbl standings-tbl"><tr><th>র‍্যাংক</th><th class="l">টিম</th><th>ম্যাচ</th><th>জয়</th><th>প্লেসমেন্ট</th><th>কিল</th>'
   +'<th>মোট</th></tr>'
   +rows.map(r=>'<tr class="'+(r.rank===1?"top1":"")+'"><td>'+(r.rank===1?"🥇":r.rank===2?"🥈":r.rank===3?"🥉":r.rank)+'</td><td class="l"><b>'+esc(dn(r.team))+"</b>"
     +(r.champion?' <span class="chip gold">🏆 Champion</span>':r.crEligible?' <span class="chip gold">CR ✓</span>':"")
@@ -1730,19 +1793,19 @@ function scanHTML(t){
       +(ui.scanWarnings||[]).map(w=>'<br>⚠️ '+esc(w)).join("")+'</div>':"")
     +(unmatchedCount?'<div class="flagbox">⚠️ <b>টিম তালিকা মেলেনি স্যার</b> — '+unmatchedCount+'টি স্কোয়াড মেলেনি। নতুন টিম বানানো হচ্ছে: নিচে নাম দেখে <b>এই স্কোয়াড থেকে টিম তৈরি করুন</b> চাপ দিন, অথবা সঠিক টিম তালিকা পেস্ট করুন বস।'
       +'<br><button class="btn primary small" data-act="create-unmatched-teams" style="margin-top:8px">➕ Create team from this squad (sob unmatched)</button></div>':"")
-    +'<div style="overflow-x:auto"><table><tr><th>অবস্থান</th><th class="l">টিম (যাচাই)</th><th>প্লেস পয়েন্ট</th><th>কিল পয়েন্ট</th><th>মোট</th><th>জয়</th></tr>'
+    +'<div class="tbl-scroll"><table class="data-tbl review-tbl"><tr><th>অবস্থান</th><th class="l">টিম (যাচাই)</th><th>প্লেস পয়েন্ট</th><th>কিল পয়েন্ট</th><th>মোট</th><th>জয়</th></tr>'
     +ui.scanRows.map(row=>{
       const opts='<option value="">⚠️ মেলেনি — টিম নির্বাচন করুন</option>'
         +t.teams.map(team=>'<option value="'+team.id+'"'+(row.teamId===team.id?" selected":"")+">"+esc(dn(team))+"</option>").join("");
       return '<tr><td><b>#'+row.rank+'</b></td>'
-      +'<td class="l"><select class="inp rv-team" data-rank="'+row.rank+'" style="min-width:150px">'+opts+"</select>"
+      +'<td class="l"><select class="inp rv-team" data-rank="'+row.rank+'">'+opts+"</select>"
       +'<div class="meta">'+(row.players.length?row.players.map(p=>esc(p.name)+" ("+(Number(p.kills)||0)+")").join(", "):"খেলোয়াড় পড়া যায়নি — কিল নিজে বসান")
       +(row.teamId&&row.matchedListed?'<br>✓ মিলেছে: '+esc(row.matchedListed)+" ~ "+esc(row.matchedShot)+" ("+row.score+"%)":"")
       +'<br><span class="chip '+(row.confidence>=85?"gold":row.confidence>=65?"":"red")+'">নিশ্চয়তা '+(row.confidence||0)+'%</span>'
       +((row.corrections||[]).length?row.corrections.map(c=>'<br>🤖 '+esc(c)).join(""):"")
-      +(row.autoCreated?'<div class="row" style="margin-top:6px"><input class="inp rv-rename" data-teamid="'+row.teamId+'" value="'+esc(dn(t.teams.find(x=>x.id===row.teamId)||{name:row.suggestedName}))+'" placeholder="আসল টিমের নাম (নাম বদলান)" style="min-width:150px"><span class="meta">নাম বদলালেও পয়েন্ট থাকবে</span></div>':"")
+      +(row.autoCreated?'<div class="row" style="margin-top:6px"><input class="inp rv-rename" data-teamid="'+row.teamId+'" value="'+esc(dn(t.teams.find(x=>x.id===row.teamId)||{name:row.suggestedName}))+'" placeholder="আসল টিমের নাম (নাম বদলান)"><span class="meta">নাম বদলালেও পয়েন্ট থাকবে</span></div>':"")
       +(row.unmatched?'<br><span class="chip red">⚠️ মেলেনি এমন স্কোয়াড — টিম তালিকায় নেই</span>'
-        +'<div class="row" style="margin-top:6px"><input class="inp rv-newteam" data-rank="'+row.rank+'" value="'+esc(row.suggestedName||"")+'" placeholder="নতুন টিমের নাম" style="min-width:140px"></div>'
+        +'<div class="row" style="margin-top:6px"><input class="inp rv-newteam" data-rank="'+row.rank+'" value="'+esc(row.suggestedName||"")+'" placeholder="নতুন টিমের নাম"></div>'
         +(row.suggestedTeamId?'<div class="meta" style="margin-top:6px">💡 Team list-e <b>'+esc(row.suggestedTeamName)+'</b>-এর খেলোয়াড় ফাঁকা আছে — এই স্কোয়াডই কি '+esc(row.suggestedTeamName)+'? '
           +'<button class="btn primary small" data-act="confirm-suggested" data-rank="'+row.rank+'">✓ Ha, '+esc(row.suggestedTeamName)+' নিশ্চিত করুন</button></div>':"")
         :"")
@@ -2295,17 +2358,17 @@ function magicStepHTML(){
     +((m.corrections.length||m.warnings.length)?'<div class="flagbox">🤖 <b>এআই নিজে ভুল ঠিক করেছে:</b>'
       +m.corrections.map(c=>"<br>✓ "+esc(c)).join("")
       +m.warnings.map(w=>"<br>⚠️ "+esc(w)).join("")+"</div>":"")
-    +'<div style="overflow-x:auto"><table><tr><th>অবস্থান</th><th class="l">টিম</th><th>প্লেসমেন্ট</th><th>কিল</th><th>মোট</th></tr>'
+    +'<div class="tbl-scroll"><table class="data-tbl review-tbl magic-review-tbl"><tr><th>অবস্থান</th><th class="l">টিম</th><th>প্লেসমেন্ট</th><th>কিল</th><th>মোট</th></tr>'
     +rows.map((row,i)=>{
       const opts='<option value="">⚠️ টিম নির্বাচন করুন</option>'
         +(t?t.teams.map(team=>'<option value="'+team.id+'"'+(row.teamId===team.id?" selected":"")+">"+esc(dn(team))+"</option>").join(""):"");
       return '<tr class="magic-row" style="animation-delay:'+(i*70)+'ms"><td><b>#'+row.rank+"</b>"+(row.win?'<br>🏆':"")+"</td>"
-      +'<td class="l"><select class="inp mg-team" data-rank="'+row.rank+'" style="min-width:145px">'+opts+"</select>"
+      +'<td class="l"><select class="inp mg-team" data-rank="'+row.rank+'">'+opts+"</select>"
       +'<div class="meta">'+(row.players.length?row.players.map(p=>esc(p.name)+" ("+(Number(p.kills)||0)+")").join(", "):"খেলোয়াড় পড়া যায়নি — কিল বসান")
       +(row.teamId&&row.matchedListed?'<br>✓ '+esc(row.matchedListed)+" ~ "+esc(row.matchedShot)+" ("+row.score+"%)":"")
       +'<br><span class="chip '+(row.confidence>=85?"gold":row.confidence>=65?"":"red")+'">নিশ্চয়তা '+(row.confidence||0)+"%</span>"
       +((row.corrections||[]).length?row.corrections.map(c=>"<br>🤖 "+esc(c)).join(""):"")
-      +(row.autoCreated&&row.teamId?'<div class="row" style="margin-top:6px"><input class="inp mg-rename" data-teamid="'+row.teamId+'" value="'+esc(dn((t?t.teams:[]).find(x=>x.id===row.teamId)||{name:row.suggestedName}))+'" placeholder="আসল টিমের নাম" style="min-width:140px"><span class="meta">নাম বদলালেও পয়েন্ট থাকবে</span></div>':"")
+      +(row.autoCreated&&row.teamId?'<div class="row" style="margin-top:6px"><input class="inp mg-rename" data-teamid="'+row.teamId+'" value="'+esc(dn((t?t.teams:[]).find(x=>x.id===row.teamId)||{name:row.suggestedName}))+'" placeholder="আসল টিমের নাম"><span class="meta">নাম বদলালেও পয়েন্ট থাকবে</span></div>':"")
       +(row.unmatched&&row.suggestedTeamId?'<div class="meta" style="margin-top:6px">💡 <b>'+esc(row.suggestedTeamName)+'</b>-এর খেলোয়াড় ফাঁকা — এই স্কোয়াডই কি '+esc(row.suggestedTeamName)+'? <button class="btn primary small" data-act="magic-confirm-suggested" data-rank="'+row.rank+'">✓ হ্যাঁ, নিশ্চিত করুন</button></div>':"")
       +'</div></td><td>'+row.placePts+'</td>'
       +'<td><input class="num mg-kill" data-rank="'+row.rank+'" type="number" min="0" value="'+row.kills+'"></td>'
@@ -2323,7 +2386,7 @@ function magicStepHTML(){
     +(final?'<div class="okbox" style="text-align:center;font-size:16px">🎉 <b>'+magicFormatName()+" শেষ স্যার!</b> "+(champ?"👑 চ্যাম্পিয়ন: <b>"+esc(dn(champ.team))+"</b>":rows.length?"🥇 বিজয়ী: <b>"+esc(dn(rows[0].team))+" — "+rows[0].total+" পয়েন্ট</b>":"")+" 🎉</div>":"")
     +'<p class="meta">'+magicProgress()+" ("+esc(m.map)+") porjonto • "+t.matches.length+" match save"
     +(champ?' • <b style="color:var(--gold)">👑 Champion: '+esc(dn(champ.team))+"</b>":"")+"</p>"
-    +'<div style="overflow-x:auto"><table class="magic-table"><tr><th>র‍্যাংক</th><th class="l">টিম</th><th>ম্যাচ</th><th>জয়</th><th>প্লেসমেন্ট</th><th>কিল</th><th>মোট</th></tr>'
+    +'<div class="tbl-scroll"><table class="data-tbl standings-tbl magic-table"><tr><th>র‍্যাংক</th><th class="l">টিম</th><th>ম্যাচ</th><th>জয়</th><th>প্লেসমেন্ট</th><th>কিল</th><th>মোট</th></tr>'
     +rows.map((r,i)=>'<tr class="magic-row'+(r.crEligible||r.champion?" cr-row":"")+'" style="animation-delay:'+(i*110)+'ms">'
       +"<td>"+(r.rank===1?"🥇":r.rank===2?"🥈":r.rank===3?"🥉":r.rank)+"</td>"
       +'<td class="l"><b>'+esc(dn(r.team))+"</b>"
