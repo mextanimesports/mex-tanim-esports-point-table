@@ -354,6 +354,48 @@ table th{background:#1b1b1f!important;color:#ffb300!important}
 }
 @media(max-width:380px){nav.main button{font-size:12.5px;padding:7px 7px}.balance-pill{display:none}}
 @media(prefers-reduced-motion:reduce){.lm-pill,.cat-row,.btn,.fab{animation:none!important;transition:none!important}}
+
+/* ===== Product-page sections (own Bangla content, structure level) ===== */
+.lp{max-width:1080px;margin:0 auto;padding:6px 2px 10px}
+.auth .lp{padding:18px 14px 30px}
+.lp-sec{margin:26px 0}
+.lp-head{margin:0 0 12px}
+.lp-head h2{font-size:28px;margin:0;line-height:1.25}
+.lp-head p{color:#a8a29a;margin:4px 0 0;font-size:14px}
+.lp-card{background:linear-gradient(180deg,#1a1a1e,#121214);border:1px solid #2e2e34;border-radius:18px;padding:18px;box-shadow:0 16px 36px #0009}
+.lp-offer{border:1.5px solid #ff5a1f88;background:linear-gradient(120deg,#ff5a1f26,#ffb30014 55%,#141416);text-align:center;padding:24px 18px}
+.lp-offer .lp-big{font-family:"Hind Siliguri",sans-serif;font-size:30px;font-weight:800;line-height:1.25;margin:6px 0}
+.lp-offer p{color:#d6d0c4;margin:0 auto 14px;max-width:560px}
+.lp-offer .btn{width:auto;padding:13px 34px;font-size:16px}
+.lp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.lp-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.lp-feat{background:linear-gradient(180deg,#1a1a1e,#121214);border:1px solid #2e2e34;border-top:2.5px solid #ff5a1f;border-radius:14px;padding:15px}
+.lp-feat .ic{font-size:26px}
+.lp-feat b{display:block;font-family:"Hind Siliguri",sans-serif;font-size:16.5px;margin:6px 0 2px}
+.lp-feat small{color:#a8a29a;line-height:1.55;display:block}
+.lp-tblwrap{overflow-x:auto;border:1px solid #2e2e34;border-radius:14px;background:#121214}
+.lp-tbl{width:100%;border-collapse:collapse;min-width:420px}
+.lp-tbl th{background:#1b1b1f;color:#ffb300;text-align:left;padding:11px 13px;font-size:13px}
+.lp-tbl td{padding:11px 13px;border-top:1px solid #26262b;color:#e8e2d6;font-size:14px;vertical-align:top}
+.lp-tbl td:first-child{font-weight:700;color:#f5f2ea;white-space:nowrap}
+.lp-steps{display:flex;flex-direction:column}
+.lp-step{display:flex;gap:14px;padding:14px 6px;border-top:1.5px solid #ff5a1f66;align-items:flex-start}
+.lp-step:last-child{border-bottom:1px solid #2e2e34}
+.lp-step .n{font-family:Archivo,sans-serif;font-weight:900;color:#ff5a1f;font-size:17px;min-width:34px}
+.lp-step b{font-family:"Hind Siliguri",sans-serif;display:block;font-size:16.5px}
+.lp-step small{color:#a8a29a;line-height:1.55}
+.lp-check{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+.lp-check li{color:#e8e2d6;font-size:14.5px;padding-left:26px;position:relative}
+.lp-check li::before{content:"✓";position:absolute;left:0;color:#ffb300;font-weight:900}
+.lp-cta{text-align:center;padding:28px 18px;border:1.5px solid #ffb30077;background:radial-gradient(500px 220px at 50% -20%,#ff5a1f33,transparent),#141416;border-radius:20px}
+.lp-cta h2{font-size:27px;margin:0 0 6px}
+.lp-cta p{color:#a8a29a;margin:0 auto 16px;max-width:520px}
+.lp-cta .btn{width:auto;padding:14px 38px;font-size:16.5px}
+.lp-rev{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.9,.25,1)}
+.lp-rev.in{opacity:1;transform:none}
+@media(max-width:640px){.lp-grid3{grid-template-columns:1fr 1fr}.lp-head h2{font-size:23px}.lp-offer .lp-big{font-size:24px}.lp-check{grid-template-columns:1fr}}
+@media(max-width:430px){.lp-grid,.lp-grid3{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.lp-rev{opacity:1;transform:none;transition:none}}
 </style>
 </head>
 <body>
@@ -785,7 +827,7 @@ function authHTML(){
     }
   }
   return '<div class="auth"><div class="auth-card"><div class="auth-logo">'+logoMark()+'<h1>MEX Tanim Esports<br>পয়েন্ট টেবিল</h1><p>স্ট্যান্ডিং • স্কোরকার্ড • পোস্টার জেনারেটর</p></div>'+body
-  +'<p class="sub" style="margin-top:20px;font-size:12px">অ্যাকাউন্ট আর তথ্য এই ব্রাউজারেই সেভ থাকে। অন্য ফোনে নিতে প্রোফাইল থেকে ব্যাকআপ রপ্তানি/আমদানি করুন।</p></div></div>';
+  +'<p class="sub" style="margin-top:20px;font-size:12px">অ্যাকাউন্ট আর তথ্য এই ব্রাউজারেই সেভ থাকে। অন্য ফোনে নিতে প্রোফাইল থেকে ব্যাকআপ রপ্তানি/আমদানি করুন।</p></div>'+landingHTML(false)+'</div>';
 }
 function makeCode(){return String(Math.floor(100000+Math.random()*900000))}
 function validEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
@@ -871,6 +913,96 @@ function tourCardHTML(t){
   +(open?'<div class="actions">'+acts.map(a=>'<button data-act="tour-action" data-id="'+t.id+'" data-kind="'+a[0]+'"><i>'+a[1]+"</i>"+a[2]+"</button>").join("")+"</div>":"")
   +"</div>";
 }
+
+/* ===== Product-page sections: own Bangla details, system unchanged ===== */
+function landingHTML(signedIn){
+  const cta=signedIn?'data-act="magic-open"':'data-act="auth-signup"';
+  const ctaTx=signedIn?"✨ এআই ম্যাজিক দিয়ে শুরু করুন":"✨ ফ্রি অ্যাকাউন্ট খুলে শুরু করুন";
+  const head=(eb,t,sub)=>'<div class="lp-head"><span class="eyebrow">'+eb+'</span><h2>'+t+'</h2>'+(sub?'<p>'+sub+'</p>':"")+"</div>";
+  const feat=(ic,t,d)=>'<div class="lp-feat"><span class="ic">'+ic+"</span><b>"+t+"</b><small>"+d+"</small></div>";
+  const tbl=(heads,rows)=>'<div class="lp-tblwrap"><table class="lp-tbl"><thead><tr>'+heads.map(h=>"<th>"+h+"</th>").join("")+"</tr></thead><tbody>"
+    +rows.map(r=>"<tr>"+r.map(c=>"<td>"+c+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>";
+  return '<div class="lp">'
+  +'<section class="lp-sec lp-rev"><div class="lp-card lp-offer"><span class="eyebrow">MEX TANIM ESPORTS</span>'
+  +'<div class="lp-big">স্ক্রিনশট দিন, পয়েন্ট টেবিল তৈরি স্যার 🏆</div>'
+  +'<p>প্রতি ম্যাচের ২টি স্ক্রিনশট আর টিম তালিকা দিলেই এআই নিজে স্ক্যান, যাচাই ও ভুল ঠিক করে নির্ভুল স্ট্যান্ডিং বানিয়ে দেবে বস।</p>'
+  +'<button class="btn primary" '+cta+">"+ctaTx+"</button></div></section>"
+  +'<section class="lp-sec lp-rev">'+head("পরিচিতি","এটা আসলে কী?","")
+  +'<div class="lp-card"><p style="margin:0;color:#e8e2d6">এটা MEX Tanim Esports-এর নিজস্ব পয়েন্ট টেবিল সিস্টেম স্যার। ম্যাচ শেষে রেজাল্ট স্ক্রিনশট দিলেই প্রতিটি টিমের পজিশন পয়েন্ট ও কিল পয়েন্ট হিসাব হয়ে পুরো টুর্নামেন্টের স্ট্যান্ডিং, জয়ের সংখ্যা আর পোস্টার একসাথে তৈরি হয়ে যায়। হাতে হিসাব করার ঝামেলা নেই বস — এআই নিজেই সব চেয়ে নেয়, সিরিয়ালি ম্যাচের পর ম্যাচ।</p></div></section>'
+  +'<section class="lp-sec lp-rev">'+head("স্ক্যান থেকে হিসাব","স্ক্রিনশট থেকে যা যা শেখে","২টি স্ক্রিনশট মিলিয়ে এক ম্যাচের পুরো রেজাল্ট বের করে আনে স্যার।")
+  +tbl(["স্ক্রিনশটে যা থাকে","টেবিলে যা বসে"],[
+    ["টিমের পজিশন (১–১২)","পজিশন পয়েন্ট — ১২/৯/৮/৭/৬/৫/৪/৩/২/১/০/০"],
+    ["প্রতি খেলোয়াড়ের কিল","মোট কিল পয়েন্ট — ১ কিল = ১ পয়েন্ট"],
+    ["ম্যাচ জয় (Booyah)","ওই ম্যাচে জয়ের চিহ্ন, টেবিলে মোট জয়ের সংখ্যা"],
+    ["খেলোয়াড়ের ইন-গেম নাম","টিম তালিকার ২ খেলোয়াড় মিলিয়ে টিম যাচাই"],
+    ["নাম না মিললে","এক খেলোয়াড়ের নামেই টিম তৈরি — কাজ কখনো আটকায় না"]])
+  +"</section>"
+  +'<section class="lp-sec lp-rev">'+head("সুবিধা","কেন ব্যবহার করবেন?","")
+  +'<div class="lp-grid">'
+  +feat("⚡","মিনিটেই টেবিল","ম্যাচ শেষ, স্ক্রিনশট দিন — স্ট্যান্ডিং তৈরি। পরের ম্যাচে আবার স্ক্রিনশট, টেবিল নিজে আপডেট।")
+  +feat("🎯","নির্ভুল হিসাব","পজিশন পয়েন্ট + কিল পয়েন্ট — শুধু এই হিসাব, কোনো পয়েন্ট মাইনাস নেই স্যার।")
+  +feat("🤖","এআই নিজে চেয়ে নেয়","ফরম্যাট, টিম তালিকা, তারপর সিরিয়ালি প্রতি ম্যাচের ২টি স্ক্রিনশট — এআই নিজেই গাইড করে।")
+  +feat("🛡️","ভুল নিজে ঠিক করে","ডুপ্লিকেট, ভুল বানান, কাটা লেখা — সিস্টেম নিজে সংশোধন করে দেখিয়ে তারপর সেভ হয়।")
+  +"</div></section>"
+  +'<section class="lp-sec lp-rev">'+head("ফিচার","সব ফিচার এক নজরে","")
+  +'<div class="lp-grid3">'
+  +feat("📸","২ স্ক্রিনশট স্ক্যান","বাংলা কিলস ও English Eliminations — দুটোই পড়ে, মিলিয়ে এক রেজাল্ট।")
+  +feat("👥","টিম যাচাই","টিম তালিকার ২ খেলোয়াড়ের নাম খুঁজে টিম চেনে, বানান আলাদা হলেও।")
+  +feat("🔧","নিজে ভুল সংশোধন","আত্মবিশ্বাসের হারসহ রিভিউ — আপনি দেখে নিশ্চিত করলেই সেভ।")
+  +feat("👑","Champion Rush ৬ ম্যাচ","B/P/K/N/S/R ম্যাপ, ৬০ পয়েন্টে CR চালু, পরের Booyah-তে চ্যাম্পিয়ন।")
+  +feat("🏟️","Scrim ৩ ম্যাচ","Bermuda, Purgatory, Kalahari — সিরিয়ালি স্ক্রিনশট, শেষে ফাইনাল পোস্টার।")
+  +feat("🎨","পোস্টার জেনারেটর","স্ট্যান্ডিং, ওয়ারহেডস, ফ্র্যাগারস, টিম, স্লট ও সার্টিফিকেট পোস্টার।")
+  +feat("💳","ওয়ালেট","ব্যালেন্স ও প্রিমিয়াম প্ল্যান — মালিকের অনুমোদনে ব্যালেন্স যোগ হয়।")
+  +feat("🎙️","ভয়েস গাইড","এআই বাংলায় বলে বলে চেয়ে নেয়, মাইকে নাম-তালিকাও বলা যায়।")
+  +feat("💾","ব্যাকআপ","সব তথ্য রপ্তানি/আমদানি — অন্য ফোনেও নেওয়া যায় স্যার।")
+  +"</div></section>"
+  +'<section class="lp-sec lp-rev">'+head("ফরম্যাট","তৈরি ফরম্যাট","ফরম্যাট বেছে নিলেই ম্যাচ সংখ্যা ও ম্যাপ নিজে সাজিয়ে নেয়।")
+  +tbl(["ফরম্যাট","ম্যাচ","ম্যাপ ও নিয়ম"],[
+    ["👑 Champion Rush","৬ ম্যাচ","Bermuda / Purgatory / Kalahari / NeXTerra / Solara / Alpine — ৬০ পয়েন্টে CR চালু"],
+    ["🏟️ Scrim","৩ ম্যাচ","Bermuda / Purgatory / Kalahari — মোট পয়েন্টে র‍্যাংক"]])
+  +"</section>"
+  +'<section class="lp-sec lp-rev">'+head("আউটপুট","যা যা বানানো যায়","আসল ম্যাচের তথ্য দিয়েই সব পোস্টার তৈরি হয় স্যার।")
+  +tbl(["যা বানাবেন","যা পাবেন"],[
+    ["🏆 স্ট্যান্ডিং পোস্টার","র‍্যাংক, টিম, ম্যাচ, জয়, প্লেসমেন্ট, কিল ও মোট পয়েন্ট"],
+    ["👑 ওয়ারহেডস","সেরা খেলোয়াড়দের পোস্টার"],
+    ["🎯 ফ্র্যাগারস","সবচেয়ে বেশি কিল করা খেলোয়াড়দের পোস্টার"],
+    ["🛡️ টিম পোস্টার","প্রতি টিমের আলাদা পোস্টার"],
+    ["📋 স্লট তালিকা","১২ স্লটের টিম তালিকার পোস্টার"],
+    ["🏅 সার্টিফিকেট","১ম–৫ম স্থানের সার্টিফিকেট, একসাথে ডাউনলোড"]])
+  +"</section>"
+  +'<section class="lp-sec lp-rev">'+head("কার জন্য","কাদের জন্য?","")
+  +'<div class="lp-grid3">'
+  +feat("🏟️","আয়োজক","প্রতিদিনের টুর্নামেন্টের টেবিল মিনিটেই, পোস্টারসহ প্রকাশের জন্য তৈরি।")
+  +feat("🧑‍💼","অ্যাডমিন","স্লট ও টিম তালিকা যাচাই, স্ক্রিনশট স্ক্যান — হাতে হিসাবের ভুল নেই।")
+  +feat("🎙️","কাস্টার","লাইভে দেখানোর মতো পরিষ্কার স্ট্যান্ডিং ও জয়ের হিসাব সবসময় হাতে।")
+  +"</div></section>"
+  +'<section class="lp-sec lp-rev">'+head("গাইড","ধাপে ধাপে গাইড","এআই ম্যাজিক খুললেই এআই নিজে সিরিয়ালি চেয়ে নেবে স্যার।")
+  +'<div class="lp-steps">'
+  +[["ফরম্যাট বেছে নিন","Champion Rush হলে ৬ ম্যাচ, Scrim হলে ৩ ম্যাচ — এআই প্রথমেই জিজ্ঞেস করবে।"],
+     ["টুর্নামেন্টের নাম দিন","নতুন নাম লিখুন বা আগের টুর্নামেন্ট বেছে নিন, মাইকেও বলা যায়।"],
+     ["টিম তালিকা দিন","প্রতি টিমের ২ খেলোয়াড়ের ইন-গেম নামসহ তালিকা পেস্ট করুন — না দিলেও চলবে।"],
+     ["প্রতি ম্যাচে ২টি স্ক্রিনশট","এআই সিরিয়ালি চাইবে — প্রথম স্ক্রিনশট, তারপর দ্বিতীয় স্ক্রিনশট।"],
+     ["রিভিউ দেখে নিশ্চিত করুন","টিম, পজিশন, কিল ও জয় দেখে এক ট্যাপে নিশ্চিত — ভুল থাকলে ওখানেই ঠিক করা যায়।"],
+     ["ফাইনাল টেবিল ও পোস্টার","শেষ ম্যাচে ফাইনাল স্ট্যান্ডিং, চ্যাম্পিয়ন উদ্‌যাপন আর পোস্টার ডাউনলোড।"]]
+    .map((x,i)=>'<div class="lp-step"><span class="n">০'+(i+1)+"</span><span><b>"+x[0]+"</b><small>"+x[1]+"</small></span></div>").join("")
+  +"</div></section>"
+  +'<section class="lp-sec lp-rev">'+head("প্যাকেজ","যা যা পাবেন","")
+  +'<div class="lp-card"><ul class="lp-check">'
+  +["এআই ম্যাজিক গাইডেড ফ্লো","প্রতি ম্যাচে ২ স্ক্রিনশট স্ক্যান","টিম তালিকা যাচাই","নিজে ভুল সংশোধন ও রিভিউ","Champion Rush ৬ ম্যাচ","Scrim ৩ ম্যাচ","স্ট্যান্ডিং পোস্টার ডাউনলোড/শেয়ার","ওয়ারহেডস ও ফ্র্যাগারস পোস্টার","টিম, স্লট ও সার্টিফিকেট পোস্টার","CSV রপ্তানি","ওয়ালেট ও প্রিমিয়াম প্ল্যান","ব্যাকআপ রপ্তানি/আমদানি"]
+    .map(x=>"<li>"+x+"</li>").join("")
+  +"</ul></div></section>"
+  +'<section class="lp-sec lp-rev"><div class="lp-cta"><span class="eyebrow">শুরু করুন স্যার</span>'
+  +"<h2>পরের ম্যাচের স্ক্রিনশট দিয়েই শুরু হোক 🏆</h2>"
+  +"<p>এআই নিজেই সব চেয়ে নেবে বস — আপনি শুধু স্ক্রিনশট দিন, টেবিল তৈরি।</p>"
+  +'<button class="btn primary" '+cta+">"+ctaTx+"</button></div></section>"
+  +"</div>";
+}
+function initReveal(){
+  const els=document.querySelectorAll(".lp-rev:not(.in)");
+  if(!("IntersectionObserver" in window)){els.forEach(e=>e.classList.add("in"));return}
+  const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}})},{threshold:.08});
+  els.forEach(e=>io.observe(e));
+}
 function homeHTML(){
   const u=me();const list=myTournaments().filter(t=>!ui.search||(t.name+" "+t.game+" "+(t.organiser||"")).toLowerCase().includes(ui.search.toLowerCase()));
   return '<div class="banner">'+mexLogoImg("banner-logo")+'<h2>আসসালামু আলাইকুম, '+esc(({Forhad:"ফরহাদ",Tanim:"তানিম"}[u.name.split(" ")[0]]||u.name.split(" ")[0]))+' স্যার 👋</h2><p>MEX Tanim Esports পয়েন্ট টেবিলে স্বাগতম স্যার। টুর্নামেন্ট বানান, ম্যাচের স্কোর বসান, প্রিমিয়াম স্ট্যান্ডিং পোস্টার ডাউনলোড করুন।</p></div>'
@@ -883,6 +1015,7 @@ function homeHTML(){
 +'<button class="cat-row" style="animation-delay:350ms" data-act="nav" data-view="wallet"><span class="cat-num">06</span><span class="cat-ic">💳</span><span class="cat-tx"><b>ওয়ালেট</b><small>ব্যালেন্স ও প্রিমিয়াম প্ল্যান</small></span><span class="cat-arrow">→</span></button>'
 +'<button class="cat-row" style="animation-delay:420ms" data-act="nav" data-view="profile"><span class="cat-num">07</span><span class="cat-ic">👤</span><span class="cat-tx"><b>প্রোফাইল</b><small>অ্যাকাউন্ট, ব্যাকআপ ও সেটিংস</small></span><span class="cat-arrow">→</span></button>'
 +'</div>'
++landingHTML(true)
 +promoHTML()
 +'<h2 class="page">আমার টুর্নামেন্ট</h2><p class="mut" style="margin-top:0">টুর্নামেন্ট খুঁজুন, কার্ড খুলে সব জেনারেটর পান।</p>'
   +'<input class="search" id="home-search" placeholder="🔎 টুর্নামেন্ট খুঁজুন..." value="'+esc(ui.search)+'">'
@@ -2017,7 +2150,7 @@ function magicMic(targetId){
 /* ================= Render ================= */
 function render(){
   const app=document.getElementById("app");
-  if(!me()){app.innerHTML=authHTML();return}
+  if(!me()){app.innerHTML=authHTML();initReveal();return}
   let inner="";
   if(ui.view==="home")inner=homeHTML();
   else if(ui.view==="calculate")inner=calculateHTML();
@@ -2027,7 +2160,7 @@ function render(){
   else if(ui.view==="profile")inner=profileHTML();
   else inner=homeHTML();
   app.innerHTML=shellHTML(inner);
-  postRender();
+  postRender();initReveal();
 }
 /* ================= Events ================= */
 document.addEventListener("click",async e=>{
