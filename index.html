@@ -1406,6 +1406,24 @@ body.ui-in .create-cta{animation-delay:.1s}body.ui-in .cat-head{animation-delay:
 .nextgen .hero-chips span{color:#1e3517;background:rgba(255,255,255,.85);border:1px solid rgba(124,194,79,.55);
  box-shadow:inset 0 1px 0 #fff,0 10px 22px rgba(46,107,30,.13);-webkit-backdrop-filter:none;backdrop-filter:none}
 @media(prefers-reduced-motion:reduce){.nextgen::before,.nextgen::after{animation:none!important;will-change:auto}}
+
+/* ===== Opening logo burst matched to White Chrome Grid bg (2026-12-29) =====
+   Only the burst/layout that comes out of the rotating logo: green -> white/chrome/
+   silver dotted-grid rings + light, same language as the bg video. Transform/opacity
+   only (GPU), hands/logo upright/bg video/title/replay untouched. */
+.open-spark{width:170px;height:170px;will-change:transform,opacity;
+ background:
+  radial-gradient(circle,#ffffff 0%,rgba(255,255,255,.96) 10%,rgba(226,232,240,.72) 26%,rgba(148,163,184,.30) 46%,rgba(148,163,184,0) 70%),
+  radial-gradient(circle,rgba(100,116,139,.55) 1.1px,transparent 1.6px);
+ background-size:100% 100%,13px 13px;background-position:center,center;
+ -webkit-mask-image:radial-gradient(circle,#000 0 52%,transparent 72%);mask-image:radial-gradient(circle,#000 0 52%,transparent 72%)}
+.open-spark::before{background:linear-gradient(90deg,transparent,rgba(148,163,184,.55),#ffffff,rgba(100,116,139,.65),transparent)}
+.open-spark::after{background:linear-gradient(180deg,transparent,rgba(148,163,184,.55),#ffffff,rgba(100,116,139,.65),transparent)}
+.open-ring{border:2px solid rgba(100,116,139,.60);box-shadow:0 0 0 1px rgba(255,255,255,.85),inset 0 0 18px rgba(203,213,225,.65),0 0 22px rgba(148,163,184,.35);will-change:transform,opacity}
+.open-overlay.play .open-ring.r2{border:2px dotted rgba(71,85,105,.62);box-shadow:0 0 0 1px rgba(255,255,255,.7),0 0 18px rgba(148,163,184,.28)}
+@keyframes openSpark{0%{opacity:0;transform:translate3d(-50%,-50%,0) scale(.3) rotate(0)}35%{opacity:1;transform:translate3d(-50%,-50%,0) scale(1.15) rotate(12deg)}70%{opacity:.85;transform:translate3d(-50%,-50%,0) scale(1) rotate(18deg)}100%{opacity:.45;transform:translate3d(-50%,-50%,0) scale(1.25) rotate(24deg)}}
+@keyframes ringPulse{0%{transform:translate3d(-50%,-50%,0) scale(.5);opacity:.85}100%{transform:translate3d(-50%,-50%,0) scale(1.9);opacity:0}}
+@media(prefers-reduced-motion:reduce){.open-spark,.open-ring{animation:none!important;will-change:auto}}
 </style>
 </head>
 <body>
