@@ -1424,12 +1424,44 @@ body.ui-in .create-cta{animation-delay:.1s}body.ui-in .cat-head{animation-delay:
 @keyframes openSpark{0%{opacity:0;transform:translate3d(-50%,-50%,0) scale(.3) rotate(0)}35%{opacity:1;transform:translate3d(-50%,-50%,0) scale(1.15) rotate(12deg)}70%{opacity:.85;transform:translate3d(-50%,-50%,0) scale(1) rotate(18deg)}100%{opacity:.45;transform:translate3d(-50%,-50%,0) scale(1.25) rotate(24deg)}}
 @keyframes ringPulse{0%{transform:translate3d(-50%,-50%,0) scale(.5);opacity:.85}100%{transform:translate3d(-50%,-50%,0) scale(1.9);opacity:0}}
 @media(prefers-reduced-motion:reduce){.open-spark,.open-ring{animation:none!important;will-change:auto}}
+
+/* ===== Support headset-chat icon + premium popup animation (2026-12-29) =====
+   Clean own vector recreation of Forhad's supplied style (headset + chat bubble
+   + mic) — NO watermark/text. Transform/opacity only (GPU smooth). */
+.sup-svg{display:block;fill:currentColor}
+.sup-svg .sup-eye{fill:#24540f} /* cut-out eyes on the white icon */
+.support-fab .sf-ic{display:grid;place-items:center;width:34px;height:34px;line-height:0;animation:supIconFloat 3.6s ease-in-out infinite;will-change:transform}
+.support-fab .sf-ic .sup-svg{width:34px;height:34px;filter:drop-shadow(0 3px 6px rgba(15,40,8,.35))}
+@keyframes supIconFloat{0%,100%{transform:translate3d(0,0,0) rotate(-1.5deg)}50%{transform:translate3d(0,-2.5px,0) rotate(1.5deg)}}
+.modal-bg.support-pop{animation:supBackdropIn .34s ease both}
+@keyframes supBackdropIn{from{opacity:0}to{opacity:1}}
+.modal-bg.support-pop .modal{animation:supSpringPop .52s cubic-bezier(.18,1.35,.32,1) both;transform-origin:bottom right;will-change:transform,opacity}
+@keyframes supSpringPop{0%{opacity:0;transform:translate3d(24px,44px,0) scale(.86)}55%{opacity:1;transform:translate3d(0,-7px,0) scale(1.018)}78%{transform:translate3d(0,2px,0) scale(.996)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+.modal-bg.support-pop.support-closing{animation:supBackdropOut .24s ease both;pointer-events:none}
+.modal-bg.support-pop.support-closing .modal{animation:supSpringOut .24s cubic-bezier(.4,0,.7,.2) both}
+@keyframes supBackdropOut{from{opacity:1}to{opacity:0}}
+@keyframes supSpringOut{from{opacity:1;transform:translate3d(0,0,0) scale(1)}to{opacity:0;transform:translate3d(18px,36px,0) scale(.9)}}
+.sup-head{display:flex;align-items:center;gap:14px;margin:2px 0 4px;animation:supRise .5s .05s cubic-bezier(.2,1.2,.35,1) both}
+.sup-head-ic{position:relative;flex:0 0 64px;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;color:#fff;background:linear-gradient(145deg,#7cc24f,#66af44 45%,#2f6b16);box-shadow:0 14px 30px rgba(47,107,22,.35),inset 0 1px 0 rgba(255,255,255,.65)}
+.sup-head-ic .sup-svg{width:46px;height:46px;animation:supIconFloat 3.6s ease-in-out infinite;will-change:transform}
+.sup-head-ic::before,.sup-head-ic::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(102,175,68,.55);pointer-events:none;animation:supPulseRing 2.4s ease-out infinite;will-change:transform,opacity}
+.sup-head-ic::after{animation-delay:1.2s}
+@keyframes supPulseRing{0%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}
+.sup-head h3{margin:0;min-width:0;font-size:21px;line-height:1.35}
+.sup-sub{animation:supRise .5s .13s cubic-bezier(.2,1.2,.35,1) both}
+.modal-bg.support-pop .sup-row{animation:supRise .55s cubic-bezier(.2,1.2,.35,1) both;will-change:transform,opacity}
+.sup-close{animation:supRise .5s .42s cubic-bezier(.2,1.2,.35,1) both}
+@keyframes supRise{from{opacity:0;transform:translate3d(0,20px,0) scale(.97)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@media(max-width:430px){.support-fab .sf-ic,.support-fab .sf-ic .sup-svg{width:32px;height:32px}.sup-head-ic{flex-basis:58px;width:58px;height:58px}.sup-head-ic .sup-svg{width:42px;height:42px}.sup-head h3{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.support-fab .sf-ic,.sup-head,.sup-sub,.sup-close,.sup-head-ic .sup-svg,.sup-head-ic::before,.sup-head-ic::after,.modal-bg.support-pop,.modal-bg.support-pop .modal,.modal-bg.support-pop .sup-row{animation:none!important;will-change:auto}}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="sup-headset-icon" viewBox="0 0 100 100"><path d="M17 57C17 31 31 15 50 15C69 15 83 31 83 57" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><rect x="34" y="7" width="32" height="10" rx="5"/><rect x="4" y="49" width="6" height="16" rx="3"/><rect x="12" y="43" width="11" height="28" rx="5.5"/><rect x="90" y="49" width="6" height="16" rx="3"/><rect x="77" y="43" width="11" height="28" rx="5.5"/><circle cx="50" cy="53" r="30"/><path d="M25 68L25 84L42 77Z"/><circle class="sup-eye" cx="39" cy="53" r="5.6"/><circle class="sup-eye" cx="61" cy="53" r="5.6"/><path d="M82 63C82 79 70 89 57 90" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round"/><rect x="37" y="85" width="20" height="9.5" rx="4.75"/></symbol></defs></svg>
+
 <button type="button" class="fixer-fab" data-act="fixer-open" aria-label="অটো অল প্রবলেম ফিক্সার খুলুন" aria-haspopup="dialog" title="অটো অল প্রবলেম ফিক্সার"><span class="ff-ic" aria-hidden="true">🧠</span><span class="ff-tx">ফিক্সার</span></button>
-<button type="button" class="support-fab" data-act="support-open" aria-label="সাপোর্ট পপআপ খুলুন" aria-haspopup="dialog" title="সাপোর্ট"><span class="sf-ic" aria-hidden="true">🛟</span><span class="sf-tx">সাপোর্ট</span></button>
+<button type="button" class="support-fab" data-act="support-open" aria-label="সাপোর্ট পপআপ খুলুন" aria-haspopup="dialog" title="সাপোর্ট"><span class="sf-ic" aria-hidden="true"><svg class="sup-svg" viewBox="0 0 100 100" focusable="false"><use href="#sup-headset-icon"></use></svg></span><span class="sf-tx">সাপোর্ট</span></button>
 <div id="modal-root"></div>
 <div id="magic-root"></div>
 <div id="toast-root"></div>
@@ -2202,7 +2234,7 @@ function homeHTML(){
 }
 /* ================= Modal helpers ================= */
 function openModal(html){document.getElementById("modal-root").innerHTML='<div class="modal-bg" data-act="modal-bg"><div class="modal">'+html+"</div></div>"}
-function closeModal(){document.getElementById("modal-root").innerHTML=""}
+function closeModal(){const r=document.getElementById("modal-root");const bg=r.querySelector(".modal-bg.support-pop");if(bg&&!bg.classList.contains("support-closing")&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){bg.classList.add("support-closing");setTimeout(()=>{if(r.contains(bg))r.innerHTML=""},245);return}r.innerHTML=""}
 let confirmCb=null;
 function confirmBox(title,msg,cb){confirmCb=cb;openModal("<h3>"+esc(title)+'</h3><p class="mut">'+esc(msg)+'</p><div class="row"><button class="btn ghost" data-act="close-modal">বাতিল</button><button class="btn danger" data-act="confirm-yes">হ্যাঁ, নিশ্চিত করুন</button></div>')}
 function infoBox(title,html){openModal("<h3>"+esc(title)+'</h3><div class="mut" style="line-height:1.65">'+html+'</div><button class="btn primary" data-act="close-modal">বুঝলাম স্যার</button>')}
@@ -3927,15 +3959,15 @@ function supportHTML(){
   const row=(ic,title,sub,btns,delay)=>'<div class="sup-row" style="animation-delay:'+delay+'ms"><span class="sup-ic">'+ic+'</span>'
     +'<span class="sup-tx"><b>'+title+'</b><small>'+sub+'</small></span>'
     +'<span class="sup-btns">'+btns+'</span></div>';
-  return "<h3>🛟 সাপোর্ট — আমরা আছি স্যার</h3>"
-  +'<p class="mut">যেকোনো সমস্যায় সরাসরি যোগাযোগ করুন বস — ওয়েবসাইট ডেভেলপার, অথবা অফিসিয়াল WhatsApp Channel।</p>'
+  return '<div class="sup-head"><span class="sup-head-ic" aria-hidden="true"><svg class="sup-svg" viewBox="0 0 100 100" focusable="false"><use href="#sup-headset-icon"></use></svg></span><h3>সাপোর্ট — আমরা আছি স্যার</h3></div>'
+  +'<p class="mut sup-sub">যেকোনো সমস্যায় সরাসরি যোগাযোগ করুন বস — ওয়েবসাইট ডেভেলপার, অথবা অফিসিয়াল WhatsApp Channel।</p>'
   +row("👨‍💻","ওয়েবসাইট ডেভেলপার — Forhad / Tanim","ওয়েবসাইটের যেকোনো সমস্যা বা নতুন ফিচারের জন্য<br>WhatsApp: 01339953879",
     '<a class="sup-btn wa" href="https://wa.me/8801339953879?text=Assalamu%20Alaikum%20Tanim%20Vhaia!%E2%9D%A4%EF%B8%8F" target="_blank" rel="noopener">💬 One Click To Msg</a>',160)
   +row("✈️","Telegram — @mextanimgaming2","ডেভেলপারের Telegram অ্যাকাউন্টে মেসেজ করুন স্যার",
     '<a class="sup-btn tg" href="https://t.me/mextanimgaming2" target="_blank" rel="noopener">✈️ Telegram খুলুন</a>',240)
   +row("📣","WhatsApp Channel","সব আপডেট সবার আগে পেতে অফিসিয়াল চ্যানেলে যোগ দিন স্যার",
     '<a class="sup-btn chan" href="https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s" target="_blank" rel="noopener">📣 Channel-এ যোগ দিন</a>',320)
-  +'<button class="btn primary" data-act="close-modal" style="margin-top:12px">বন্ধ করুন ✕</button>';
+  +'<button class="btn primary sup-close" data-act="close-modal" style="margin-top:12px">বন্ধ করুন ✕</button>';
 }
 function openSupport(){openModal(supportHTML());const bg=document.querySelector("#modal-root .modal-bg");if(bg)bg.classList.add("support-pop")}
 function playerShotHTML(){
