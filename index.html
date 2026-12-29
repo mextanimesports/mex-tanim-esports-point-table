@@ -5213,6 +5213,22 @@ document.addEventListener('gesturechange',function(e){e.preventDefault();},{pass
 .mg-play{position:relative;z-index:3;margin-top:10px;min-height:56px;padding:0 30px;border-radius:999px;border:none;background:linear-gradient(180deg,#57b52b,#2f7d12);color:#fff;font-size:17px;font-family:inherit;cursor:pointer;box-shadow:0 14px 30px rgba(47,125,18,.4)}
 .mg-replay{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid #d9e8cf;background:#fff;color:#1d4d0e;border-radius:11px;min-height:38px;padding:7px 10px;margin:2px 0;font-weight:700;font-size:13.5px;cursor:pointer}
 @media(max-height:680px){.mg-cap{font-size:17px;min-height:52px}.mg-h{font-size:16.5px}.mg-biglogo{width:84px;height:84px}}
+
+.mex-guide{background:transparent!important;pointer-events:auto;justify-content:flex-end;padding:10px}
+.mex-guide::before{display:none}
+.mg-stage{display:none!important}
+.mg-top{position:fixed;top:10px;left:10px;width:auto;max-width:calc(100vw - 20px);background:rgba(255,255,255,.94);border:1.5px solid #b9d89c;border-radius:16px;padding:6px 8px 6px 10px;box-shadow:0 10px 28px rgba(45,105,25,.22)}
+.mg-logo{width:34px;height:34px}.mg-title b{font-size:14px}.mg-title span{font-size:11px}.mg-x{width:38px;height:38px}
+.mg-panel{position:relative;z-index:3;width:min(430px,calc(100vw - 20px));margin:0 auto;background:rgba(255,255,255,.96);border:1.5px solid #b9d89c;border-radius:20px;padding:8px 12px 10px;box-shadow:0 18px 44px rgba(45,105,25,.28);backdrop-filter:blur(8px)}
+.mg-cap{min-height:34px;font-size:19px;padding:2px 4px 6px;font-weight:700}
+.mg-ctrl{padding-top:8px}.mg-ctrl button{min-height:44px}
+.mg-play{margin:6px auto 2px;display:block;min-height:48px}
+.mg-cursor{position:fixed;z-index:10001}
+.mg-ripple{position:fixed;z-index:10000}
+.mg-real-hl{outline:3px solid #57b52b!important;outline-offset:3px!important;box-shadow:0 0 0 6px rgba(87,181,43,.22),0 14px 34px rgba(47,125,18,.35)!important;transition:outline-color .25s,box-shadow .25s}
+body.guide-open .modal-bg{padding-bottom:178px;box-sizing:border-box}
+body.guide-open .magic-bg{padding-bottom:178px;box-sizing:border-box}
+body.guide-open .fixer-fab,body.guide-open .support-fab{opacity:1!important;pointer-events:none!important}
 </style>
 <script>
 /* ===== Auto user-guide: voice-word synced practical click demo (67 whisper segments) ===== */
@@ -5311,50 +5327,99 @@ document.addEventListener('gesturechange',function(e){e.preventDefault();},{pass
   return GROUPS.map(function(g,i){return '<div class="mg-group" data-g="'+i+'">'+g.html+'</div>'}).join('')
    +'<div class="mg-cursor" style="left:50%;top:60%"><svg viewBox="0 0 24 24"><path d="M4 2 L20 12 L12.5 13.5 L16 21 L13 22.5 L9.5 15 L4 19 Z" fill="#173d0b" stroke="#fff" stroke-width="1.6"/></svg></div>';
  }
- var curStep=0,curGroup=-1;
+ var curStep=0,actToken=0,typeTimer=null,snapDB=null;
+ function q(sel){return document.querySelector(sel)}
+ function qa(sel){return Array.prototype.slice.call(document.querySelectorAll(sel))}
+ function byText(sel,txt){return qa(sel).filter(function(e){return (e.textContent||'').indexOf(txt)>-1})[0]||null}
+ function clearHL(){qa('.mg-real-hl').forEach(function(e){e.classList.remove('mg-real-hl')})}
+ function cursorTo(el,clickIt){
+  if(!el||!overlay)return;var tok=actToken;
+  clearHL();el.classList.add('mg-real-hl');
+  try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
+  setTimeout(function(){
+   if(!overlay||tok!==actToken)return;
+   var r=el.getBoundingClientRect(),cur=overlay.querySelector('.mg-cursor');
+   if(r.bottom>window.innerHeight-190&&!el.closest('.modal-bg,.magic-bg'))window.scrollBy(0,r.bottom-(window.innerHeight-210));
+   r=el.getBoundingClientRect();
+   var x=r.left+r.width/2-4,y=r.top+r.height/2-2;
+   cur.style.left=x+'px';cur.style.top=y+'px';
+   setTimeout(function(){
+    if(!overlay||tok!==actToken)return;
+    cur.classList.remove('click');void cur.offsetWidth;cur.classList.add('click');
+    var rip=document.createElement('div');rip.className='mg-ripple';
+    rip.style.left=(x+8)+'px';rip.style.top=(y+6)+'px';overlay.appendChild(rip);
+    setTimeout(function(){rip.remove()},650);
+    if(clickIt){try{el.click()}catch(e){}}
+   },480);
+  },360);
+ }
+ function typeInto(el,text){
+  if(!el)return;var tok=actToken,i=0;
+  clearInterval(typeTimer);el.focus&&el.focus();
+  typeTimer=setInterval(function(){
+   if(!overlay||tok!==actToken){clearInterval(typeTimer);return}
+   i+=3;el.value=text.slice(0,i);
+   el.dispatchEvent(new Event('input',{bubbles:true}));
+   if(i>=text.length)clearInterval(typeTimer);
+  },45);
+ }
+ function closeReal(){
+  var m=document.getElementById('modal-root');if(m)m.innerHTML='';
+  var mg=document.getElementById('magic-root');if(mg)mg.innerHTML='';
+ }
+ function navHome(){var b=q('[data-act="nav"][data-view="home"]');if(b&&!q('.magic-bg'))b.click()}
+ function act(step){
+  var el=null;
+  if(step<=2)el=q('.brand')||q('header')||q('.hero');
+  else if(step<=5)el=q('[data-act="create-tour"]')||q('.create-cta')||q('.hero');
+  else if(step===6)el=q('[data-act="magic-open"]');
+  else if(step===7){el=q('#mg-name')||q('#mg-tour');if(el&&el.id==='mg-name')setTimeout(function(){typeInto(el,'Daily Champion Rush')},900)}
+  else if(step===8)el=q('#mg-tour')||q('.magic-step');
+  else if(step===9)el=q('[data-act="magic-setup-next"]')||q('.magic-step');
+  else if(step===10)el=q('#mg-map');
+  else if(step===11)el=q('#mg-map');
+  else if(step===12)el=q('[data-act="magic-format"][data-value="cr"]');
+  else if(step===13)el=q('[data-act="magic-format"][data-value="normal"]');
+  else if(step>=14&&step<=20)el=q('[data-act="magic-setup-next"]')||q('.magic-step')||q('[data-act="magic-open"]');
+  else if(step===21){closeReal();el=q('[data-act="nav"][data-view="tables"]')||byText('.cat-row','পোস্টার')}
+  else if(step===22)el=q('[data-act="download-table"]')||q('#table-canvas')||q('[data-act="nav"][data-view="tables"]');
+  else if(step===23)el=q('#table-canvas')||q('main .card');
+  else if(step===24){navHome();el=q('[data-act="pshot-open"]')}
+  else if(step>=25&&step<=30)el=q('.ps-hero')||q('main .card')||q('[data-act="pshot-open"]');
+  else if(step>=31&&step<=34){el=q('[data-act="manual-open"]');if(!el){var t=q('[data-act="nav"][data-view="tables"]');if(t)t.click();el=q('[data-act="manual-open"]')||q('main .card')}}
+  else if(step===35)el=q('.fixer-fab');
+  else if(step===36)el=q('.fixer-fab');
+  else if(step===37){el=q('#fixer-input');if(el)setTimeout(function(){typeInto(el,'স্ক্যান কাজ করছে না')},900)}
+  else if(step===38)el=q('#fixer-input');
+  else if(step===39)el=q('#fixer-mic-btn')||q('[data-act="fixer-mic"]');
+  else if(step===40)el=q('[data-act="fixer-send"]')||q('.fixer-send');
+  else if(step>=41&&step<=49)el=q('.fixer-chat')||q('#fixer-cat')||q('.fixer-pop');
+  else if(step===50||step===51)el=q('.fixer-acts')||q('#fixer-cat')||q('.fixer-chat');
+  else if(step===52)el=qa('[data-act="fixer-mode"]').filter(function(e){return /অটো/.test(e.textContent)})[0]||qa('.fixer-modes button')[1];
+  else if(step===53){el=q('#fxup-team');if(el)setTimeout(function(){typeInto(el,'1. DIPC ESPORTS\nMG MUNNA\nPlayer 2')},900)}
+  else if(step===54)el=q('.fxup-map')||q('.fxup-match');
+  else if(step===55)el=q('[data-act="fixer-auto-submit"]')||q('.fxup');
+  else if(step===56){closeReal();el=q('.support-fab')}
+  else if(step===57)el=q('.support-fab');
+  else if(step===58||step===59)el=q('.modal-bg.support-pop .modal')||q('.support-fab');
+  else if(step===60){closeReal();navHome();el=q('[data-act="create-tour"]')||q('.hero')}
+  else if(step===61)el=q('[data-act="magic-open"]')||q('[data-act="create-tour"]');
+  else if(step===62)el=q('[data-act="pshot-open"]')||q('.cat-list');
+  else el=q('.brand')||q('.hero')||q('[data-act="create-tour"]');
+  /* real clicks only where safe: open magic/fixer/support, format, nav, fixer mode/send.
+     Submit/setup-next/auto-submit/mic/download are highlighted+ripple only (no data created, no permission, no download). */
+  var clickSteps={6:1,12:1,13:1,21:1,24:1,36:1,40:1,52:1,57:1};
+  if(el)cursorTo(el,!!clickSteps[step]);
+ }
  function setStep(step,t){
   if(!overlay)return;
-  var gi=groupFor(step),demo=overlay.querySelector('.mg-demo');
-  if(gi!==curGroup){curGroup=gi;
-   demo.querySelectorAll('.mg-group').forEach(function(el,j){el.classList.toggle('on',j===gi)});
-   var st=overlay.querySelector('.mg-step');if(st)st.textContent=GROUPS[gi].title+' · '+step+'/67';
-  }else{
-   var st2=overlay.querySelector('.mg-step');if(st2)st2.textContent=GROUPS[gi].title+' · '+step+'/67';
-  }
-  /* progressive reveal exactly at spoken segment */
-  demo.querySelectorAll('[data-at]').forEach(function(el){el.classList.toggle('show',step>=+el.dataset.at)});
-  demo.querySelectorAll('[data-fill]').forEach(function(el){el.classList.toggle('filled',step>=+el.dataset.fill)});
-  demo.querySelectorAll('[data-focus]').forEach(function(el){el.classList.toggle('focus',step>=+el.dataset.focus)});
-  demo.querySelectorAll('.mg-chip').forEach(function(el){el.classList.toggle('hl',+el.dataset.at===step)});
   if(step!==curStep){
-   curStep=step;
-   var seg=SEG[step-1];
-   var cap=overlay.querySelector('.mg-cap');
+   curStep=step;actToken++;
+   var seg=SEG[step-1],cap=overlay.querySelector('.mg-cap');
    cap.innerHTML=(SHORT[step-1]||seg.t).split(/\s+/).map(function(w){return '<span class="w">'+esc(w)+'</span>'}).join(' ');
-   /* animated cursor clicks the exact element for this spoken line */
-   var target=demo.querySelector('.mg-group.on [data-cur="'+step+'"]');
-   var cursor=demo.querySelector('.mg-cursor');
-   if(target&&cursor){
-    try{target.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
-    setTimeout(function(){
-    if(!overlay)return;
-    var dr=demo.getBoundingClientRect(),tr=target.getBoundingClientRect();
-    var x=tr.left-dr.left+tr.width/2-4,y=tr.top-dr.top+demo.scrollTop+tr.height/2-2;
-    cursor.style.left=x+'px';cursor.style.top=y+'px';
-    setTimeout(function(){
-     if(!overlay)return;
-     cursor.classList.remove('click');void cursor.offsetWidth;cursor.classList.add('click');
-     var rip=document.createElement('div');rip.className='mg-ripple';
-     rip.style.left=(x+8)+'px';rip.style.top=(y+6)+'px';demo.appendChild(rip);
-     setTimeout(function(){rip.remove()},650);
-     demo.querySelectorAll('[data-press="'+step+'"]').forEach(function(el){
-      el.classList.add('pressed');setTimeout(function(){el.classList.remove('pressed')},420);
-     });
-    },620);
-    },380);
-   }
+   var st=overlay.querySelector('.mg-step');if(st)st.textContent=step+'/67';
+   act(step);
   }
-  /* word-by-word caption synced to whisper word timestamps */
   var seg2=SEG[step-1],words=overlay.querySelectorAll('.mg-cap .w');
   if(words.length){
    var spoken=0;
@@ -5388,28 +5453,31 @@ document.addEventListener('gesturechange',function(e){e.preventDefault();},{pass
    markDone();
    if(audio){try{audio.pause();audio.currentTime=0}catch(e){}}
    if(raf)cancelAnimationFrame(raf);
+   actToken++;clearInterval(typeTimer);clearHL();closeReal();
+   if(snapDB!==null){try{localStorage.setItem('mexpt_v1',snapDB)}catch(e){}}
    if(overlay){overlay.remove();overlay=null}
    document.body.classList.remove('guide-open');
-   window.scrollTo(0,savedScroll);
+   var hb=document.querySelector('[data-act="nav"][data-view="home"]');if(hb)hb.click();
+   window.scrollTo(0,savedScroll);curStep=0;
  }
  function openGuide(force){
    if(overlay||(!force&&(shown||doneSession())))return;
-   shown=true;savedScroll=window.scrollY||0;
+   shown=true;savedScroll=window.scrollY||0;try{snapDB=localStorage.getItem('mexpt_v1')}catch(e){snapDB=null}
    overlay=document.createElement('div');overlay.className='mex-guide';
    overlay.setAttribute('role','dialog');overlay.setAttribute('aria-label','MEX Tanim Esports গাইড');
    overlay.innerHTML=
     '<div class="mg-top"><img class="mg-logo" src="'+(typeof MEX_LOGO!=='undefined'?MEX_LOGO:'')+'" alt="MEX Tanim Esports logo">'
-    +'<div class="mg-title"><b>MEX Tanim Esports</b><span>পয়েন্ট টেবিল গাইড</span></div>'
+    +'<div class="mg-title"><b>MEX Tanim Esports</b><span>পয়েন্ট টেবিল গাইড · <span class="mg-step">1/67</span></span></div>'
     +'<button type="button" class="mg-x" aria-label="বন্ধ করুন">✕</button></div>'
-    +'<div class="mg-stage"><div class="mg-phone"><div class="mg-phone-head"><img src="'+LOGO+'" alt="MEX logo"><b>MEX Tanim Esports</b><span class="mg-step">গাইড</span></div><div class="mg-demo">'+renderDemo()+'</div></div></div>'
-    +'<div class="mg-cap"></div>'
+    +'<div class="mg-cursor" style="left:50%;top:55%"><svg viewBox="0 0 24 24"><path d="M4 2 L20 12 L12.5 13.5 L16 21 L13 22.5 L9.5 15 L4 19 Z" fill="#173d0b" stroke="#fff" stroke-width="1.6"/></svg></div>'
+    +'<div class="mg-panel"><div class="mg-cap"></div>'
     +'<div class="mg-prog"><i></i></div>'
     +'<button type="button" class="mg-play" style="display:none">▶ গাইড শুনুন</button>'
     +'<div class="mg-ctrl"><button type="button" class="mg-mute">🔊 ভয়েস অন</button>'
-    +'<button type="button" class="mg-end">শেষ করুন ✓</button></div>';
+    +'<button type="button" class="mg-end">শেষ করুন ✓</button></div></div>';
    document.body.appendChild(overlay);
    document.body.classList.add('guide-open');
-   curStep=0;curGroup=-1;setStep(1,0);
+   curStep=0;setStep(1,0);
    if(!audio){audio=new Audio(GUIDE_AUDIO);audio.preload='auto';
      audio.addEventListener('ended',function(){setTimeout(closeGuide,1200)});
      audio.addEventListener('timeupdate',tick);
