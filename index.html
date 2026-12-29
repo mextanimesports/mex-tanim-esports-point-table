@@ -2148,7 +2148,7 @@ function blankDB(){return {users:[],session:null,tournaments:[],transactions:[],
 function normalizeDB(d){if(!d._xteDefault){d._xteDefault=1;if(d.ui){if(d.ui.tableColor===0)d.ui.tableColor=6;if(d.ui.genColor===0)d.ui.genColor=6}}(d.tournaments||[]).forEach(t=>{t.game="Free Fire";(t.teams||[]).forEach(team=>{delete team.bonus;delete team.penalty;delete team.bonusReason;delete team.penaltyReason});(t.matches||[]).forEach(m=>Object.values(m.results||{}).forEach(r=>{delete r.penalty;delete r.penaltyReason}));if(!t.rules)t.rules=JSON.parse(JSON.stringify(DEFAULT_RULES));if(JSON.stringify(t.rules.placement)==="[12,9,7,5,4,3,2,1,0,0,0,0]")t.rules.placement=DEFAULT_RULES.placement.slice();if(!t.rules.preset)t.rules.preset="Garena/Free Fire Esports";if(!t.format)t.format="normal";if(!t.matchCount)t.matchCount=6;if(!t.mapRotation)t.mapRotation="B/P/K/N/S/R";if(t.event==null)t.event="";if(t.week==null)t.week="";if(t.day==null)t.day="";});return d}
 function loadDB(){try{const raw=localStorage.getItem(DB_KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.users))return normalizeDB(Object.assign(blankDB(),d));}}catch(e){}return blankDB()}
 function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){toast("স্টোরেজ পূর্ণ — বড় ছবি কমান বা ব্যাকআপ নিয়ে রিসেট করুন")}}
-let ui={view:"home",authMode:"signup",authStep:1,pendingCode:null,pendingUser:null,showPass:false,search:"",expanded:null,currentTid:null,calcTid:null,calcMatch:1,calcMode:"manual",scanImg:null,scanReview:null,scanShots:[null,null],scanRows:null,scanAbsent:[],scanCorrections:[],scanWarnings:[],pendingPlayerKills:{},setup:null,calcMap:"Bermuda",scanBusy:false,scanMsg:"",promoIdx:0,tableTid:null,tableTemplate:0,tableMode:"free",tableSearch:"",genType:"warheads",genDesign:0,genTid:null,genTeamId:null,certRank:1,genColor:6,genBg:null,tableColor:6,tableBg:null,customFooter:"",ownerAuthed:false,brandTaps:0,editTid:null};
+let ui={view:"home",authMode:"signup",authStep:1,pendingCode:null,pendingUser:null,showPass:false,search:"",expanded:null,showTours:false,currentTid:null,calcTid:null,calcMatch:1,calcMode:"manual",scanImg:null,scanReview:null,scanShots:[null,null],scanRows:null,scanAbsent:[],scanCorrections:[],scanWarnings:[],pendingPlayerKills:{},setup:null,calcMap:"Bermuda",scanBusy:false,scanMsg:"",promoIdx:0,tableTid:null,tableTemplate:0,tableMode:"free",tableSearch:"",genType:"warheads",genDesign:0,genTid:null,genTeamId:null,certRank:1,genColor:6,genBg:null,tableColor:6,tableBg:null,customFooter:"",ownerAuthed:false,brandTaps:0,editTid:null};
 let deferredInstall=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
 function me(){const sid=db.session||sessionStorage.getItem("mexpt_session");return db.users.find(u=>u.id===sid)||null}
@@ -2310,7 +2310,7 @@ function forgotStep2(){
   ui.pendingUser=null;ui.pendingCode=null;ui.authStep=1;ui.authMode="login";render();toast("পাসওয়ার্ড বদলেছে, লগ ইন করুন স্যার");
 }
 function logout(){db.session=null;sessionStorage.removeItem("mexpt_session");ui.ownerAuthed=false;saveDB();ui.view="home";ui.authMode="login";ui.authStep=1;render();toast("লগ আউট হয়েছে স্যার")}
-function categoriesHTML(){return '<button class="cat-row hot" style="animation-delay:0ms" data-act="magic-open"><span class="cat-num">০১</span><span class="cat-ic">🤖</span><span class="cat-tx"><b>এআই ম্যাজিক পয়েন্ট টেবিল</b><small>টিম তালিকা + ২ স্ক্রিনশট দিন</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row hot" style="animation-delay:70ms" data-act="pshot-open"><span class="cat-num">০২</span><span class="cat-ic">🖼️</span><span class="cat-tx"><b>প্লেয়ার স্ক্রিনশট PT</b><small>হোস্ট ভুললে টিমের স্ক্রিনশট</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row hot" style="animation-delay:140ms" data-act="fixer-open"><span class="cat-num">০৩</span><span class="cat-ic">🧠</span><span class="cat-tx"><b>অটো অল প্রবলেম ফিক্সার</b><small>AI সব সমস্যা ঠিক করবে</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:140ms" data-act="quick-scan"><span class="cat-num">০৪</span><span class="cat-ic">📸</span><span class="cat-tx"><b>নতুন স্ক্যান</b><small>২টি স্ক্রিনশট থেকে স্কোর বসান</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:210ms" data-act="quick-teams"><span class="cat-num">০৫</span><span class="cat-ic">👥</span><span class="cat-tx"><b>টিমের তথ্য</b><small>টিম তালিকা যাচাই, ১২ স্লট</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:280ms" data-act="nav" data-view="tables"><span class="cat-num">০৬</span><span class="cat-ic">🏆</span><span class="cat-tx"><b>পয়েন্ট টেবিল</b><small>স্ট্যান্ডিং পোস্টার ডাউনলোড/শেয়ার</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:350ms" data-act="nav" data-view="wallet"><span class="cat-num">০৭</span><span class="cat-ic">💳</span><span class="cat-tx"><b>ওয়ালেট</b><small>ব্যালেন্স ও প্রিমিয়াম প্ল্যান</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:420ms" data-act="nav" data-view="profile"><span class="cat-num">০৮</span><span class="cat-ic">👤</span><span class="cat-tx"><b>প্রোফাইল</b><small>অ্যাকাউন্ট, ব্যাকআপ ও সেটিংস</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:490ms" data-act="support-open"><span class="cat-num">০৯</span><span class="cat-ic">🛟</span><span class="cat-tx"><b>সাপোর্ট</b><small>ডেভেলপারের সাথে যোগাযোগ</small></span><span class="cat-arrow">→</span></button>'+'';}
+function categoriesHTML(){return '<button class="cat-row hot" data-act="my-tours"><span class="cat-num">🏟️</span><span class="cat-ic">🏆</span><span class="cat-tx"><b>আমার টুর্নামেন্ট</b><small>ছোট সিরিয়াল লিস্ট</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row hot" style="animation-delay:0ms" data-act="magic-open"><span class="cat-num">০১</span><span class="cat-ic">🤖</span><span class="cat-tx"><b>এআই ম্যাজিক পয়েন্ট টেবিল</b><small>টিম তালিকা + ২ স্ক্রিনশট দিন</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row hot" style="animation-delay:70ms" data-act="pshot-open"><span class="cat-num">০২</span><span class="cat-ic">🖼️</span><span class="cat-tx"><b>প্লেয়ার স্ক্রিনশট PT</b><small>হোস্ট ভুললে টিমের স্ক্রিনশট</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row hot" style="animation-delay:140ms" data-act="fixer-open"><span class="cat-num">০৩</span><span class="cat-ic">🧠</span><span class="cat-tx"><b>অটো অল প্রবলেম ফিক্সার</b><small>AI সব সমস্যা ঠিক করবে</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:140ms" data-act="quick-scan"><span class="cat-num">০৪</span><span class="cat-ic">📸</span><span class="cat-tx"><b>নতুন স্ক্যান</b><small>২টি স্ক্রিনশট থেকে স্কোর বসান</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:210ms" data-act="quick-teams"><span class="cat-num">০৫</span><span class="cat-ic">👥</span><span class="cat-tx"><b>টিমের তথ্য</b><small>টিম তালিকা যাচাই, ১২ স্লট</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:280ms" data-act="nav" data-view="tables"><span class="cat-num">০৬</span><span class="cat-ic">🏆</span><span class="cat-tx"><b>পয়েন্ট টেবিল</b><small>স্ট্যান্ডিং পোস্টার ডাউনলোড/শেয়ার</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:350ms" data-act="nav" data-view="wallet"><span class="cat-num">০৭</span><span class="cat-ic">💳</span><span class="cat-tx"><b>ওয়ালেট</b><small>ব্যালেন্স ও প্রিমিয়াম প্ল্যান</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:420ms" data-act="nav" data-view="profile"><span class="cat-num">০৮</span><span class="cat-ic">👤</span><span class="cat-tx"><b>প্রোফাইল</b><small>অ্যাকাউন্ট, ব্যাকআপ ও সেটিংস</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:490ms" data-act="support-open"><span class="cat-num">০৯</span><span class="cat-ic">🛟</span><span class="cat-tx"><b>সাপোর্ট</b><small>ডেভেলপারের সাথে যোগাযোগ</small></span><span class="cat-arrow">→</span></button>'+'';}
 /* ================= Shell ================= */
 function shellHTML(inner){
   const u=me();
@@ -2335,17 +2335,18 @@ function promoHTML(){
   return '<div class="promo" id="promo-box"><div class="promo-slide" style="background:'+p.bg+'"><h3>'+p.t+"</h3><p>"+p.p+'</p></div>'
   +'<button class="x" data-act="promo-close" aria-label="বন্ধ করুন">✕</button><div class="dots">'+PROMOS.map((_,i)=>'<i class="'+(i===ui.promoIdx%PROMOS.length?"on":"")+'"></i>').join("")+"</div></div>";
 }
-function tourCardHTML(t){
+function tourCardHTML(t,i){
   const rows=computeStandings(t);
   const open=ui.expanded===t.id;
   const acts=[["calculate","🧮","হিসাব"],["tables","🏆","টেবিল"],["warheads","👑","ওয়ারহেডস"],["fraggers","🎯","ফ্র্যাগারস"],["team","🛡️","টিম পোস্টার"],["slot","📋","স্লট তালিকা"],["certificate","🏅","সার্টিফিকেট"],["share","↗️","শেয়ার"],["edit","✏️","ঠিক করুন"]];
-  return '<div class="card"><div class="tcard">'
-  +'<div class="tlogo">'+(t.logo?'<img src="'+t.logo+'" alt="">':mexLogoImg("mex-default"))+"</div>"
-  +'<div style="flex:1;min-width:0"><h3>'+esc(t.name)+'</h3><div class="meta">'+esc(t.game)+" • "+esc(t.organiser||"MEX Tanim Esports")+(t.event?" • "+esc(t.event):"")+(t.week?" • "+esc(t.week):"")+(t.day?" • "+esc(t.day):"")+"</div>"
-  +'<div><span class="chip">'+t.teams.length+'/12 টিম</span><span class="chip">'+t.matches.length+' ম্যাচ</span>'+(rows.length&&rows[0].total>0?'<span class="chip gold">🥇 '+esc(dn(rows[0].team))+" — "+rows[0].total+" পয়েন্ট</span>":"")+"</div></div>"
-  +'<button class="iconbtn" data-act="expand-tour" data-id="'+t.id+'" title="অ্যাকশন">'+(open?"▴":"▾")+"</button>"
-  +'<button class="iconbtn" data-act="delete-tour" data-id="'+t.id+'" title="মুছে ফেলুন">🗑️</button></div>'
-  +'<div class="actions tour-pills">'+acts.map(a=>'<button data-act="tour-action" data-id="'+t.id+'" data-kind="'+a[0]+'"><i>'+a[1]+"</i>"+a[2]+"</button>").join("")+"</div>"
+  const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+  return '<div class="tour-row'+(open?" open":"")+'" style="animation-delay:'+Math.min((i||0)*60,420)+'ms">'
+  +'<span class="tour-num">'+bn((i||0)+1)+'</span>'
+  +'<span class="tour-logo">'+(t.logo?'<img src="'+t.logo+'" alt="">':mexLogoImg("mex-default"))+"</span>"
+  +'<span class="tour-tx"><b>'+esc(t.name)+'</b><small>'+t.teams.length+'/12 টিম · '+t.matches.length+' ম্যাচ'+(rows.length&&rows[0].total>0?' · 🥇 '+esc(dn(rows[0].team))+" "+rows[0].total:"")+"</small></span>"
+  +'<button class="tour-exp" data-act="expand-tour" data-id="'+t.id+'" aria-label="অ্যাকশন">'+(open?"▴":"▾")+"</button>"
+  +(open?'<div class="tour-acts">'+acts.map(a=>'<button data-act="tour-action" data-id="'+t.id+'" data-kind="'+a[0]+'"><i>'+a[1]+"</i>"+a[2]+"</button>").join("")
+    +'<button class="tour-del" data-act="delete-tour" data-id="'+t.id+'"><i>🗑️</i>মুছুন</button></div>':"")
   +"</div>";
 }
 
@@ -2477,9 +2478,10 @@ function homeHTML(){
   const u=me();const list=myTournaments().filter(t=>!ui.search||(t.name+" "+t.game+" "+(t.organiser||"")).toLowerCase().includes(ui.search.toLowerCase()));
   return '<div class="banner"><span class="banner-logo-wrap" style="--mex-logo:url('+MEX_LOGO+')">'+mexLogoImg("banner-logo")+'<span class="banner-logo-shine" aria-hidden="true"></span></span><h2>আসসালামু আলাইকুম, '+esc(bnName(u.name.split(" ")[0]))+' স্যার 👋</h2><p>স্বাগতম স্যার — স্ক্রিনশট দিন, পোস্টার নিন।</p><div class="hero-chips"><span>👑 Champion Rush ৬ ম্যাচ</span><span>🏟️ Scrim ৩ ম্যাচ</span><span>📸 ২ স্ক্রিনশটে টেবিল</span></div></div>'
   +'<button class="auto-pt" data-act="magic-open"><span class="auto-ic">🤖</span><span class="auto-tx"><b>অটো পয়েন্ট টেবিল তৈরি করুন</b><small>এক ক্লিকেই শুরু স্যার — টিম লিস্ট + ২ স্ক্রিনশট</small></span><span class="auto-arrow">→</span></button>'
-  +'<h2 class="page">আমার টুর্নামেন্ট</h2><p class="mut" style="margin-top:0">খুঁজুন, কার্ড থেকে অ্যাকশন নিন।</p>'
+  +(ui.showTours?'<section id="my-tours"><h2 class="page">আমার টুর্নামেন্ট</h2>'
   +'<input class="search home-search-top" id="home-search" placeholder="🔎 টুর্নামেন্ট খুঁজুন..." value="'+esc(ui.search)+'">'
-  +(list.length?list.map(tourCardHTML).join(""):'<div class="card empty"><span class="big">🏟️</span>'+(ui.search?"এই নামে টুর্নামেন্ট নেই স্যার।":"এখনো টুর্নামেন্ট নেই স্যার।<br>নিচের <b>+ টুর্নামেন্ট তৈরি করুন</b> বাটন চেপে শুরু করুন।")+"</div>")
+  +(list.length?'<div class="tour-list">'+list.map((t,i)=>tourCardHTML(t,i)).join("")+"</div>":'<div class="card empty"><span class="big">🏟️</span>'+(ui.search?"এই নামে টুর্নামেন্ট নেই স্যার।":"এখনো টুর্নামেন্ট নেই স্যার।")+"</div>")
+  +"</section>":"")
     +'<button class="create-cta create-bottom" data-act="create-tour"><span class="cta-plus">+</span><span>টুর্নামেন্ট তৈরি করুন</span><span class="cta-arrow">→</span></button>'
   +footerHTML(true);
 }
@@ -4811,6 +4813,7 @@ document.addEventListener("click",async e=>{
     case "brand-tap":ui.brandTaps++;clearTimeout(ui._tapT);ui._tapT=setTimeout(()=>ui.brandTaps=0,1600);
       if(ui.brandTaps>=5){ui.brandTaps=0;openModal(ownerHTML())}break;
     case "promo-close":db.promoClosed=true;saveDB();render();break;
+    case "my-tours":closeModal();ui.view="home";ui.showTours=true;render();setTimeout(()=>{const x=document.getElementById("my-tours");if(x)x.scrollIntoView({behavior:"smooth",block:"start"})},60);break;
     case "create-tour":ui.editTid=null;openModal(tourFormHTML(null));break;
     case "setup-seg":syncSetup();ui.setup[el.dataset.field]=el.dataset.value;openModal(setupCalcHTML());break;
     case "setup-continue":setupContinue();break;
@@ -6108,6 +6111,24 @@ button:active,a:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,
 .xte-ripple,.mex-spark{display:none!important}
 @media(max-width:430px){.auto-tx b{font-size:17px}.auto-pt{padding:14px 15px}.mex-burger{width:38px;height:38px}}
 @media(prefers-reduced-motion:reduce){.cat-row,.auto-pt,.create-cta,.actions.tour-pills button,.sup-tool,.fixer-cat-item,.cat-row::after,.auto-pt::after{animation:none!important}.mex-sidebar{transition:none}}
+</style>
+<style id="mex-compact-tours">
+.tour-list{display:grid;gap:8px;margin-bottom:16px}
+.tour-row{position:relative;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(115deg,#ffffff,#DAF1DE 130%);border:1px solid #cfe6c0;border-radius:999px;padding:8px 10px 8px 12px;box-shadow:inset 0 1px 0 #fff,0 8px 20px rgba(5,31,32,.10);animation:mexLayoutIn .45s cubic-bezier(.2,.9,.25,1) both}
+.tour-row.open{border-radius:24px}
+.tour-num{flex:0 0 auto;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#235347,#051F20);color:#DAF1DE;font-size:13px;font-weight:900}
+.tour-logo{flex:0 0 auto;width:36px;height:36px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#fff}
+.tour-logo img{width:100%;height:100%;object-fit:contain}
+.tour-tx{flex:1;min-width:0;text-align:left}
+.tour-tx b{display:block;font-size:15.5px;color:#0B2B26;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.tour-tx small{display:block;font-size:12px;color:#52665a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.tour-exp{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid #cfe6c0;background:#fff;color:#0d7a2e;font-size:16px;font-weight:900;cursor:pointer}
+.tour-acts{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:7px;padding:4px 2px 4px 38px;animation:mexLayoutIn .35s cubic-bezier(.2,.9,.25,1) both}
+.tour-acts button{display:inline-flex;align-items:center;gap:5px;border:1px solid #cfe6c0;background:#fff;color:#0B2B26;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(5,31,32,.08)}
+.tour-acts button i{font-style:normal}
+.tour-acts .tour-del{color:#b42318;border-color:#f3c6c0}
+@media(max-width:430px){.tour-acts{padding-left:2px}.tour-tx b{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.tour-row,.tour-acts{animation:none!important}}
 </style>
 </body>
 </html>
