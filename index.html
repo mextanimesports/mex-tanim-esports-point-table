@@ -2169,13 +2169,25 @@ function currentTour(){return tourById(ui.currentTid)||myTournaments()[0]||null}
 function acctKeyFor(u){if(!u)return "";if(u.guest)return "guest:demo";const em=String(u.email||u.contact||"").trim().toLowerCase();if(u.sbId&&em)return "sb:"+u.sbId+":"+em;if(em&&em.indexOf("@")<0)return "phone:"+em;return "local:"+(u.id||"")}
 function stampAcct(u){if(u){u.acctKey=acctKeyFor(u);u.acctEmail=String(u.email||u.contact||"").trim().toLowerCase()}return u}
 function txForUser(x,u){if(!x||!u)return false;if(x.acctKey)return x.acctKey===acctKeyFor(u);return x.userId===u.id}
-function planActive(u){if(!u||!u.plan||u.plan==="free"||(u.planUntil&&u.planUntil<=Date.now()))return false;if(u.guest)return false;if(u.sbId)return u.subAcctKey===acctKeyFor(u);return !u.subAcctKey||u.subAcctKey===acctKeyFor(u)}
+/* mex-owner-unlimited-1pt-total: owner exact verified Gmail unlimited;
+   every other user (incl demo) exactly 1 PT total, then subscription. */
+const MEX_OWNER_EMAIL="mextanimesports@gmail.com";
+function isOwner(u){return !!(u&&u.sbId&&u.sbVerified===true&&String(u.email||u.contact||"").trim().toLowerCase()===MEX_OWNER_EMAIL)}
+function planActive(u){if(isOwner(u))return true;if(!u||!u.plan||u.plan==="free"||(u.planUntil&&u.planUntil<=Date.now()))return false;if(u.guest)return false;if(u.sbId)return u.subAcctKey===acctKeyFor(u);return !u.subAcctKey||u.subAcctKey===acctKeyFor(u)}
+function guideRunning(){try{return !!document.querySelector(".mex-guide")}catch(e){return false}}
+function ptMadeCount(u){if(!u)return 0;const owned=db.tournaments.filter(t=>t.ownerId===u.id).length;return Math.max(0,Number(u.ptMade)||0,Number(u.freeAutoUsed)||0,owned)}
+function canMakePT(tid){const u=me();if(!u)return false;if(isOwner(u)||planActive(u)||guideRunning())return true;
+  if(tid){const t=tourById(tid);if(t&&t.ownerId===u.id&&(tid===u.freeAutoTid||ptMadeCount(u)<=1))return true}
+  return ptMadeCount(u)<1}
+function markPTMade(t){const u=me();if(!u||!t||isOwner(u)||planActive(u)||guideRunning())return;
+  if(!u.freeAutoTid)u.freeAutoTid=t.id;
+  const n=Math.max(1,ptMadeCount(u));u.ptMade=n;u.freeAutoUsed=n;saveDB()}
 /* mex-demo-free1-subscription: demo guest + exactly 1 free automatic PT, then subscription */
 function freeAutoUsed(u){return Math.max(0,Number(u&&u.freeAutoUsed)||0)}
-function autoQuotaOK(tid){const u=me();if(!u)return false;if(planActive(u))return true;if(freeAutoUsed(u)<1)return true;return !!(tid&&u.freeAutoTid&&tid===u.freeAutoTid)}
-function markAutoUsed(t){const u=me();if(!u||!t||planActive(u))return;if(u.freeAutoTid===t.id)return;u.freeAutoUsed=freeAutoUsed(u)+1;u.freeAutoTid=t.id;saveDB()}
-function subscriptionModal(){openModal('<h3>👑 সাবস্ক্রিপশন লাগবে স্যার</h3><p class="mut">আপনার <mark>free ১টা automatic point table</mark> তৈরি হয়ে গেছে বস। বাকি point table create করতে হলে আপনাকে <mark>subscription নিয়ে কিনতে হবে</mark>।</p><div class="kv"><span>ফ্রি প্ল্যান</span><b>১টা automatic PT</b></div><div class="kv"><span>👑 প্রিমিয়াম (৩০ দিন)</span><b>সীমাহীন automatic PT + সব পোস্টার আনলক</b></div><button class="btn primary" data-act="nav" data-view="wallet" style="margin-top:12px">💳 ওয়ালেটে সাবস্ক্রাইব করুন</button><button class="btn ghost" data-act="close-modal">পরে করব</button>')}
-function demoBtnHTML(){return '<button class="btn alt auth-demo" data-act="demo-guest" style="width:100%;margin-top:10px">👀 Demo দেখুন — Gmail ছাড়াই এক ক্লিকে</button><p class="auth-note" style="margin-top:8px">আপনি free একটা মাত্র point table create করতে পারবেন automatic. বাকি point table create করতে হলে আপনাকে subscription নিয়ে কিনতে হবে।</p>'}
+function autoQuotaOK(tid){return canMakePT(tid)}
+function markAutoUsed(t){markPTMade(t)}
+function subscriptionModal(){openModal('<h3>👑 সাবস্ক্রিপশন লাগবে স্যার</h3><p class="mut">আপনার <mark>free ১টা point table</mark> তৈরি হয়ে গেছে বস। এখন শুধু দেখতে পারবেন — আরেকটা point table বানাতে <mark>subscription নিয়ে কিনতে হবে</mark>।</p><div class="kv"><span>ফ্রি প্ল্যান</span><b>মোট ১টা PT</b></div><div class="kv"><span>👑 প্রিমিয়াম (৩০ দিন)</span><b>সীমাহীন automatic PT + সব পোস্টার আনলক</b></div><button class="btn primary" data-act="nav" data-view="wallet" style="margin-top:12px">💳 ওয়ালেটে সাবস্ক্রাইব করুন</button><button class="btn ghost" data-act="close-modal">পরে করব</button>')}
+function demoBtnHTML(){return '<button class="btn alt auth-demo" data-act="demo-guest" style="width:100%;margin-top:10px">👀 Demo দেখুন — Gmail ছাড়াই এক ক্লিকে</button><p class="auth-note" style="margin-top:8px">আপনি free একটা মাত্র point table create করতে পারবেন। বাকি point table create করতে হলে আপনাকে subscription নিয়ে কিনতে হবে।</p>'}
 function demoGuest(){try{sbSave(null)}catch(e){}let u=db.users.find(x=>x.guest);if(!u){u={id:uid(),name:"ডেমো অতিথি",email:"demo@mex.local",contact:"demo@mex.local",salt:uid(),passHash:"",avatar:null,balance:0,plan:"free",planUntil:null,guest:true,freeAutoUsed:0,created:Date.now()};db.users.push(u)}u.plan="free";u.planUntil=null;u.balance=0;u.subAcctKey=null;u.subEmail=null;u.subSbId=null;stampAcct(u);db.session=u.id;sessionStorage.removeItem("mexpt_session");saveDB();authSuccess(u,"স্বাগতম স্যার — Demo চালু, পুরো website ব্যবহার করুন বস")}
 function toast(msg){const r=document.getElementById("toast-root");r.innerHTML='<div class="toast">'+esc(msg)+"</div>";clearTimeout(toast._t);toast._t=setTimeout(()=>r.innerHTML="",3400)}
 /* Glass glow loading: frosted panel + dark track + warm light pill (see CSS).
@@ -2293,6 +2305,8 @@ function sbLinkLocalUser(sbUser,nameHint){
   else{if(nameHint)u.name=nameHint;if(!u.avatar&&(meta.avatar_url||meta.picture))u.avatar=meta.avatar_url||meta.picture;
     /* legacy premium on this exact sbId+Gmail record only: bind it */
     if(u.plan&&u.plan!=="free"&&!u.subAcctKey){u.subAcctKey="sb:"+sbId+":"+email;u.subEmail=email;u.subSbId=sbId}}
+  const verified=!!(sbUser.email_confirmed_at||sbUser.confirmed_at||(sbUser.app_metadata&&sbUser.app_metadata.provider==="google"));
+  u.sbVerified=verified||u.sbVerified===true;
   stampAcct(u);
   db.session=u.id;sessionStorage.removeItem("mexpt_session");saveDB();
   return u;
@@ -2719,6 +2733,7 @@ function tourFormHTML(t){
   +'<div class="row"><button class="btn ghost" data-act="close-modal">বাতিল</button><button class="btn primary" data-act="save-tour" data-id="'+t.id+'">পরিবর্তন সেভ করুন</button></div>';
 }
 function saveTour(id){
+  if(!id&&!canMakePT(null)){subscriptionModal();return}
   const name=document.getElementById("tf-name").value.trim();
   if(name.length<2)return toast("টুর্নামেন্টের নাম দিন স্যার");
   if(id){
@@ -2735,7 +2750,7 @@ function saveTour(id){
     format:"normal",matchCount:6,mapRotation:"B/P/K/N/S/R",
     rules:JSON.parse(JSON.stringify(DEFAULT_RULES)),
     settings:{sort:"total",autoSort:true,autoFit:true},created:Date.now()};
-  db.tournaments.unshift(t);ui.currentTid=t.id;ui.calcTid=t.id;ui.tableTid=t.id;ui.genTid=t.id;saveDB();
+  db.tournaments.unshift(t);ui.currentTid=t.id;ui.calcTid=t.id;ui.tableTid=t.id;ui.genTid=t.id;saveDB();markPTMade(t);
   toast("টুর্নামেন্ট তৈরি হয়েছে স্যার ✅");
   openSetupCalc(t.id,1,"scan");
 }
@@ -2923,6 +2938,7 @@ function updateScoreTotals(){
 }
 function saveMatch(next){
   const t=calcTour();if(!t)return;
+  if(!canMakePT(t.id)){subscriptionModal();return}
   if(!t.teams.length)return toast("আগে ২টি স্ক্রিনশট স্ক্যান করুন স্যার — খেলোয়াড়ের নাম দিয়ে টিম অটো তৈরি হবে");
   const results=readScorecard();
   if(!Object.values(results).some(r=>r.played))return toast("কমপক্ষে একটি টিমের অবস্থান বা কিল বসান স্যার");
@@ -3395,7 +3411,7 @@ function walletHTML(){
   const txs=db.transactions.filter(x=>txForUser(x,u)).slice().reverse();
   const mp=db.owner.prices.monthly;
   return '<h2 class="page">💳 ওয়ালেট</h2><p class="mut" style="margin-top:0">ব্যালেন্স যোগ করুন, প্রিমিয়াম পোস্টার আনলক করুন স্যার।</p>'
-  +'<div class="banner wallet-balance"><p style="margin:0">বর্তমান ব্যালেন্স</p><div class="big-balance">৳'+(Number(u.balance)||0)+'</div><span class="chip '+(planActive(u)?"gold":"")+'">'+(planActive(u)?"👑 প্রিমিয়াম প্ল্যান চালু":"ফ্রি প্ল্যান")+"</span>"
+  +'<div class="banner wallet-balance"><p style="margin:0">বর্তমান ব্যালেন্স</p><div class="big-balance">৳'+(Number(u.balance)||0)+'</div><span class="chip '+(planActive(u)?"gold":"")+'">'+(isOwner(u)?"👑 মালিক — সীমাহীন":planActive(u)?"👑 প্রিমিয়াম প্ল্যান চালু":"ফ্রি প্ল্যান")+"</span>"
   +(planActive(u)&&u.planUntil?'<span class="chip">মেয়াদ: '+fmtDate(u.planUntil)+"</span>":"")+"</div>"
   +'<div class="card wallet-card add-balance"><h3 style="margin-top:0">➕ ব্যালেন্স যোগ করুন</h3>'
   +'<p class="mut">নম্বর ও লেনদেনের আইডি দিন স্যার। অনুমোদন হলেই ব্যালেন্স যোগ হবে।</p>'
@@ -3405,7 +3421,7 @@ function walletHTML(){
   +'<div class="grid two"><div class="f"><label class="lbl">পাঠানোর নম্বর</label><input class="inp" id="w-sender" inputmode="tel" placeholder="01XXXXXXXXX"></div>'
   +'<div class="f"><label class="lbl">লেনদেনের আইডি</label><input class="inp" id="w-trxid" placeholder="লেনদেনের আইডি"></div></div>'
   +'<button class="btn primary" data-act="submit-balance">অনুমোদনের জন্য জমা দিন</button></div>'
-  +'<div class="card wallet-card"><h3 style="margin-top:0">🎁 ফ্রি প্ল্যান</h3><p class="mut">আপনি free একটা মাত্র point table create করতে পারবেন automatic. বাকি point table create করতে হলে আপনাকে subscription নিয়ে কিনতে হবে।</p><div class="kv"><span>Automatic PT ব্যবহার</span><b>'+(planActive(u)?"সীমাহীন 👑":freeAutoUsed(u)+"/১")+'</b></div></div>'
+  +'<div class="card wallet-card"><h3 style="margin-top:0">🎁 ফ্রি প্ল্যান</h3><p class="mut">আপনি free একটা মাত্র point table create করতে পারবেন। বাকি point table create করতে হলে আপনাকে subscription নিয়ে কিনতে হবে।</p><div class="kv"><span>Point Table তৈরি</span><b>'+(planActive(u)?"সীমাহীন 👑":ptMadeCount(u)+"/১")+'</b></div></div>'
   +'<div class="card wallet-card sub-card"><h3 style="margin-top:0">👑 প্রিমিয়াম সাবস্ক্রিপশন</h3><p class="mut">৩০ দিন · সীমাহীন automatic point table · সব পোস্টার আনলক</p>'
   +(mp==null?'<p class="mut">মালিক এখনো সাবস্ক্রিপশনের দাম বসাননি স্যার। দাম বসলে এখান থেকে ব্যালেন্স দিয়ে সাবস্ক্রাইব করা যাবে।</p>'
     :'<div class="kv"><span>দাম</span><b>৳'+mp+'</b></div><div class="kv"><span>আপনার ব্যালেন্স</span><b>৳'+(Number(u.balance)||0)+'</b></div>'
@@ -3711,7 +3727,7 @@ function magicSetupNext(){
       format:magic.format,matchCount:magicTotal(),mapRotation:magic.format==="cr"?"B/P/K/N/S/R":"B/P/K",
       rules:JSON.parse(JSON.stringify(DEFAULT_RULES)),
       settings:{sort:"total",autoSort:true,autoFit:true},created:Date.now()};
-    db.tournaments.unshift(t);magic.tid=t.id;
+    db.tournaments.unshift(t);magic.tid=t.id;markPTMade(t);
   }else{
     t.format=magic.format;t.matchCount=magicTotal();
     t.mapRotation=magic.format==="cr"?"B/P/K/N/S/R":"B/P/K";
@@ -3927,7 +3943,7 @@ function pshotEnsureTour(){
       mapRotation:pshot.format==="cr"?"B/P/K/N/S/R":"B/P/K",
       rules:JSON.parse(JSON.stringify(DEFAULT_RULES)),
       settings:{sort:"total",autoSort:true,autoFit:true},created:Date.now()};
-    db.tournaments.unshift(t);pshot.tid=t.id;pshot.newName="";
+    db.tournaments.unshift(t);pshot.tid=t.id;pshot.newName="";markPTMade(t);
   }
   if(!t)return null;
   t.format=pshot.format;t.matchCount=pshotCount();
@@ -4804,6 +4820,7 @@ function manualHTML(){
 }
 function manualApply(){
   const t=manualTour();if(!t||!manualDraft)return;
+  if(!canMakePT(t.id)){subscriptionModal();return}
   manualUndo={tid:t.id,snapshot:JSON.stringify({teams:t.teams,matches:t.matches})};
   const oldTeams={};(t.teams||[]).forEach(x=>oldTeams[x.id]=x);
   t.teams=manualDraft.teams.filter(x=>x.name.trim()).map(x=>{
@@ -4850,6 +4867,7 @@ function supportHTML(){
   +tool("wa","WhatsApp","01339953879","https://wa.me/8801339953879?text=Assalamu%20Alaikum%20Tanim%20Vhaia!%E2%9D%A4%EF%B8%8F",120)
   +tool("tg","Telegram","@mextanimgaming2","https://t.me/mextanimgaming2",200)
   +tool("chan","WhatsApp Channel","অফিসিয়াল আপডেট","https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s",280)
+  +'<button class="sup-tool guide" style="animation-delay:360ms;width:100%;text-align:left" data-act="guide-replay"><span class="st-tx"><b>▶ সাজেশন অ্যানিমেশন</b><small>PT বানানো আবার দেখুন</small></span><span class="st-arrow">→</span></button>' 
   +'<button class="btn primary sup-close" data-act="close-modal">বন্ধ করুন ✕</button>';
 }
 function openSupport(){openModal(supportHTML());const bg=document.querySelector("#modal-root .modal-bg");if(bg)bg.classList.add("support-pop")}
@@ -5022,7 +5040,7 @@ case "google-login":case "google-info":googleLogin();break;
       if(ui.brandTaps>=5){ui.brandTaps=0;openModal(ownerHTML())}break;
     case "promo-close":db.promoClosed=true;saveDB();render();break;
     case "my-tours":closeModal();ui.view="home";ui.showTours=true;render();setTimeout(()=>{const x=document.getElementById("my-tours");if(x)x.scrollIntoView({behavior:"smooth",block:"start"})},60);break;
-    case "create-tour":ui.editTid=null;openModal(tourFormHTML(null));break;
+    case "create-tour":if(!canMakePT(null)){subscriptionModal();break}ui.editTid=null;openModal(tourFormHTML(null));break;
     case "setup-seg":syncSetup();ui.setup[el.dataset.field]=el.dataset.value;openModal(setupCalcHTML());break;
     case "setup-continue":setupContinue();break;
     case "open-setup":openSetupCalc(id,ui.calcMatch,ui.calcMode);break;
@@ -5156,6 +5174,7 @@ case "google-login":case "google-info":googleLogin();break;
     case "magic-finish-early":magicFinishEarly();break;
     case "magic-poster":{const t=magicTour();if(t){ui.tableTid=t.id;ui.currentTid=t.id}magic=null;renderMagic();ui.view="tables";render();window.scrollTo({top:0});break}
     case "support-open":openSupport();break;
+    case "guide-replay":closeModal();if(window.mexGuideReplay)window.mexGuideReplay();break;
     case "fixer-open":fixerOpen();break;
     case "manual-open":manualOpen(el.dataset.tid,el.dataset.team);break;
     case "manual-add-team":manualSync();if(manualDraft.teams.length>=12){toast("১২ স্লট পূর্ণ স্যার")}else{manualDraft.teams.push({id:uid(),name:"নতুন টিম",isNew:true,results:{}});openModal(manualHTML())}break;
