@@ -2165,6 +2165,13 @@ function myTournaments(){const u=me();return u?db.tournaments.filter(t=>t.ownerI
 function tourById(id){return db.tournaments.find(t=>t.id===id)||null}
 function currentTour(){return tourById(ui.currentTid)||myTournaments()[0]||null}
 function planActive(u){return u&&u.plan&&u.plan!=="free"&&(!u.planUntil||u.planUntil>Date.now())}
+/* mex-demo-free1-subscription: demo guest + exactly 1 free automatic PT, then subscription */
+function freeAutoUsed(u){return Math.max(0,Number(u&&u.freeAutoUsed)||0)}
+function autoQuotaOK(tid){const u=me();if(!u)return false;if(planActive(u))return true;if(freeAutoUsed(u)<1)return true;return !!(tid&&u.freeAutoTid&&tid===u.freeAutoTid)}
+function markAutoUsed(t){const u=me();if(!u||!t||planActive(u))return;if(u.freeAutoTid===t.id)return;u.freeAutoUsed=freeAutoUsed(u)+1;u.freeAutoTid=t.id;saveDB()}
+function subscriptionModal(){openModal('<h3>👑 সাবস্ক্রিপশন লাগবে স্যার</h3><p class="mut">আপনার <mark>free ১টা automatic point table</mark> তৈরি হয়ে গেছে বস। বাকি point table create করতে হলে আপনাকে <mark>subscription নিয়ে কিনতে হবে</mark>।</p><div class="kv"><span>ফ্রি প্ল্যান</span><b>১টা automatic PT</b></div><div class="kv"><span>👑 প্রিমিয়াম (৩০ দিন)</span><b>সীমাহীন automatic PT + সব পোস্টার আনলক</b></div><button class="btn primary" data-act="nav" data-view="wallet" style="margin-top:12px">💳 ওয়ালেটে সাবস্ক্রাইব করুন</button><button class="btn ghost" data-act="close-modal">পরে করব</button>')}
+function demoBtnHTML(){return '<button class="btn alt auth-demo" data-act="demo-guest" style="width:100%;margin-top:10px">👀 Demo দেখুন — Gmail ছাড়াই এক ক্লিকে</button><p class="auth-note" style="margin-top:8px">আপনি free একটা মাত্র point table create করতে পারবেন automatic. বাকি point table create করতে হলে আপনাকে subscription নিয়ে কিনতে হবে।</p>'}
+function demoGuest(){let u=db.users.find(x=>x.guest);if(!u){u={id:uid(),name:"ডেমো অতিথি",email:"demo@mex.local",contact:"demo@mex.local",salt:uid(),passHash:"",avatar:null,balance:0,plan:"free",planUntil:null,guest:true,freeAutoUsed:0,created:Date.now()};db.users.push(u)}db.session=u.id;sessionStorage.removeItem("mexpt_session");saveDB();authSuccess(u,"স্বাগতম স্যার — Demo চালু, পুরো website ব্যবহার করুন বস")}
 function toast(msg){const r=document.getElementById("toast-root");r.innerHTML='<div class="toast">'+esc(msg)+"</div>";clearTimeout(toast._t);toast._t=setTimeout(()=>r.innerHTML="",3400)}
 /* Glass glow loading: frosted panel + dark track + warm light pill (see CSS).
    Determinate: fill width = real OCR progress, glowing head travels with it.
@@ -2211,6 +2218,7 @@ function authHTML(){
     +'<button class="btn auth-primary" data-act="do-login">লগ ইন</button>'
     +'<div class="or">অথবা</div>'
     +googleBtnHTML()
+    +demoBtnHTML()
     +'<button class="btn alt auth-secondary" data-act="auth-signup">সাইন আপ করুন</button>'
     +'<p class="auth-switch">অ্যাকাউন্ট নেই? <button class="linkbtn" data-act="auth-signup">সাইন আপ</button></p>';
   }else if(m==="signup"){
@@ -2230,6 +2238,7 @@ function authHTML(){
     +'<button class="btn auth-primary auth-signup-main" data-act="signup-create">সাইন আপ</button>'
     +'<div class="or">অথবা</div>'
     +googleBtnHTML()
+    +demoBtnHTML()
     +'<p class="auth-switch">আগেই অ্যাকাউন্ট আছে? <button class="linkbtn" data-act="auth-login">লগ ইন</button></p>';
   }else{
     if(ui.authStep===1){
@@ -3367,7 +3376,8 @@ function walletHTML(){
   +'<div class="grid two"><div class="f"><label class="lbl">পাঠানোর নম্বর</label><input class="inp" id="w-sender" inputmode="tel" placeholder="01XXXXXXXXX"></div>'
   +'<div class="f"><label class="lbl">লেনদেনের আইডি</label><input class="inp" id="w-trxid" placeholder="লেনদেনের আইডি"></div></div>'
   +'<button class="btn primary" data-act="submit-balance">অনুমোদনের জন্য জমা দিন</button></div>'
-  +'<div class="card wallet-card sub-card"><h3 style="margin-top:0">👑 প্রিমিয়াম সাবস্ক্রিপশন</h3><p class="mut">৩০ দিন · সব পোস্টার আনলক</p>'
+  +'<div class="card wallet-card"><h3 style="margin-top:0">🎁 ফ্রি প্ল্যান</h3><p class="mut">আপনি free একটা মাত্র point table create করতে পারবেন automatic. বাকি point table create করতে হলে আপনাকে subscription নিয়ে কিনতে হবে।</p><div class="kv"><span>Automatic PT ব্যবহার</span><b>'+(planActive(u)?"সীমাহীন 👑":freeAutoUsed(u)+"/১")+'</b></div></div>'
+  +'<div class="card wallet-card sub-card"><h3 style="margin-top:0">👑 প্রিমিয়াম সাবস্ক্রিপশন</h3><p class="mut">৩০ দিন · সীমাহীন automatic point table · সব পোস্টার আনলক</p>'
   +(mp==null?'<p class="mut">মালিক এখনো সাবস্ক্রিপশনের দাম বসাননি স্যার। দাম বসলে এখান থেকে ব্যালেন্স দিয়ে সাবস্ক্রাইব করা যাবে।</p>'
     :'<div class="kv"><span>দাম</span><b>৳'+mp+'</b></div><div class="kv"><span>আপনার ব্যালেন্স</span><b>৳'+(Number(u.balance)||0)+'</b></div>'
      +'<button class="btn primary" data-act="subscribe" style="margin-top:12px" '+(planActive(u)?"disabled":"")+">"+(planActive(u)?"প্রিমিয়াম চালু ✓":"ব্যালেন্স দিয়ে সাবস্ক্রাইব করুন")+"</button>")
@@ -3664,6 +3674,7 @@ function magicSyncSetup(){
 function magicSetupNext(){
   magicSyncSetup();
   let t=magicTour();
+  if(!autoQuotaOK(t?t.id:null)){subscriptionModal();return}
   if(!t){
     if(magic.name.length<2)return toast("টুর্নামেন্টের নাম দিন স্যার — বা ভয়েসে বলুন 🎤");
     t={id:uid(),ownerId:me().id,name:magic.name,game:"Free Fire",
@@ -3796,7 +3807,7 @@ function magicConfirm(){
   t.matches.sort((a,b)=>a.number-b.number);
   ui.currentTid=t.id;ui.calcTid=t.id;ui.tableTid=t.id;ui.genTid=t.id;
   ui.calcMatch=magic.match;ui.calcMap=magic.map;
-  saveDB();
+  saveDB();markAutoUsed(t);
   const rows=computeStandings(t);
   const leader=rows[0];
   const winRow=magic.rows.find(r=>r.rank===1&&r.teamId);
@@ -3878,6 +3889,8 @@ function pshotSyncSetup(){
 function pshotEnsureTour(){
   pshotSyncSetup();
   let t=pshotTour();
+  const creatingNew=pshot.newName&&pshot.newName.length>=2&&(!t||t.name!==pshot.newName);
+  if(!autoQuotaOK(creatingNew?null:(t?t.id:null))){subscriptionModal();return null}
   if(pshot.newName&&pshot.newName.length>=2&&(!t||t.name!==pshot.newName)){
     t={id:uid(),ownerId:me().id,name:pshot.newName,game:"Free Fire",
       organiser:"MEX Tanim Esports",event:"",week:"",day:"",logo:null,teams:[],matches:[],
@@ -4001,7 +4014,7 @@ function pshotConfirm(){
   const row=applyPlayerShotTeam(t,team,pshot.entries);
   pshot.lastTeam=dn(team);
   ui.currentTid=t.id;ui.calcTid=t.id;ui.tableTid=t.id;ui.genTid=t.id;
-  saveDB();pshot.step="done";render();window.scrollTo({top:0});
+  saveDB();markAutoUsed(t);pshot.step="done";render();window.scrollTo({top:0});
   toast((pshot.mode==="fix"?"🔧 ":"✅ ")+dn(team)+" — "+(row?row.total:0)+" পয়েন্ট (জয় "+(row?row.wins:0)+") স্যার, পয়েন্ট টেবিল আপডেট হয়েছে 🎉");
 }
 function pshotStandingsHTML(t){
@@ -4421,6 +4434,7 @@ async function fixerAutoSubmit(){
       acts:[["👤 অ্যাকাউন্ট খুলুন","signup"]]});
     up.open=false;fixerRerender();return;
   }
+  if(!autoQuotaOK(null)){subscriptionModal();return}
   up.busy=true;fixerRerender();
   const parsedTeams=parseTeamList(up.teamText||"");
   const t={id:uid(),ownerId:me().id,
@@ -4478,7 +4492,7 @@ async function fixerAutoSubmit(){
   }
   db.tournaments.unshift(t);
   ui.currentTid=t.id;ui.calcTid=t.id;ui.tableTid=t.id;ui.genTid=t.id;
-  saveDB();
+  saveDB();markAutoUsed(t);
   up.busy=false;up.resultTid=t.id;up.open=false;up.status="";
   const rows=computeStandings(t);
   const champ=rows.find(r=>r.champion);
@@ -4971,6 +4985,7 @@ document.addEventListener("click",async e=>{
     case "forgot-step1":forgotStep1();break;
     case "forgot-step2":forgotStep2();break;
 case "google-login":case "google-info":googleLogin();break;
+    case "demo-guest":demoGuest();break;
     case "download-app":downloadApp();break;
     case "logout":logout();break;
     case "nav":closeModal();ui.view=el.dataset.view;render();window.scrollTo({top:0});break;
