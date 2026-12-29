@@ -863,6 +863,57 @@ table.data-tbl .row>*{min-width:0}
 .foot-logo-shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.18) 42%,rgba(255,255,255,.75) 50%,rgba(210,240,255,.35) 57%,transparent 68%);background-size:260% 100%;background-position:130% 0;-webkit-mask-image:var(--mex-logo);mask-image:var(--mex-logo);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;animation:mexGlassShine 4.6s ease-in-out infinite;will-change:background-position}
 @media(max-width:640px){.foot-logo-wrap{width:92px}}
 @media(prefers-reduced-motion:reduce){.foot-logo-wrap,.foot-logo-shine{animation:none}}
+
+/* Player-screenshot mode: magical animated, in-flow only, no overlap/floating */
+.ps-hero{position:relative;overflow:hidden;border-radius:16px;padding:18px;margin:0 0 14px;border:1px solid #bcd8a8;background:linear-gradient(120deg,#ffffff,#eef6e9);animation:xteRise .5s cubic-bezier(.2,.9,.25,1) both}
+.ps-hero h2{margin:4px 0 6px;font-size:23px;line-height:1.3;color:#111827}
+.ps-hero p{margin:0;color:#475569;line-height:1.65;font-size:14.5px}
+.ps-spark{position:absolute;right:14px;top:12px;font-size:30px;animation:orbFloat 2.2s ease-in-out infinite;pointer-events:none}
+.ps-step{animation:magicStep .45s cubic-bezier(.2,.9,.25,1.2) both}
+.ps-slots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ps-slot{border:1.5px dashed #bcd8a8;border-radius:16px;padding:12px;text-align:center;background:#fff;min-width:0;overflow:hidden}
+.ps-slot .scan-img{width:100%;max-height:150px;object-fit:contain;display:block;border-radius:10px;background:#f8fafc}
+.ps-scanwrap{position:relative;overflow:hidden;border-radius:10px}
+.ps-rev{border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin:10px 0;background:#fff;box-shadow:0 8px 24px #0f172a0d;animation:rowFly .5s cubic-bezier(.2,.9,.25,1.15) both}
+.ps-rev h4{margin:0 0 10px;font-size:16px;color:#111827}
+.ps-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ps-grid .f{min-width:0}
+.ps-total{font-size:18px;font-weight:900;color:#2f6b16}
+.ps-vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;margin:10px 0}
+.ps-vs .box{border:1px solid #e2e8f0;border-radius:14px;padding:12px 8px;background:#f8fafc;min-width:0;overflow-wrap:anywhere}
+.ps-vs .box.new{border-color:#66af44;background:#eef6e9}
+.ps-vs b{font-size:20px;color:#2f6b16}
+@media(max-width:640px){.ps-slots{grid-template-columns:1fr}.ps-hero h2{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.ps-hero,.ps-step,.ps-rev,.ps-spark{animation:none!important}}
+
+/* Website developer contact band (footer, owner-approved public) */
+.dev-band{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:26px 0 0;padding:18px;border:1px solid #bcd8a8;border-radius:16px;background:linear-gradient(120deg,#ffffff,#eef6e9);box-shadow:0 8px 24px #0f172a0d;animation:xteRise .5s cubic-bezier(.2,.9,.25,1) both}
+.dev-band .dev-tx{flex:1 1 220px;min-width:0}
+.dev-band h4{margin:0 0 6px}
+.dev-band p{margin:0;color:#475569;font-size:14.5px;line-height:1.65;overflow-wrap:anywhere}
+.dev-band .dev-btns{display:flex;flex-wrap:wrap;gap:10px}
+.dev-btn{display:inline-flex;align-items:center;gap:8px;padding:13px 18px;border-radius:12px;font-weight:800;font-size:15px;text-decoration:none;color:#fff!important;box-shadow:0 10px 22px #2f6b1633;transition:transform .25s ease;max-width:100%;overflow-wrap:anywhere}
+.dev-btn:active{transform:scale(.97)}
+.dev-btn.wa{background:linear-gradient(135deg,#25d366,#128c4a)}
+.dev-btn.tg{background:linear-gradient(135deg,#2aabee,#1d7fb8)}
+@media(max-width:640px){.dev-band{padding:16px}.dev-btn{flex:1 1 100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.dev-band{animation:none!important}}
+
+/* Support popup (in-flow button, modal, no floating/overlap) */
+.sup-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px;border:1px solid #e2e8f0;border-radius:16px;background:#fff;margin:10px 0;box-shadow:0 8px 24px #0f172a0d;animation:rowFly .45s cubic-bezier(.2,.9,.25,1.15) both}
+.sup-row .sup-ic{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:14px;background:#eef6e9;border:1px solid #d9e8cf;font-size:22px}
+.sup-row .sup-tx{flex:1 1 170px;min-width:0}
+.sup-row .sup-tx b{color:#111827}
+.sup-row .sup-tx small{display:block;color:#475569;line-height:1.55;overflow-wrap:anywhere}
+.sup-row .sup-btns{display:flex;flex-wrap:wrap;gap:8px}
+.sup-btn{display:inline-flex;align-items:center;gap:6px;padding:11px 15px;border-radius:12px;font-weight:800;font-size:14px;text-decoration:none;color:#fff!important;transition:transform .25s ease;max-width:100%}
+.sup-btn:active{transform:scale(.97)}
+.sup-btn.call{background:linear-gradient(135deg,#66af44,#2f6b16)}
+.sup-btn.wa{background:linear-gradient(135deg,#25d366,#128c4a)}
+.sup-btn.tg{background:linear-gradient(135deg,#2aabee,#1d7fb8)}
+.sup-btn.chan{background:linear-gradient(135deg,#128c4a,#0b6b38)}
+@media(max-width:640px){.sup-btn{flex:1 1 100%;justify-content:center}.sup-row .sup-btns{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){.sup-row{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1225,7 +1276,104 @@ function parseScanText(text,teams){
   matched.rows.forEach(r=>{if(r.teamId)out[r.teamId]={placement:r.rank,kills:r.kills}});
   return out;
 }
-window.MEXCore={computeStandings,fraggerRows,standingsCSV,parseScanText,parseTeamList,normalizeIGN,ignScore,matchSquadsToTeams,verifyMatch,parseResultText,mergeSquads,suggestTeamName,playerTeamName,buildTeamsFromSquads,autoFallbackTeams,selfCorrectSquads,IGN_MATCH_THRESHOLD,dn,hashStr,DEFAULT_RULES,MAPS};
+
+/* ---------- Player-screenshot mode (host forgot match screenshot) ----------
+   One team's own result screenshot: "#9/12" rank, map top-left, player
+   rows NAME + K (kills) A DMG REVIVAL SURVIVAL TIME. Only K is counted. */
+function parsePlayerShotText(text){
+  const raw=String(text||"");
+  const norm=raw.toUpperCase().replace(/0/g,"O");
+  let map="";const mm=norm.match(/BERMUDA|PURGATORY|KALAHARI|ALPINE|NEXTERRA|SOLARA/);
+  if(mm){map=mm[0].charAt(0)+mm[0].slice(1).toLowerCase();if(map==="Nexterra")map="NeXTerra"}
+  let rank=0,totalTeams=0;
+  const rm=raw.match(/#\s*(1[0-2]|[1-9])\s*\/\s*(\d{1,2})/);
+  if(rm){rank=Number(rm[1])||0;totalTeams=Number(rm[2])||0}
+  const players=[],seen=new Set();
+  const skip=/battle\s*royale|close,?\s*but|you made it|booyah|survival|revival|\bdmg\b|lobby|\bstats\b|knockdown|streak|eliminations?/i;
+  const lines=raw.split(/\r?\n/).map(l=>l.replace(/[|]/g," ").replace(/\s+/g," ").trim()).filter(Boolean);
+  const addPlayer=(name,kills)=>{
+    name=String(name||"").replace(/^#?\s*(1[0-2]|[1-9])\s*\/\s*\d{1,2}\s*/,"").replace(/^name\s+/i,"").trim();
+    if(name.length<1||/^\d+$/.test(name))return;
+    if(MAPS.some(m=>name.toUpperCase()===m.toUpperCase()))return;
+    const key=normalizeIGN(name);if(!key||seen.has(key))return;seen.add(key);
+    players.push({name,kills:Math.max(0,Number(kills)||0)});
+  };
+  lines.forEach(line=>{
+    if(skip.test(line))return;
+    if(/^name\b/i.test(line))return;
+    // NAME  K  A  DMG  REVIVAL  TIME  -> capture K only, ignore the rest
+    const m=line.match(/^(.+?)\s+(\d{1,2})\s+(\d{1,2})\s+(\d{2,5})(?:\s|$)/);
+    if(m)addPlayer(m[1],m[2]);
+  });
+  if(players.length<2){ // fallback: NAME K <survival time> when A/DMG unread
+    lines.forEach(line=>{
+      if(skip.test(line)||/^name\b/i.test(line))return;
+      const m=line.match(/^(.+?)\s+(\d{1,2})\s+\d{1,2}[':]\d{2}/);
+      if(m)addPlayer(m[1],m[2]);
+    });
+  }
+  const squad=players.slice(0,4);
+  const kills=squad.reduce((a,p)=>a+(Number(p.kills)||0),0);
+  const warnings=[];
+  if(!rank)warnings.push("অবস্থান (#র‍্যাংক) পড়া যায়নি — রিভিউতে বসান স্যার");
+  if(!map)warnings.push("ম্যাপের নাম পড়া যায়নি — রিভিউতে বেছে নিন স্যার");
+  if(squad.length<4)warnings.push("খেলোয়াড় "+squad.length+" জন পড়া গেছে — কিল যাচাই করুন স্যার");
+  const confidence=Math.min(100,(rank?40:0)+(map?20:0)+Math.min(40,squad.length*10));
+  return {rank,totalTeams,map,players:squad,kills,confidence,warnings};
+}
+function playerShotEntryTotal(entry,rules){
+  const r=rules||DEFAULT_RULES;
+  const rank=Math.max(0,Number(entry&&entry.rank)||0),kills=Math.max(0,Number(entry&&entry.kills)||0);
+  const placePts=rank>=1&&rank<=12?(Number(r.placement[rank-1])||0):0;
+  const killPts=kills*(Number(r.kill)||0);
+  return {rank,kills,placePts,killPts,total:placePts+killPts,win:rank===1};
+}
+/* Write ONE team's results into matches 1..N, other teams untouched.
+   Used by player-screenshot build AND fix-one-team (replace only that team). */
+function applyPlayerShotTeam(t,team,entries){
+  const rules=t.rules||DEFAULT_RULES;
+  (entries||[]).forEach(e=>{
+    const num=Math.max(1,Number(e.match)||1);
+    let m=(t.matches||[]).find(x=>Number(x.number)===num);
+    if(!m){m={id:uid(),number:num,map:e.map||"Bermuda",format:t.format||"normal",results:{}};t.matches.push(m)}
+    if(!m.results)m.results={};
+    const tot=playerShotEntryTotal(e,rules);
+    if(e.played===false||!(tot.rank>0||tot.kills>0)){delete m.results[team.id];return}
+    const playerKills={};
+    (e.players||[]).forEach(p=>{
+      if(!p||!String(p.name||"").trim())return;
+      playerKills[p.name]=Number(p.kills)||0;
+      if(!team.players)team.players=[];
+      if(!team.players.some(x=>normalizeIGN(x.name)===normalizeIGN(p.name)))team.players.push({name:p.name,kills:0});
+    });
+    m.results[team.id]={placement:tot.rank,kills:tot.kills,playerKills,played:true,win:tot.win,
+      placePts:tot.placePts,killPts:tot.killPts,total:tot.total};
+    if(e.map)m.map=e.map;
+  });
+  t.matches=(t.matches||[]).filter(m=>Object.keys(m.results||{}).length).sort((a,b)=>a.number-b.number);
+  return computeStandings(t).find(r=>r.team.id===team.id)||null;
+}
+/* Given team name wins; else verify by one player's in-game name. */
+function findTeamForPlayerShot(t,teamName,players){
+  const teams=(t&&t.teams)||[];
+  const given=String(teamName||"").trim();
+  if(given){
+    const exact=teams.find(x=>x.name&&normalizeIGN(x.name)===normalizeIGN(given));
+    if(exact)return {team:exact,via:"name"};
+    let best=null,bestScore=0;
+    teams.forEach(x=>{if(!x.name)return;const sc=ignScore(given,x.name);if(sc>bestScore){bestScore=sc;best=x}});
+    if(best&&bestScore>=88)return {team:best,via:"name-fuzzy",score:bestScore};
+    return {team:null,via:"given-new"};
+  }
+  let best=null,bestScore=0,bestIgn="";
+  teams.forEach(team=>(team.players||[]).forEach(lp=>(players||[]).forEach(p=>{
+    const sc=ignScore(lp.name,p.name);
+    if(sc>bestScore){bestScore=sc;best=team;bestIgn=p.name}
+  })));
+  if(best&&bestScore>=IGN_MATCH_THRESHOLD)return {team:best,via:"ign",score:bestScore,ign:bestIgn};
+  return {team:null,via:"ign-new"};
+}
+window.MEXCore={computeStandings,fraggerRows,standingsCSV,parseScanText,parseTeamList,normalizeIGN,ignScore,matchSquadsToTeams,verifyMatch,parseResultText,mergeSquads,suggestTeamName,playerTeamName,buildTeamsFromSquads,autoFallbackTeams,selfCorrectSquads,parsePlayerShotText,playerShotEntryTotal,applyPlayerShotTeam,findTeamForPlayerShot,IGN_MATCH_THRESHOLD,dn,hashStr,DEFAULT_RULES,MAPS};
 /* ================= State ================= */
 const DB_KEY="mexpt_v1";
 const MEX_LOGO="data:image/png;base64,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";
@@ -1384,7 +1532,7 @@ function tourCardHTML(t){
 
 function footerHTML(signedIn){
   const go=(act,view)=>signedIn?('data-act="'+act+'"'+(view?' data-view="'+view+'"':"")):'data-act="auth-signup"';
-  const svc=[["🤖","এআই ম্যাজিক পয়েন্ট টেবিল","magic-open",""],["📸","স্ক্রিনশট স্ক্যান","quick-scan",""],["🎨","পোস্টার জেনারেটর","nav","tables"],["💳","ওয়ালেট","nav","wallet"]];
+  const svc=[["🤖","এআই ম্যাজিক পয়েন্ট টেবিল","magic-open",""],["📸","স্ক্রিনশট স্ক্যান","quick-scan",""],["🎨","পোস্টার জেনারেটর","nav","tables"],["💳","ওয়ালেট","nav","wallet"],["🛟","সাপোর্ট","support-open",""]];
   const links=[["🏠","হোম","nav","home"],["🏆","পয়েন্ট টেবিল","nav","tables"],["👤","প্রোফাইল","nav","profile"]];
   return '<footer class="mex-foot lp-rev">'
   +'<div class="mex-foot-bar"><span>📞 ম্যানেজমেন্ট: <a href="tel:+8801405209541">01405209541</a> · <a href="tel:+8801624047104">01624047104</a></span>'
@@ -1392,7 +1540,7 @@ function footerHTML(signedIn){
   +'<div class="mex-foot-grid">'
   +'<div><span class="foot-logo-wrap" style="--mex-logo:url('+MEX_LOGO+')">'+mexLogoImg("mex-foot-logo")+'<span class="foot-logo-shine" aria-hidden="true"></span></span>'+'<p>MEX Tanim Esports-এর নিজস্ব পয়েন্ট টেবিল সিস্টেম স্যার — স্ক্রিনশট স্ক্যান, টিম যাচাই আর নির্ভুল স্ট্যান্ডিং পোস্টার, সব এক জায়গায়।</p>'
   +'<div class="mex-pay"><span class="bk">bKash</span><span class="ng">Nagad</span><span class="rk">Rocket</span></div></div>'
-  +'<div><h4>আমাদের সেবাসমূহ</h4><ul>'+svc.map(x=>'<li><button '+go(x[2],x[3])+'><span class="fi">'+x[0]+'</span>'+x[1]+'</button></li>').join("")+'</ul></div>'
+  +'<div><h4>আমাদের সেবাসমূহ</h4><ul>'+svc.map(x=>'<li><button '+(x[2]==="support-open"?'data-act="support-open"':go(x[2],x[3]))+'><span class="fi">'+x[0]+'</span>'+x[1]+'</button></li>').join("")+'</ul></div>'
   +'<div><h4>জরুরি লিংক</h4><ul>'+links.map(x=>'<li><button '+go(x[2],x[3])+'><span class="fi">'+x[0]+'</span>'+x[1]+'</button></li>').join("")
   +'<li><a href="https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s" target="_blank" rel="noopener"><span class="fi">📣</span>WhatsApp Channel</a></li>'
   +'<li><a href="https://drive.google.com/file/d/1GtywXwuR0WoAZOLeerz6DyMC8og4apwf/view?usp=drivesdk" target="_blank" rel="noopener"><span class="fi">📖</span>অফিসিয়াল রুলবুক</a></li></ul></div>'
@@ -1401,6 +1549,12 @@ function footerHTML(signedIn){
   +'<li><a href="tel:+8801624047104"><span class="fi">📞</span>ম্যানেজমেন্ট — Mushfiq<br>01624047104</a></li>'
   +'<li><a href="https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s" target="_blank" rel="noopener"><span class="fi">💬</span>WhatsApp Channel</a></li>'
   +'</ul></div></div>'
+  +'<div class="dev-band"><div class="dev-tx"><h4>ওয়েবসাইট ডেভেলপার</h4>'
+  +'<p>👨‍💻 <b>Forhad / Tanim</b> — MEX Tanim Esports-এর মালিক ও এই ওয়েবসাইটের ডেভেলপার স্যার।<br>💬 WhatsApp: <a href="tel:+8801339953879">01339953879</a> · ✈️ Telegram: <a href="https://t.me/mextanimgaming2" target="_blank" rel="noopener">@mextanimgaming2</a></p></div>'
+  +'<div class="dev-btns">'
+  +'<a class="dev-btn wa" href="https://wa.me/8801339953879?text=Assalamu%20Alaikum%20Tanim%20Vhaia!%E2%9D%A4%EF%B8%8F" target="_blank" rel="noopener">💬 One Click To Msg</a>'
+  +'<a class="dev-btn tg" href="https://t.me/mextanimgaming2" target="_blank" rel="noopener">✈️ Telegram @mextanimgaming2</a>'
+  +'</div></div>'
   +'<div class="mex-foot-bot"><span>© 2026 MEX Tanim Esports — সর্বস্বত্ব সংরক্ষিত</span><span>MEX Tanim Esports পয়েন্ট টেবিল 🏆</span></div>'
   +'</footer>';
 }
@@ -1443,7 +1597,8 @@ function landingHTML(signedIn){
   +feat("🎨","পোস্টার জেনারেটর","স্ট্যান্ডিং, ওয়ারহেডস, ফ্র্যাগারস, টিম, স্লট ও সার্টিফিকেট পোস্টার।")
   +feat("💳","ওয়ালেট","ব্যালেন্স ও প্রিমিয়াম প্ল্যান — মালিকের অনুমোদনে ব্যালেন্স যোগ হয়।")
   +feat("🎙️","ভয়েস গাইড","এআই বাংলায় বলে বলে চেয়ে নেয়, মাইকে নাম-তালিকাও বলা যায়।")
-  +feat("💾","ব্যাকআপ","সব তথ্য রপ্তানি/আমদানি — অন্য ফোনেও নেওয়া যায় স্যার।")
+  +feat("🖼️","প্লেয়ারের স্ক্রিনশট","হোস্ট ম্যাচের স্ক্রিনশট নিতে ভুললে প্রতি টিমের নিজের স্ক্রিনশট + টিমের নাম দিলেই অটো পয়েন্ট টেবিল; এক টিমের পয়েন্ট ভুল হলে শুধু ওই টিম ঠিক করা যায়।")
+   +feat("💾","ব্যাকআপ","সব তথ্য রপ্তানি/আমদানি — অন্য ফোনেও নেওয়া যায় স্যার।")
   +"</div></section>"
   +'<section class="lp-sec lp-rev">'+head("ফরম্যাট","তৈরি ফরম্যাট","ফরম্যাট বেছে নিলেই ম্যাচ সংখ্যা ও ম্যাপ নিজে সাজিয়ে নেয়।")
   +tbl(["ফরম্যাট","ম্যাচ ও ম্যাপ"],[
@@ -1477,7 +1632,7 @@ function landingHTML(signedIn){
   +"</div></section>"
   +'<section class="lp-sec lp-rev">'+head("প্যাকেজ","যা যা পাবেন","")
   +'<div class="lp-card"><ul class="lp-check">'
-  +["এআই ম্যাজিক গাইডেড ফ্লো","প্রতি ম্যাচে ২ স্ক্রিনশট স্ক্যান","টিম তালিকা যাচাই","নিজে ভুল সংশোধন ও রিভিউ","Champion Rush ৬ ম্যাচ","Scrim ৩ ম্যাচ","স্ট্যান্ডিং পোস্টার ডাউনলোড/শেয়ার","ওয়ারহেডস ও ফ্র্যাগারস পোস্টার","টিম, স্লট ও সার্টিফিকেট পোস্টার","CSV রপ্তানি","ওয়ালেট ও প্রিমিয়াম প্ল্যান","ব্যাকআপ রপ্তানি/আমদানি"]
+  +["এআই ম্যাজিক গাইডেড ফ্লো","প্রতি ম্যাচে ২ স্ক্রিনশট স্ক্যান","টিম তালিকা যাচাই","নিজে ভুল সংশোধন ও রিভিউ","Champion Rush ৬ ম্যাচ","Scrim ৩ ম্যাচ","স্ট্যান্ডিং পোস্টার ডাউনলোড/শেয়ার","ওয়ারহেডস ও ফ্র্যাগারস পোস্টার","টিম, স্লট ও সার্টিফিকেট পোস্টার","CSV রপ্তানি","প্লেয়ারের স্ক্রিনশট দিয়ে পয়েন্ট টেবিল","এক টিমের পয়েন্ট ঠিক করা","ওয়ালেট ও প্রিমিয়াম প্ল্যান","ব্যাকআপ রপ্তানি/আমদানি"]
     .map(x=>"<li>"+x+"</li>").join("")
   +"</ul></div></section>"
   +'<section class="lp-sec lp-rev"><div class="lp-cta"><span class="eyebrow">শুরু করুন স্যার</span>'
@@ -1499,11 +1654,13 @@ function homeHTML(){
   +'<button class="create-cta" data-act="create-tour"><span class="cta-plus">+</span><span>টুর্নামেন্ট তৈরি করুন</span><span class="cta-arrow">→</span></button>'
   +'<div class="cat-head"><span class="eyebrow">সব ফিচার এক জায়গায়</span><h2 class="page cat-title">ক্যাটাগরি</h2></div><div class="cat-list">'
 +'<button class="cat-row hot" style="animation-delay:0ms" data-act="magic-open"><span class="cat-num">০১</span><span class="cat-ic">🤖</span><span class="cat-tx"><b>এআই ম্যাজিক পয়েন্ট টেবিল</b><small>টিম তালিকা + ২ স্ক্রিনশট দিন</small></span><span class="cat-arrow">→</span></button>'
-+'<button class="cat-row" style="animation-delay:70ms" data-act="quick-scan"><span class="cat-num">০২</span><span class="cat-ic">📸</span><span class="cat-tx"><b>নতুন স্ক্যান</b><small>২টি স্ক্রিনশট থেকে স্কোর বসান</small></span><span class="cat-arrow">→</span></button>'
-+'<button class="cat-row" style="animation-delay:140ms" data-act="quick-teams"><span class="cat-num">০৩</span><span class="cat-ic">👥</span><span class="cat-tx"><b>টিমের তথ্য</b><small>টিম তালিকা যাচাই, ১২ স্লট</small></span><span class="cat-arrow">→</span></button>'
-+'<button class="cat-row" style="animation-delay:210ms" data-act="nav" data-view="tables"><span class="cat-num">০৪</span><span class="cat-ic">🏆</span><span class="cat-tx"><b>পয়েন্ট টেবিল</b><small>স্ট্যান্ডিং পোস্টার ডাউনলোড/শেয়ার</small></span><span class="cat-arrow">→</span></button>'
-+'<button class="cat-row" style="animation-delay:280ms" data-act="nav" data-view="wallet"><span class="cat-num">০৫</span><span class="cat-ic">💳</span><span class="cat-tx"><b>ওয়ালেট</b><small>ব্যালেন্স ও প্রিমিয়াম প্ল্যান</small></span><span class="cat-arrow">→</span></button>'
-+'<button class="cat-row" style="animation-delay:350ms" data-act="nav" data-view="profile"><span class="cat-num">০৬</span><span class="cat-ic">👤</span><span class="cat-tx"><b>প্রোফাইল</b><small>অ্যাকাউন্ট, ব্যাকআপ ও সেটিংস</small></span><span class="cat-arrow">→</span></button>'
++'<button class="cat-row hot" style="animation-delay:70ms" data-act="pshot-open"><span class="cat-num">০২</span><span class="cat-ic">🖼️</span><span class="cat-tx"><b>প্লেয়ারের স্ক্রিনশট দিয়ে পয়েন্ট টেবিল</b><small>হোস্ট স্ক্রিনশট নিতে ভুললে টিমের স্ক্রিনশট দিন</small></span><span class="cat-arrow">→</span></button>'
++'<button class="cat-row" style="animation-delay:140ms" data-act="quick-scan"><span class="cat-num">০৩</span><span class="cat-ic">📸</span><span class="cat-tx"><b>নতুন স্ক্যান</b><small>২টি স্ক্রিনশট থেকে স্কোর বসান</small></span><span class="cat-arrow">→</span></button>'
++'<button class="cat-row" style="animation-delay:210ms" data-act="quick-teams"><span class="cat-num">০৪</span><span class="cat-ic">👥</span><span class="cat-tx"><b>টিমের তথ্য</b><small>টিম তালিকা যাচাই, ১২ স্লট</small></span><span class="cat-arrow">→</span></button>'
++'<button class="cat-row" style="animation-delay:280ms" data-act="nav" data-view="tables"><span class="cat-num">০৫</span><span class="cat-ic">🏆</span><span class="cat-tx"><b>পয়েন্ট টেবিল</b><small>স্ট্যান্ডিং পোস্টার ডাউনলোড/শেয়ার</small></span><span class="cat-arrow">→</span></button>'
++'<button class="cat-row" style="animation-delay:350ms" data-act="nav" data-view="wallet"><span class="cat-num">০৬</span><span class="cat-ic">💳</span><span class="cat-tx"><b>ওয়ালেট</b><small>ব্যালেন্স ও প্রিমিয়াম প্ল্যান</small></span><span class="cat-arrow">→</span></button>'
++'<button class="cat-row" style="animation-delay:420ms" data-act="nav" data-view="profile"><span class="cat-num">০৭</span><span class="cat-ic">👤</span><span class="cat-tx"><b>প্রোফাইল</b><small>অ্যাকাউন্ট, ব্যাকআপ ও সেটিংস</small></span><span class="cat-arrow">→</span></button>'
++'<button class="cat-row" style="animation-delay:490ms" data-act="support-open"><span class="cat-num">০৮</span><span class="cat-ic">🛟</span><span class="cat-tx"><b>সাপোর্ট</b><small>ম্যানেজমেন্ট ও ডেভেলপারের সাথে যোগাযোগ</small></span><span class="cat-arrow">→</span></button>'
 +'</div>'
 +landingHTML(true)
 +promoHTML()
@@ -2635,6 +2792,323 @@ function magicMic(targetId){
     rec.start();
   }catch(e){toast("মাইক চালু হয়নি স্যার — লিখে দিন বস")}
 }
+/* ================= Player-screenshot point table =================
+   Host forgot the match screenshot: each team gives its OWN result
+   screenshots (one per match) + team name, point table auto-creates.
+   Optional fix-one-team: replace only that team's points, rest untouched. */
+let pshot=null;
+function pshotFresh(){
+  const t=currentTour();
+  return {step:"setup",mode:"build",tid:t?t.id:null,newName:"",
+    format:t&&t.format==="cr"?"cr":"scrim",teamList:"",fixTeamId:"",
+    teamName:"",shots:[],entries:null,busy:false,msg:"",lastTeam:"",verifyNote:""};
+}
+function pshotTour(){return pshot&&pshot.tid?tourById(pshot.tid):null}
+function pshotCount(){return pshot&&pshot.format==="cr"?6:3}
+function pshotMapFor(match){
+  const rot=pshot&&pshot.format==="cr"
+    ?["Bermuda","Purgatory","Kalahari","NeXTerra","Solara","Alpine"]
+    :["Bermuda","Purgatory","Kalahari"];
+  return rot[(Math.max(1,match)-1)%rot.length];
+}
+function pshotOpen(){
+  if(!me())return toast("আগে লগ ইন করুন স্যার");
+  pshot=pshotFresh();ui.view="playershot";render();window.scrollTo({top:0});
+}
+function pshotSyncSetup(){
+  if(!pshot)return;
+  const g=id=>document.getElementById(id);
+  if(g("ps-tour"))pshot.tid=g("ps-tour").value||null;
+  if(g("ps-new-name"))pshot.newName=g("ps-new-name").value.trim();
+  if(g("ps-teamlist"))pshot.teamList=g("ps-teamlist").value;
+  if(g("ps-fix-team"))pshot.fixTeamId=g("ps-fix-team").value;
+  if(g("ps-team-name"))pshot.teamName=g("ps-team-name").value.trim();
+}
+function pshotEnsureTour(){
+  pshotSyncSetup();
+  let t=pshotTour();
+  if(pshot.newName&&pshot.newName.length>=2&&(!t||t.name!==pshot.newName)){
+    t={id:uid(),ownerId:me().id,name:pshot.newName,game:"Free Fire",
+      organiser:"MEX Tanim Esports",event:"",week:"",day:"",logo:null,teams:[],matches:[],
+      format:pshot.format,matchCount:pshotCount(),
+      mapRotation:pshot.format==="cr"?"B/P/K/N/S/R":"B/P/K",
+      rules:JSON.parse(JSON.stringify(DEFAULT_RULES)),
+      settings:{sort:"total",autoSort:true,autoFit:true},created:Date.now()};
+    db.tournaments.unshift(t);pshot.tid=t.id;pshot.newName="";
+  }
+  if(!t)return null;
+  t.format=pshot.format;t.matchCount=pshotCount();
+  t.mapRotation=pshot.format==="cr"?"B/P/K/N/S/R":"B/P/K";
+  if(!t.rules)t.rules=JSON.parse(JSON.stringify(DEFAULT_RULES));
+  if(pshot.format==="cr"&&!t.rules.cr)t.rules.cr=60;
+  if(pshot.teamList&&pshot.teamList.trim()){
+    const parsed=parseTeamList(pshot.teamList);
+    if(parsed.length){
+      const old=t.teams||[];
+      t.teams=parsed.map((pt,i)=>{
+        const prev=old.find(o=>o.name&&pt.name&&normalizeIGN(o.name)===normalizeIGN(pt.name))||old[i]||null;
+        return {id:prev?prev.id:uid(),name:pt.name,logo:prev?prev.logo:null,
+          players:pt.players.map(pl=>{const op=prev?(prev.players||[]).find(x=>normalizeIGN(x.name)===normalizeIGN(pl.name)):null;
+            return {name:pl.name,kills:op?(Number(op.kills)||0):0}})};
+      });
+      pshot.teamList="";
+    }
+  }
+  ui.currentTid=t.id;ui.calcTid=t.id;ui.tableTid=t.id;ui.genTid=t.id;
+  saveDB();return t;
+}
+function pshotStart(){
+  const t=pshotEnsureTour();
+  if(!t)return toast("টুর্নামেন্ট বেছে নিন বা নতুন নাম লিখুন স্যার");
+  if(pshot.mode==="fix"){
+    if(!t.teams.length)return toast("এই টুর্নামেন্টে এখনো টিম নেই স্যার — আগে পয়েন্ট টেবিল বানান");
+    const team=t.teams.find(x=>x.id===pshot.fixTeamId)||t.teams[0];
+    pshot.fixTeamId=team.id;pshot.teamName=dn(team);
+  }else{pshot.fixTeamId="";pshot.teamName=""}
+  pshot.shots=Array.from({length:pshotCount()},()=>null);
+  pshot.entries=null;pshot.msg="";pshot.verifyNote="";pshot.step="team";
+  render();window.scrollTo({top:0});
+}
+function pshotNextTeam(){
+  pshot.mode="build";pshot.fixTeamId="";pshot.teamName="";
+  pshot.shots=Array.from({length:pshotCount()},()=>null);
+  pshot.entries=null;pshot.msg="";pshot.verifyNote="";pshot.step="team";
+  render();window.scrollTo({top:0});
+}
+async function pshotScan(){
+  const t=pshotTour();if(!t||!pshot)return;
+  pshotSyncSetup();
+  if(pshot.mode==="build"&&!pshot.teamName&&!pshot.shots.some(Boolean))
+    return toast("টিমের নাম লিখুন বা স্ক্রিনশট আপলোড করুন স্যার");
+  pshot.busy=true;pshot.msg="";render();
+  const entries=[];
+  for(let i=0;i<pshotCount();i++){
+    const img=pshot.shots[i];
+    let parsed={rank:0,map:"",players:[],kills:0,confidence:0,warnings:[]};
+    if(img){
+      try{parsed=parsePlayerShotText(await ocrImage(img))}
+      catch(e){parsed.warnings=["স্ক্যান পড়া যায়নি — স্ক্রিনশট দেখে রিভিউতে নিজে বসান স্যার"]}
+    }
+    entries.push({match:i+1,map:parsed.map||pshotMapFor(i+1),rank:parsed.rank||0,
+      kills:parsed.kills||0,players:parsed.players||[],confidence:parsed.confidence||0,
+      warnings:parsed.warnings||[],played:!!img,img:img||null});
+  }
+  pshot.entries=entries;pshot.busy=false;
+  const allPlayers=entries.flatMap(e=>e.players);
+  if(pshot.mode==="fix"){
+    const team=t.teams.find(x=>x.id===pshot.fixTeamId);
+    pshot.verifyNote=team?("🔧 শুধু <b>"+esc(dn(team))+"</b> টিমের পয়েন্ট ঠিক হবে স্যার — বাকি সব টিম আগের মতোই থাকবে।"):"";
+  }else{
+    const found=findTeamForPlayerShot(t,pshot.teamName,allPlayers);
+    if(found.team&&found.via==="ign")
+      pshot.verifyNote="✓ টিম তালিকা যাচাই: খেলোয়াড় <b>"+esc(found.ign)+"</b> মিলেছে — এই টিমই <b>"+esc(dn(found.team))+"</b> স্যার ("+found.score+"%)।";
+    else if(found.team)
+      pshot.verifyNote="✓ টিম তালিকায় <b>"+esc(dn(found.team))+"</b> পাওয়া গেছে স্যার — ওই টিমেই পয়েন্ট বসবে।";
+    else if(pshot.teamName)
+      pshot.verifyNote="🆕 নতুন টিম <b>"+esc(pshot.teamName)+"</b> তৈরি হয়ে পয়েন্ট বসবে স্যার।";
+    else if(allPlayers.length)
+      pshot.verifyNote="🆕 টিমের নাম দেওয়া হয়নি — এক খেলোয়াড়ের নাম <b>"+esc(playerTeamName(allPlayers))+"</b> দিয়েই টিম ধরে নেওয়া হবে স্যার, পরে আসল নামে বদলানো যাবে।";
+    else pshot.verifyNote="⚠️ স্ক্রিনশট পড়া যায়নি স্যার — নিচে টিমের নাম, অবস্থান ও কিল নিজে বসিয়ে নিশ্চিত করুন, কাজ আটকাবে না।";
+  }
+  const got=entries.filter(e=>e.rank>0).length;
+  pshot.msg=got+"টি ম্যাচের অবস্থান পড়া গেছে স্যার — রিভিউ দেখে নিশ্চিত করলেই সেভ হবে, অটো-সেভ হয় না।";
+  pshot.step="review";render();window.scrollTo({top:0});
+}
+function pshotSyncReview(){
+  if(!pshot||!pshot.entries)return;
+  const g=id=>document.getElementById(id);
+  if(g("ps-team-name"))pshot.teamName=g("ps-team-name").value.trim();
+  pshot.entries.forEach(e=>{
+    const map=g("ps-map-"+e.match),rank=g("ps-rank-"+e.match),
+      kill=g("ps-kill-"+e.match),played=g("ps-played-"+e.match);
+    if(map)e.map=map.value;
+    if(rank)e.rank=Math.max(0,Math.min(12,Number(rank.value)||0));
+    if(kill)e.kills=Math.max(0,Number(kill.value)||0);
+    if(played)e.played=played.checked;
+  });
+}
+function pshotConfirm(){
+  const t=pshotTour();if(!t||!pshot||!pshot.entries)return;
+  pshotSyncReview();
+  const allPlayers=pshot.entries.flatMap(e=>e.players);
+  let team=null;
+  if(pshot.mode==="fix"){
+    team=t.teams.find(x=>x.id===pshot.fixTeamId);
+    if(!team)return toast("যে টিম ঠিক করবেন তাকে বেছে নিন স্যার");
+  }else{
+    const found=findTeamForPlayerShot(t,pshot.teamName,allPlayers);
+    team=found.team;
+    if(!team){
+      const name=pshot.teamName||playerTeamName(allPlayers);
+      if(!name)return toast("টিমের নাম লিখুন স্যার");
+      team={id:uid(),name,logo:null,players:[],autoNamed:!pshot.teamName};
+      t.teams.push(team);
+    }else if(pshot.teamName&&normalizeIGN(dn(team))!==normalizeIGN(pshot.teamName)&&found.via==="ign"){
+      team.name=pshot.teamName;team.autoNamed=false;
+    }
+  }
+  const row=applyPlayerShotTeam(t,team,pshot.entries);
+  pshot.lastTeam=dn(team);
+  ui.currentTid=t.id;ui.calcTid=t.id;ui.tableTid=t.id;ui.genTid=t.id;
+  saveDB();pshot.step="done";render();window.scrollTo({top:0});
+  toast((pshot.mode==="fix"?"🔧 ":"✅ ")+dn(team)+" — "+(row?row.total:0)+" পয়েন্ট (জয় "+(row?row.wins:0)+") স্যার, পয়েন্ট টেবিল আপডেট হয়েছে 🎉");
+}
+function pshotStandingsHTML(t){
+  const rows=computeStandings(t);
+  if(!rows.length||!t.matches.length)
+    return '<div class="empty">📭 এখনো কোনো টিমের পয়েন্ট বসেনি স্যার।</div>';
+  return '<div class="tbl-scroll"><table class="data-tbl standings-tbl magic-table">'
+  +'<tr><th>র‍্যাংক</th><th class="l">টিম</th><th>ম্যাচ</th><th>জয়</th><th>প্লেসমেন্ট</th><th>কিল</th><th>মোট</th></tr>'
+  +rows.map((r,i)=>'<tr class="magic-row'+(r.crEligible||r.champion?" cr-row":"")+'" style="animation-delay:'+(i*90)+'ms">'
+    +"<td>"+(r.rank===1?"🥇":r.rank===2?"🥈":r.rank===3?"🥉":r.rank)+"</td>"
+    +'<td class="l"><b>'+esc(dn(r.team))+"</b>"
+    +(r.champion?' <span class="chip gold">👑 Champion</span>':r.crEligible?' <span class="chip gold">🔥 CR ✓</span>':"")
+    +(r.wins?' <span class="chip gold">🏆×'+r.wins+"</span>":"")
+    +"</td><td>"+r.matches+"</td><td>"+r.wins+"</td><td>"+r.placePts+"</td><td>"+r.kills+"</td>"
+    +'<td><span class="magic-total">'+r.total+"</span></td></tr>").join("")
+  +"</table></div>";
+}
+
+function supportHTML(){
+  const row=(ic,title,sub,btns,delay)=>'<div class="sup-row" style="animation-delay:'+delay+'ms"><span class="sup-ic">'+ic+'</span>'
+    +'<span class="sup-tx"><b>'+title+'</b><small>'+sub+'</small></span>'
+    +'<span class="sup-btns">'+btns+'</span></div>';
+  return "<h3>🛟 সাপোর্ট — আমরা আছি স্যার</h3>"
+  +'<p class="mut">যেকোনো সমস্যায় সরাসরি যোগাযোগ করুন বস — ম্যানেজমেন্ট সাপোর্ট, ওয়েবসাইট ডেভেলপার, অথবা অফিসিয়াল WhatsApp Channel।</p>'
+  +row("📞","ম্যানেজমেন্ট সাপোর্ট — Sifat","স্লট বুকিং ও টুর্নামেন্ট সাপোর্ট<br>01405209541",
+    '<a class="sup-btn call" href="tel:+8801405209541">📞 কল করুন</a>'
+    +'<a class="sup-btn wa" href="https://wa.me/8801405209541" target="_blank" rel="noopener">💬 WhatsApp</a>',0)
+  +row("📞","ম্যানেজমেন্ট সাপোর্ট — Mushfiq","স্লট বুকিং ও টুর্নামেন্ট সাপোর্ট<br>01624047104",
+    '<a class="sup-btn call" href="tel:+8801624047104">📞 কল করুন</a>'
+    +'<a class="sup-btn wa" href="https://wa.me/8801624047104" target="_blank" rel="noopener">💬 WhatsApp</a>',80)
+  +row("👨‍💻","ওয়েবসাইট ডেভেলপার — Forhad / Tanim","ওয়েবসাইটের যেকোনো সমস্যা বা নতুন ফিচারের জন্য<br>WhatsApp: 01339953879",
+    '<a class="sup-btn wa" href="https://wa.me/8801339953879?text=Assalamu%20Alaikum%20Tanim%20Vhaia!%E2%9D%A4%EF%B8%8F" target="_blank" rel="noopener">💬 One Click To Msg</a>',160)
+  +row("✈️","Telegram — @mextanimgaming2","ডেভেলপারের Telegram অ্যাকাউন্টে মেসেজ করুন স্যার",
+    '<a class="sup-btn tg" href="https://t.me/mextanimgaming2" target="_blank" rel="noopener">✈️ Telegram খুলুন</a>',240)
+  +row("📣","WhatsApp Channel","সব আপডেট সবার আগে পেতে অফিসিয়াল চ্যানেলে যোগ দিন স্যার",
+    '<a class="sup-btn chan" href="https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s" target="_blank" rel="noopener">📣 Channel-এ যোগ দিন</a>',320)
+  +'<button class="btn primary" data-act="close-modal" style="margin-top:12px">বন্ধ করুন ✕</button>';
+}
+function playerShotHTML(){
+  if(!pshot)pshot=pshotFresh();
+  const t=pshotTour();
+  const tours=myTournaments();
+  let body="";
+  if(pshot.step==="setup"){
+    body='<div class="card ps-step"><h3 style="margin-top:0">১️⃣ টুর্নামেন্ট ও ফরম্যাট স্যার</h3>'
+    +'<div class="f"><label class="lbl">কী করবেন?</label><div class="seg">'
+    +[["build","🖼️ নতুন পয়েন্ট টেবিল"],["fix","🔧 এক টিমের পয়েন্ট ঠিক করুন"]]
+      .map(x=>'<button data-act="pshot-mode" data-value="'+x[0]+'" class="'+(pshot.mode===x[0]?"on":"")+'">'+x[1]+"</button>").join("")
+    +"</div></div>"
+    +(tours.length?'<div class="f"><label class="lbl">টুর্নামেন্ট বেছে নিন</label><select class="inp" id="ps-tour">'
+      +tours.map(x=>'<option value="'+x.id+'"'+(t&&x.id===t.id?" selected":"")+">"+esc(x.name)+"</option>").join("")
+      +"</select></div>":"")
+    +'<div class="f"><label class="lbl">'+(tours.length?"অথবা নতুন টুর্নামেন্টের নাম":"নতুন টুর্নামেন্টের নাম")+'</label>'
+    +'<input class="inp" id="ps-new-name" placeholder="যেমন: Daily Champion Rush" value="'+esc(pshot.newName)+'"></div>'
+    +'<div class="f"><label class="lbl">ফরম্যাট</label><div class="seg">'
+    +[["cr","👑 Champion Rush — ৬ ম্যাচ"],["scrim","🏟️ Scrim — ৩ ম্যাচ"]]
+      .map(x=>'<button data-act="pshot-format" data-value="'+x[0]+'" class="'+(pshot.format===x[0]?"on":"")+'">'+x[1]+"</button>").join("")
+    +"</div></div>"
+    +(pshot.mode==="fix"&&t&&t.teams.length
+      ?'<div class="f"><label class="lbl">কোন টিমের পয়েন্টে সমস্যা স্যার?</label><select class="inp" id="ps-fix-team">'
+        +t.teams.map(team=>'<option value="'+team.id+'"'+(team.id===pshot.fixTeamId?" selected":"")+">"+esc(dn(team))+"</option>").join("")
+        +"</select>"
+        +'<p class="meta">ওই টিমের সব ম্যাচের স্ক্রিনশট আপলোড দিলে শুধু ওই টিমের পয়েন্ট অটো ঠিক হয়ে যাবে — বাকি টিম আগের মতোই থাকবে স্যার।</p></div>'
+      :"")
+    +'<div class="f"><label class="lbl">📋 টিম তালিকা (ঐচ্ছিক)</label>'
+    +'<textarea class="inp" id="ps-teamlist" rows="5" placeholder=".1. TEAM :- Team Name&#10;1ST PLAYER :- Player IGN&#10;2ND PLAYER :- Player IGN">'+esc(pshot.teamList)+"</textarea>"
+    +'<p class="meta">টিম তালিকা থাকলে টিমের নাম / খেলোয়াড়ের ইন-গেম নাম মিলিয়ে যাচাই হবে স্যার। না থাকলেও সমস্যা নেই — দেওয়া টিমের নাম, না হলে এক খেলোয়াড়ের নাম দিয়েই টিম ধরে নেওয়া হবে।</p></div>'
+    +'<button class="btn primary" data-act="pshot-start" style="font-size:16px;padding:16px">শুরু করি স্যার ✨</button></div>';
+  }
+  else if(pshot.step==="team"&&t){
+    const fixTeam=pshot.mode==="fix"?t.teams.find(x=>x.id===pshot.fixTeamId):null;
+    body='<div class="card ps-step"><h3 style="margin-top:0">'
+    +(pshot.mode==="fix"?"🔧 "+esc(fixTeam?dn(fixTeam):"")+" টিমের স্ক্রিনশট দিন স্যার"
+      :"২️⃣ এক টিমের তথ্য দিন স্যার")+"</h3>"
+    +'<p class="mut">'+esc(t.name)+" • "+(pshot.format==="cr"?"👑 Champion Rush — ৬ ম্যাচ":"🏟️ Scrim — ৩ ম্যাচ")
+    +"। প্রতি ম্যাচে ওই টিমের নিজের <b>একটি করে</b> রেজাল্ট স্ক্রিনশট সিরিয়ালি আপলোড করুন (Match 1 → Match "+pshotCount()+")। স্ক্রিনশট থেকে অবস্থান (#র‍্যাংক), ম্যাপ আর K কলামের কিল পড়া হবে স্যার।</p>"
+    +(pshot.mode==="build"
+      ?'<div class="f"><label class="lbl">টিমের নাম</label><input class="inp" id="ps-team-name" placeholder="যেমন: MONEY TALKS" value="'+esc(pshot.teamName)+'">'
+        +'<p class="meta">নাম না দিলে স্ক্রিনশটের এক খেলোয়াড়ের ইন-গেম নাম দিয়েই টিম ধরে নেওয়া হবে স্যার।</p></div>'
+      :'<div class="flagbox">🔧 <b>'+esc(fixTeam?dn(fixTeam):"")+'</b> — এই টিমের সব ম্যাচের স্ক্রিনশট দিন স্যার। শুধু এই টিমের পয়েন্ট বদলাবে, বাকি সব টিম আগের মতোই থাকবে।</div>')
+    +'<div class="ps-slots">'
+    +Array.from({length:pshotCount()},(_,i)=>
+      '<div class="ps-slot"><label class="lbl">📸 Match '+(i+1)+" • "+pshotMapFor(i+1)+"</label>"
+      +(pshot.shots[i]
+        ?'<div class="ps-scanwrap"><img class="scan-img" src="'+pshot.shots[i]+'" alt="Match '+(i+1)+' স্ক্রিনশট">'
+          +(pshot.busy?'<div class="magic-laser"></div>':"")+"</div>"
+          +'<div class="meta">Match '+(i+1)+" স্ক্রিনশট তৈরি ✓</div>"
+        :'<div class="meta" style="margin:8px 0">টিমের নিজের রেজাল্ট স্ক্রিনশট (#অবস্থান দেখা যায় এমন)</div>')
+      +'<label class="filebtn" style="margin-top:8px">🖼️ '+(pshot.shots[i]?"আবার আপলোড":"আপলোড করুন")
+      +'<input type="file" accept="image/*" class="hidden ps-file" data-match="'+(i+1)+'"></label></div>').join("")
+    +"</div>"
+    +(pshot.busy?'<div class="progress" style="margin-top:14px"><i id="scan-bar" style="width:18%"></i></div><p class="meta">🔍 এআই স্ক্যান চলছে স্যার — অবস্থান, ম্যাপ আর কিল পড়ছি...</p>':"")
+    +'<button class="btn primary" data-act="pshot-scan" style="margin-top:14px;font-size:16px;padding:16px"'+(pshot.busy?" disabled":"")+">🔍 স্ক্যান করে রিভিউ দেখুন স্যার</button>"
+    +'<button class="btn ghost" data-act="pshot-back" style="margin-top:10px">← সেটআপে ফিরুন</button></div>'
+    +(t.matches.length?'<div class="card ps-step" style="margin-top:14px"><h3 style="margin-top:0">🏆 এখনকার পয়েন্ট টেবিল</h3>'+pshotStandingsHTML(t)+"</div>":"");
+  }
+  else if(pshot.step==="review"&&t&&pshot.entries){
+    const rules=t.rules||DEFAULT_RULES;
+    const fixTeam=pshot.mode==="fix"?t.teams.find(x=>x.id===pshot.fixTeamId):null;
+    const oldRow=fixTeam?computeStandings(t).find(r=>r.team.id===fixTeam.id):null;
+    const newTot=pshot.entries.reduce((a,e)=>{
+      if(e.played===false||!(e.rank>0||e.kills>0))return a;
+      const x=playerShotEntryTotal(e,rules);
+      a.matches++;a.wins+=x.win?1:0;a.placePts+=x.placePts;a.kills+=x.kills;a.total+=x.total;return a;
+    },{matches:0,wins:0,placePts:0,kills:0,total:0});
+    body='<div class="card ps-step"><h3 style="margin-top:0">✅ রিভিউ করুন স্যার — দেখে নিশ্চিত করলেই সেভ</h3>'
+    +(pshot.msg?'<p class="meta">'+esc(pshot.msg)+"</p>":"")
+    +(pshot.verifyNote?'<div class="flagbox">'+pshot.verifyNote+"</div>":"")
+    +(pshot.mode==="build"
+      ?'<div class="f"><label class="lbl">টিমের নাম</label><input class="inp" id="ps-team-name" placeholder="টিমের নাম" value="'+esc(pshot.teamName)+'"></div>'
+      :"")
+    +(oldRow?'<div class="ps-vs"><div class="box"><span class="meta">আগের পয়েন্ট</span><br><b>'+oldRow.total+'</b><br><span class="meta">ম্যাচ '+oldRow.matches+" • জয় "+oldRow.wins+" • প্লেসমেন্ট "+oldRow.placePts+" • কিল "+oldRow.kills+'</span></div>'
+      +'<div style="font-size:22px">➡️</div>'
+      +'<div class="box new"><span class="meta">নতুন পয়েন্ট</span><br><b>'+newTot.total+'</b><br><span class="meta">ম্যাচ '+newTot.matches+" • জয় "+newTot.wins+" • প্লেসমেন্ট "+newTot.placePts+" • কিল "+newTot.kills+"</span></div></div>"
+      +'<p class="meta" style="text-align:center">শুধু <b>'+esc(dn(fixTeam))+'</b> টিম বদলাবে স্যার — বাকি সব টিম আগের মতোই থাকবে।</p>':"")
+    +pshot.entries.map((e,i)=>{
+      const x=playerShotEntryTotal(e,rules);
+      return '<div class="ps-rev" style="animation-delay:'+(i*80)+'ms"><h4>Match '+e.match+" • "+esc(e.map)
+      +(x.win?' <span class="chip gold">🏆 জয়</span>':"")
+      +' <span class="chip '+(e.confidence>=85?"gold":e.confidence>=60?"":"red")+'">নিশ্চয়তা '+(e.confidence||0)+"%</span></h4>"
+      +(e.img?'<div class="ps-scanwrap" style="margin-bottom:10px"><img class="scan-img" src="'+e.img+'" alt="Match '+e.match+' স্ক্রিনশট" style="width:100%;max-height:170px;object-fit:contain;display:block;background:#f8fafc"></div>':"")
+      +'<div class="ps-grid">'
+      +'<div class="f"><label class="lbl">ম্যাপ</label><select class="inp" id="ps-map-'+e.match+'">'
+      +MAPS.map(m=>'<option'+(m===e.map?" selected":"")+">"+m+"</option>").join("")+"</select></div>"
+      +'<div class="f"><label class="lbl">অবস্থান (#র‍্যাংক)</label><input class="inp ps-rank" id="ps-rank-'+e.match+'" data-match="'+e.match+'" type="number" min="0" max="12" value="'+(e.rank||"")+'" placeholder="যেমন: 9"></div>'
+      +'<div class="f"><label class="lbl">মোট কিল (K কলাম)</label><input class="inp ps-kill" id="ps-kill-'+e.match+'" data-match="'+e.match+'" type="number" min="0" value="'+(e.kills||0)+'"></div>'
+      +'<div class="f"><label class="lbl">পয়েন্ট</label><div class="meta" style="padding-top:10px">প্লেসমেন্ট <b id="ps-pp-'+e.match+'">'+x.placePts+'</b> + কিল <b id="ps-kp-'+e.match+'">'+x.killPts+'</b> = <span class="ps-total" id="ps-tot-'+e.match+'">'+x.total+"</span></div></div>"
+      +"</div>"
+      +(e.players.length?'<p class="meta">খেলোয়াড়: '+e.players.map(p=>esc(p.name)+" ("+(Number(p.kills)||0)+")").join(", ")+"</p>":"")
+      +(e.warnings.length?e.warnings.map(w=>'<p class="meta">⚠️ '+esc(w)+"</p>").join(""):"")
+      +'<label class="check"><input type="checkbox" id="ps-played-'+e.match+'"'+(e.played?" checked":"")+"> এই ম্যাচ খেলেছে</label>"
+      +"</div>";
+    }).join("")
+    +'<div class="flagbox">🏆 <b>মোট: '+newTot.total+' পয়েন্ট</b> — ম্যাচ '+newTot.matches+" • জয় "+newTot.wins+" • প্লেসমেন্ট "+newTot.placePts+" • কিল "+newTot.kills+" স্যার</div>"
+    +'<button class="btn primary" data-act="pshot-confirm" style="font-size:17px;padding:17px">'
+    +(pshot.mode==="fix"?"🔧 নিশ্চিত করুন — শুধু এই টিম ঠিক করুন স্যার":"✨ নিশ্চিত করুন — পয়েন্ট টেবিলে বসান স্যার")+"</button>"
+    +'<button class="btn ghost" data-act="pshot-back-team" style="margin-top:10px">← স্ক্রিনশট আবার দিন</button></div>';
+  }
+  else if(pshot.step==="done"&&t){
+    const rows=computeStandings(t);
+    const champ=rows.find(r=>r.champion);
+    body='<div class="card ps-step"><h3 style="margin-top:0">🎉 পয়েন্ট টেবিল আপডেট হয়েছে স্যার!</h3>'
+    +'<div class="okbox" style="text-align:center;font-size:15.5px">✅ <b>'+esc(pshot.lastTeam)+'</b> বসে গেছে বস'
+    +(champ?' • 👑 চ্যাম্পিয়ন: <b>'+esc(dn(champ.team))+"</b>":rows.length&&rows[0].total>0?' • 🥇 লিডার: <b>'+esc(dn(rows[0].team))+" — "+rows[0].total+" পয়েন্ট</b>":"")
+    +"</div>"
+    +pshotStandingsHTML(t)
+    +'<button class="btn primary" data-act="pshot-next-team" style="margin-top:14px;font-size:16px;padding:16px">➕ পরের টিমের স্ক্রিনশট দিন স্যার</button>'
+    +'<div class="row" style="margin-top:10px;flex-wrap:wrap">'
+    +'<button class="btn ghost" data-act="pshot-poster">🏆 ফাইনাল পোস্টার বানাই</button>'
+    +'<button class="btn ghost" data-act="pshot-fix">🔧 এক টিমের পয়েন্ট ঠিক করুন</button>'
+    +'<button class="btn ghost" data-act="nav" data-view="home">🏠 হোম</button></div></div>';
+  }
+  return '<div class="ps-hero"><span class="ps-spark">✨</span>'
+  +'<span class="eyebrow">MEX TANIM ESPORTS</span>'
+  +"<h2>🖼️ প্লেয়ারের স্ক্রিনশট দিয়ে পয়েন্ট টেবিল</h2>"
+  +"<p>ম্যাচের স্ক্রিনশট নিতে না পারলে প্লেয়ারদের থেকে স্ক্রিনশট নিয়ে এখানে আপলোড করুন স্যার, টিমের নামটা দিয়ে দিন — তাহলে অটোমেটিকলি পয়েন্ট টেবিল তৈরি হয়ে যাবে বস। এক টিম করে সিরিয়ালি দিন, প্রতিবার টেবিল আপডেট হবে। কোনো টিমের পয়েন্টে সমস্যা হলে শুধু ওই টিমের স্ক্রিনশট দিলেই ওই টিমের পয়েন্ট ঠিক হয়ে যাবে।</p></div>"
+  +body+footerHTML(true);
+}
 /* ================= Render ================= */
 function render(){
   const app=document.getElementById("app");
@@ -2646,6 +3120,7 @@ function render(){
   else if(ui.view==="generators")inner=generatorsHTML();
   else if(ui.view==="wallet")inner=walletHTML();
   else if(ui.view==="profile")inner=profileHTML();
+  else if(ui.view==="playershot")inner=playerShotHTML();
   else inner=homeHTML();
   app.innerHTML=shellHTML(inner);
   postRender();initReveal();
@@ -2803,6 +3278,18 @@ document.addEventListener("click",async e=>{
     case "magic-next-match":magicNextMatch();break;
     case "magic-finish-early":magicFinishEarly();break;
     case "magic-poster":{const t=magicTour();if(t){ui.tableTid=t.id;ui.currentTid=t.id}magic=null;renderMagic();ui.view="tables";render();window.scrollTo({top:0});break}
+    case "support-open":openModal(supportHTML());break;
+    case "pshot-open":closeModal();pshotOpen();break;
+    case "pshot-mode":pshotSyncSetup();pshot.mode=el.dataset.value;render();break;
+    case "pshot-format":pshotSyncSetup();pshot.format=el.dataset.value;render();break;
+    case "pshot-start":pshotStart();break;
+    case "pshot-scan":pshotScan();break;
+    case "pshot-confirm":pshotConfirm();break;
+    case "pshot-next-team":pshotNextTeam();break;
+    case "pshot-back":pshotSyncSetup();pshot.step="setup";render();window.scrollTo({top:0});break;
+    case "pshot-back-team":pshot.step="team";render();window.scrollTo({top:0});break;
+    case "pshot-fix":{const t=pshotTour();pshot.mode="fix";pshot.fixTeamId=t&&t.teams.length?t.teams[0].id:"";pshot.step="setup";render();window.scrollTo({top:0});break}
+    case "pshot-poster":{const t=pshotTour();if(t){ui.tableTid=t.id;ui.currentTid=t.id}ui.view="tables";render();window.scrollTo({top:0});break}
     case "close-modal":closeModal();break;
     case "confirm-yes":if(confirmCb)confirmCb();confirmCb=null;break;
     case "modal-bg":if(e.target===el)closeModal();break;
@@ -2834,6 +3321,13 @@ document.addEventListener("change",async e=>{
   else if(el.classList.contains("mg-team")&&magic){const row=(magic.rows||[]).find(r=>r.rank===Number(el.dataset.rank));if(row){
     if(el.value)(magic.rows||[]).forEach(r=>{if(r!==row&&r.teamId===el.value){r.teamId=null;r.unmatched=true;r.suggestedName=playerTeamName(r.players);toast("একই টিম দুইবার বসানো আটকানো হয়েছে স্যার — #"+r.rank+" এখন মেলেনি")}});
     row.teamId=el.value||null;row.unmatched=!el.value;const t=magicTour();magic.absent=t?t.teams.filter(team=>!(magic.rows||[]).some(r=>r.teamId===team.id)):[];renderMagic()}}
+  else if(el.classList.contains("ps-file")&&el.files[0]&&pshot){
+    pshotSyncSetup();
+    pshot.shots[Number(el.dataset.match)-1]=await fileToDataURL(el.files[0],1600);
+    render();
+  }
+  else if(el.id==="ps-tour"&&pshot){pshotSyncSetup();pshot.fixTeamId="";render()}
+  else if(el.id==="ps-fix-team"&&pshot){pshot.fixTeamId=el.value}
   else if(el.id==="table-bg-file"&&el.files[0]){ui.tableBg=await fileToDataURL(el.files[0],1080);render();toast("পটভূমি বসেছে স্যার")}
   else if(el.id==="gen-bg-file"&&el.files[0]){ui.genBg=await fileToDataURL(el.files[0],1080);render();toast("পটভূমি বসেছে স্যার")}
   else if(el.id==="pf-avatar"&&el.files[0]){me().avatar=await fileToDataURL(el.files[0],256);saveDB();render();toast("অ্যাভাটার আপডেট হয়েছে স্যার")}
@@ -2852,6 +3346,13 @@ document.addEventListener("input",e=>{
   else if(e.target.classList.contains("rv-kill")){const t=calcTour();const rules=(t&&t.rules)||DEFAULT_RULES;const row=(ui.scanRows||[]).find(r=>r.rank===Number(e.target.dataset.rank));if(row){row.kills=Math.max(0,Number(e.target.value)||0);row.killPts=row.kills*(Number(rules.kill)||0);row.total=row.placePts+row.killPts;const cell=document.getElementById("rv-total-"+row.rank);if(cell)cell.textContent=row.total}}
   else if(e.target.classList.contains("mg-kill")&&magic){const t=magicTour();const rules=(t&&t.rules)||DEFAULT_RULES;const row=(magic.rows||[]).find(r=>r.rank===Number(e.target.dataset.rank));if(row){row.kills=Math.max(0,Number(e.target.value)||0);row.killPts=row.kills*(Number(rules.kill)||0);row.total=row.placePts+row.killPts;const cell=document.getElementById("mg-total-"+row.rank);if(cell)cell.textContent=row.total}}
   else if(e.target.classList.contains("mg-rename")&&magic){const t=magicTour();const team=t&&t.teams.find(x=>x.id===e.target.dataset.teamid);if(team&&e.target.value.trim()){team.name=e.target.value.trim();team.autoNamed=false;saveDB()}}
+  else if((e.target.classList.contains("ps-rank")||e.target.classList.contains("ps-kill"))&&pshot&&pshot.entries){
+    const t=pshotTour();const rules=(t&&t.rules)||DEFAULT_RULES;
+    const entry=pshot.entries.find(x=>x.match===Number(e.target.dataset.match));
+    if(entry){pshotSyncReview();const x=playerShotEntryTotal(entry,rules);
+      const set=(id,v)=>{const n=document.getElementById(id);if(n)n.textContent=v};
+      set("ps-pp-"+entry.match,x.placePts);set("ps-kp-"+entry.match,x.killPts);set("ps-tot-"+entry.match,x.total)}
+  }
   else if(e.target.id==="custom-footer"){ui.customFooter=e.target.value}
   else if(e.target.classList.contains("rv-newteam")){const row=(ui.scanRows||[]).find(r=>r.rank===Number(e.target.dataset.rank));if(row)row.suggestedName=e.target.value}
   else if(e.target.classList.contains("rv-rename")){const t=calcTour();const team=t&&t.teams.find(x=>x.id===e.target.dataset.teamid);if(team&&e.target.value.trim()){team.name=e.target.value.trim();team.autoNamed=false;saveDB()}}
