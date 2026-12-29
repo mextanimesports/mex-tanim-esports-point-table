@@ -140,6 +140,12 @@ canvas.poster{width:100%;height:auto;border-radius:16px;border:1.5px solid var(-
 .info-pill b{color:#051f20;text-align:right;overflow-wrap:anywhere}
 .info-pill.note{justify-content:flex-start;background:#163832;border-color:#235347;color:#daf1de;font-weight:700}
 .info-pill.note b{color:#daf1de;text-align:left}
+.serial-pills{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.serial-pills span{flex:1 1 auto;text-align:center;padding:7px 8px;border-radius:999px;background:#eef9ef;border:1px solid #8eb69b;color:#235347;font-family:'UnBanglaGuide',"Hind Siliguri",sans-serif;font-weight:800;font-size:12.5px;white-space:nowrap}
+.serial-pills span.on{background:linear-gradient(120deg,#051f20,#235347);color:#daf1de;border-color:#051f20;box-shadow:0 6px 16px rgba(5,31,32,.28)}
+.serial-pills span.done{background:#daf1de;color:#0b2b26}
+.magic-step h3,.calc-step .step-head b,.fxup-match b,.info-pill b,.serial-pills span{font-family:'UnBanglaGuide',"Hind Siliguri",sans-serif}
+mark,.main-hl{background:linear-gradient(120deg,#daf1de,#8eb69b);color:#051f20;border-radius:8px;padding:0 6px;font-weight:800}
 .chip.red{border-color:#ef444488;color:#fca5a5}
 .flagbox{border:1.5px solid #ef444488;background:#ef44441a;border-radius:14px;padding:12px 14px;margin:12px 0;line-height:1.55;font-size:13.5px}
 .okbox{border:1.5px solid #22c55e88;background:#22c55e14;border-radius:14px;padding:12px 14px;margin:12px 0;line-height:1.55;font-size:13.5px}
@@ -2230,7 +2236,7 @@ function shellHTML(inner){
 }
 const PROMOS=[
  {t:"🏆 পয়েন্ট টেবিল পোস্টার তৈরি",p:"ম্যাচের স্কোর বসান, স্ট্যান্ডিং পোস্টার ডাউনলোড করে গ্রুপে শেয়ার করুন।",bg:"linear-gradient(120deg,#66af44,#2f6b16)"},
- {t:"📸 এআই স্ক্যান স্কোরকার্ড",p:"প্রতি ম্যাচে ২টি রেজাল্ট স্ক্রিনশট আপলোড করুন — টিম তালিকা যাচাই করে প্লেসমেন্ট ও কিল বসবে, রিভিউ করে সেভ করুন।",bg:"linear-gradient(120deg,#4c8c2f,#66af44)"},
+ {t:"📸 এআই স্ক্যান স্কোরকার্ড",p:"প্রতি ম্যাচে ২ স্ক্রিনশট দিন — টেবিল অটো।",bg:"linear-gradient(120deg,#4c8c2f,#66af44)"},
  {t:"👑 ওয়ারহেডস &amp; ফ্র্যাগারস",p:"টপ ফ্র্যাগার পোস্টার, স্লট তালিকা আর সার্টিফিকেট — সব জেনারেটর এক জায়গায়।",bg:"linear-gradient(120deg,#2f6b16,#b45309)"},
  {t:"💳 ওয়ালেট ও প্রিমিয়াম",p:"ব্যালেন্স যোগ করে প্রিমিয়াম পোস্টার আনলক করুন — ফুটার ছাড়া পরিষ্কার ডিজাইন।",bg:"linear-gradient(120deg,#065f46,#4c8c2f)"}
 ];
@@ -2325,7 +2331,7 @@ function landingHTML(signedIn){
   +feat("💳","ওয়ালেট","ব্যালেন্স ও প্রিমিয়াম প্ল্যান — মালিকের অনুমোদনে ব্যালেন্স যোগ হয়।")
   +feat("🎙️","ভয়েস গাইড","এআই বাংলায় বলে বলে চেয়ে নেয়, মাইকে নাম-তালিকাও বলা যায়।")
   +feat("🖼️","প্লেয়ারের স্ক্রিনশট","হোস্ট ম্যাচের স্ক্রিনশট নিতে ভুললে প্রতি টিমের নিজের স্ক্রিনশট + টিমের নাম দিলেই অটো পয়েন্ট টেবিল; এক টিমের পয়েন্ট ভুল হলে শুধু ওই টিম ঠিক করা যায়।")
-   +feat("🧠","অটো অল প্রবলেম ফিক্সার","অটোমেটিক যেকোনো সমস্যা এআই-এর মাধ্যমে সমাধান হবে — গ্লাস ব্রেইন পপআপে পয়েন্ট টেবিল, টুর্নামেন্টের নিয়ম আর সব সমস্যার উত্তর, ধাপে ধাপে বাটনসহ।")
+   +feat("🧠","অটো অল প্রবলেম ফিক্সার","যেকোনো সমস্যার অটো সমাধান, ধাপে ধাপে।")
   +feat("💾","ব্যাকআপ","সব তথ্য রপ্তানি/আমদানি — অন্য ফোনেও নেওয়া যায় স্যার।")
   +"</div></section>"
   +'<section class="lp-sec lp-rev">'+head("ফরম্যাট","তৈরি ফরম্যাট","ফরম্যাট বেছে নিলেই ম্যাচ সংখ্যা ও ম্যাপ নিজে সাজিয়ে নেয়।")
@@ -2363,7 +2369,7 @@ function landingHTML(signedIn){
   +["এআই ম্যাজিক গাইডেড ফ্লো","প্রতি ম্যাচে ২ স্ক্রিনশট স্ক্যান","টিম তালিকা যাচাই","নিজে ভুল সংশোধন ও রিভিউ","Champion Rush ৬ ম্যাচ","Scrim ৩ ম্যাচ","স্ট্যান্ডিং পোস্টার ডাউনলোড/শেয়ার","ওয়ারহেডস ও ফ্র্যাগারস পোস্টার","টিম, স্লট ও সার্টিফিকেট পোস্টার","CSV রপ্তানি","প্লেয়ারের স্ক্রিনশট দিয়ে পয়েন্ট টেবিল","এক টিমের পয়েন্ট ঠিক করা","ওয়ালেট ও প্রিমিয়াম প্ল্যান","অটো অল প্রবলেম ফিক্সার (গ্লাস ব্রেইন এআই)","ব্যাকআপ রপ্তানি/আমদানি"]
     .map(x=>"<li>"+x+"</li>").join("")
   +"</ul></div></section>"
-  +'<section class="lp-sec lp-rev">'+head("এআই ব্রেইন","অটো অল প্রবলেম ফিক্সার","অটোমেটিক যেকোনো সমস্যা এআই-এর মাধ্যমে সমাধান হবে স্যার।")
+  +'<section class="lp-sec lp-rev">'+head("এআই ব্রেইন","অটো অল প্রবলেম ফিক্সার","যেকোনো সমস্যার অটো সমাধান স্যার।")
   +'<div class="lp-card"><div class="fixer-mini">'+fixerBrainSVG()+'<span><b style="font-size:17px">সব সমস্যার সমাধান এক জায়গায়</b><p style="color:#475569;margin:6px 0 0;line-height:1.65">সমস্যা লিখুন বা বলুন — ধাপে ধাপে সমাধান + বাটন।</p></span></div>'
   +'<button class="btn primary" data-act="fixer-open" style="margin-top:16px">🧠 অটো অল প্রবলেম ফিক্সার খুলুন</button></div></section>'
   +'<section class="lp-sec lp-rev"><div class="lp-cta"><span class="eyebrow">শুরু করুন স্যার</span>'
@@ -2416,7 +2422,7 @@ function tourFormHTML(t){
   tourLogoDraft=t?t.logo:null;
   if(!t){
     return "<h3>টুর্নামেন্ট তৈরি করুন</h3><p class=\"mut\">টুর্নামেন্টের তথ্য দিন স্যার।</p>"
-    +'<div class="f"><label class="lbl">টুর্নামেন্টের নাম *</label><input class="inp" id="tf-name" placeholder="যেমন: Daily Champion Rush"></div>'
+    +'<div class="f"><label class="lbl">টুর্নামেন্টের নাম *</label><input class="inp" id="tf-name" placeholder="যেমন: রাত ১০টার ম্যাচ"></div>'
     +'<div class="f"><label class="lbl">গেম</label><div class="seg"><button type="button" class="on" disabled style="opacity:1;cursor:default">Free Fire</button></div></div>'
     +'<div class="f"><label class="lbl">Scrim / আয়োজকের নাম</label><input class="inp" id="tf-org" placeholder="MEX Tanim Esports"></div>'
     +'<div class="f"><label class="lbl">টুর্নামেন্টের লোগো (ঐচ্ছিক)</label><label class="filebtn">🖼️ লোগো আপলোড<input type="file" accept="image/*" class="hidden" id="tf-logo"></label> <span class="meta" id="tf-logo-name"></span></div>'
@@ -2478,7 +2484,7 @@ function setupCalcHTML(){
     :'<p class="meta">পয়েন্ট পদ্ধতি: <b>Garena/Free Fire Esports</b> — ১২/৯/৮/৭/৬/৫/৪/৩/২/১/০/০, ১ কিল = ১ পয়েন্ট। পয়েন্টের নিয়ম থেকে সম্পাদনা করা যাবে।</p>')
   +'<div class="f"><label class="lbl">এন্ট্রির ধরন</label><div class="seg">'
   +[["scan","📸 এআই স্ক্যান (২ স্ক্রিনশট)"],["manual","✍️ ম্যানুয়াল"]].map(x=>'<button data-act="setup-seg" data-field="mode" data-value="'+x[0]+'" class="'+(st.mode===x[0]?"on":"")+'">'+x[1]+"</button>").join("")+"</div></div>"
-  +'<button class="btn ghost" data-act="open-teams" data-id="'+st.tid+'" style="margin-bottom:10px">👥 Team List / টিম ('+((tourById(st.tid)||{teams:[]}).teams.length)+'/12)</button>'
+  +'<button class="btn ghost" data-act="open-teams" data-id="'+st.tid+'" style="margin-bottom:10px">👥 টিম লিস্ট / টিম ('+((tourById(st.tid)||{teams:[]}).teams.length)+'/12)</button>'
   +'<button class="btn primary" data-act="setup-continue">চালিয়ে যান →</button>';
 }
 function syncSetup(){
@@ -2510,7 +2516,7 @@ function openTeams(tid){
   +'<button class="iconbtn" data-act="remove-team" data-tid="'+t.id+'" data-id="'+team.id+'">🗑️</button></div></div>').join("");
   openModal("<h3>👥 টিমের তথ্য — "+esc(t.name)+'</h3><p class="mut">'+t.teams.length+'/১২ স্লট ভরা। টিম তালিকা পেস্ট করলে স্ক্রিনশট যাচাই অটো হবে স্যার।</p>'
   +'<div class="f"><label class="lbl">📋 টিম তালিকা পেস্ট করুন</label>'
-  +'<textarea class="inp" id="team-list-text" rows="7" placeholder=".1. TEAM :- Team Name&#10;1ST PLAYER :- Player IGN&#10;2ND PLAYER :- Player IGN&#10;.2. TEAM :- Team Name&#10;1ST PLAYER :- Player IGN&#10;2ND PLAYER :-"></textarea>'
+  +'<textarea class="inp" id="team-list-text" rows="7" placeholder="১. টিমের নাম&#10;প্রথম খেলোয়াড়&#10;দ্বিতীয় খেলোয়াড়&#10;২. টিমের নাম&#10;প্রথম খেলোয়াড়&#10;দ্বিতীয় খেলোয়াড়"></textarea>'
   +'<p class="meta">প্রতি টিমের ২ খেলোয়াড়ের ইন-গেম নাম দিন। টিমের নাম বা ২য় খেলোয়াড় খালি থাকলেও চলবে। আমদানি করলে আগের টিমের লোগো স্লট অনুযায়ী থেকে যাবে।</p>'
   +'<button class="btn primary" data-act="import-team-list" data-tid="'+t.id+'">⬇ টিম তালিকা আমদানি</button></div>'
   +(rows||'<div class="empty"><span class="big">👥</span>এখনো টিম নেই স্যার।</div>')
@@ -2650,7 +2656,7 @@ function saveMatch(next){
   const leader=computeStandings(t)[0];
   const serialMsg=leader&&leader.total>0?" পয়েন্ট টেবিল আপডেট: "+dn(leader.team)+" "+leader.total+" পয়েন্ট (জয় "+leader.wins+") — পোস্টারও আপডেট হবে স্যার।":"";
   if(next){ui.calcMatch=Math.max(...t.matches.map(m=>m.number))+1;ui.scanShots=[null,null];ui.scanRows=null;ui.scanAbsent=[];ui.scanCorrections=[];ui.scanWarnings=[];ui.scanMsg="";render();toast("ম্যাচ সেভ হয়েছে — এখন ম্যাচ "+ui.calcMatch+" স্যার।"+serialMsg)}
-  else{render();toast("Match "+ui.calcMatch+" সেভ হয়েছে স্যার ✅"+serialMsg)}
+  else{render();toast("ম্যাচ "+ui.calcMatch+" সেভ হয়েছে স্যার ✅"+serialMsg)}
 }
 function rulesHTML(t){
   const r=t.rules;
@@ -2711,7 +2717,7 @@ function scanHTML(t){
     +"</div>";
   return '<div class="scan-box"><h3 style="margin-top:0">📸 স্ক্রিনশট — ম্যাচ '+ui.calcMatch+' ('+esc(ui.calcMap)+')</h3>'
   +'<p class="mut">২টি স্ক্রিনশট দিন · অটো যাচাই হবে</p>'
-  +(t.teams.length?"":'<div class="flagbox">💡 <b>টিম তালিকা</b> না থাকলেও সমস্যা নেই স্যার — স্ক্রিনশটের খেলোয়াড়ের নাম দিয়েই টিম অটো তৈরি হয়ে পয়েন্ট টেবিল হবে, পরে আসল নামে বদলানো যাবে। চাইলে আগে টিম তালিকা বসাতে পারেন: <button class="btn primary small" data-act="open-teams" data-id="'+t.id+'">👥 Team List</button></div>')
+  +(t.teams.length?"":'<div class="flagbox">💡 <b>টিম লিস্ট</b> না থাকলেও চলবে স্যার — খেলোয়াড়ের নামে টিম অটো হবে। <button class="btn primary small" data-act="open-teams" data-id="'+t.id+'">👥 টিম লিস্ট</button></div>')
   +'<div class="grid two">'+slot(0)+slot(1)+"</div>"
   +(ui.scanMsg?'<p class="mut">'+esc(ui.scanMsg)+"</p>":"")
   +(ui.scanBusy?glassLoadHTML("স্ক্যান হচ্ছে স্যার","scan-bar","একটু অপেক্ষা করুন বস",15):"")
@@ -3026,7 +3032,7 @@ function gateMode(mode,proceed){
   if(modeUnlocked(mode)){proceed();return}
   const price=db.owner.prices[mode];
   const u=me();
-  openModal("<h3>👑 "+(mode==="premium"?"প্রিমিয়াম":"কাস্টম")+' পোস্টার</h3><p class="mut">এই পোস্টার আনলক করতে সাবস্ক্রিপশন অথবা ওয়ালেট ব্যালেন্স লাগবে স্যার। আসল টাকা এখানে কাটা হয় না — ব্যালেন্স আগে থেকে যোগ করে মালিক অনুমোদন করলেই খরচ হবে।</p>'
+  openModal("<h3>👑 "+(mode==="premium"?"প্রিমিয়াম":"কাস্টম")+' পোস্টার</h3><p class="mut">আনলক করতে <mark>সাবস্ক্রিপশন বা ব্যালেন্স</mark> লাগবে স্যার।</p>'
   +'<div class="kv"><span>আপনার ব্যালেন্স</span><b>৳'+(Number(u.balance)||0)+"</b></div>"
   +'<div class="kv"><span>প্রতি ডাউনলোডের দাম</span><b>'+(price==null?"মালিক দাম বসাননি":"৳"+price)+"</b></div>"
   +'<div class="row" style="margin-top:16px;flex-wrap:wrap"><button class="btn ghost" data-act="close-modal">বাতিল</button>'
@@ -3112,7 +3118,7 @@ function walletHTML(){
   +'<div class="banner wallet-balance"><p style="margin:0">বর্তমান ব্যালেন্স</p><div class="big-balance">৳'+(Number(u.balance)||0)+'</div><span class="chip '+(planActive(u)?"gold":"")+'">'+(planActive(u)?"👑 প্রিমিয়াম প্ল্যান চালু":"ফ্রি প্ল্যান")+"</span>"
   +(planActive(u)&&u.planUntil?'<span class="chip">মেয়াদ: '+fmtDate(u.planUntil)+"</span>":"")+"</div>"
   +'<div class="card wallet-card add-balance"><h3 style="margin-top:0">➕ ব্যালেন্স যোগ করুন</h3>'
-  +'<p class="mut">পেমেন্ট করে পাঠানোর নম্বর আর লেনদেনের আইডি দিন। মালিক অনুমোদন করলে ব্যালেন্স যোগ হবে — এখানে আসল টাকা অটো কাটা/জমা হয় না স্যার।</p>'
+  +'<p class="mut">নম্বর ও লেনদেনের আইডি দিন স্যার। অনুমোদন হলেই ব্যালেন্স যোগ হবে।</p>'
   +'<label class="lbl">পরিমাণ (৳)</label><div class="amt-chips">'+[50,100,200,500].map(a=>'<button data-act="amt-chip" data-amt="'+a+'" class="'+(walletAmt===a?"on":"")+'">৳'+a+"</button>").join("")+"</div>"
   +'<div class="f" style="margin-top:12px"><label class="lbl">নিজের পরিমাণ</label><input class="inp" id="w-amt" type="number" min="1" value="'+walletAmt+'"></div>'
   +'<div class="f"><label class="lbl">পেমেন্টের মাধ্যম</label><div class="seg">'+["bKash","Nagad","Rocket"].map(m=>'<button data-act="wallet-method" data-m="'+m+'" class="'+(walletMethod===m?"on":"")+'">'+m+"</button>").join("")+"</div></div>"
@@ -3131,7 +3137,7 @@ function walletHTML(){
 }
 function ownerHTML(){
   if(!db.owner.pinHash){
-    return "<h3>🔐 মালিকের সেটআপ</h3><p class=\"mut\">প্রথমবার মালিকের PIN বসান স্যার। এই PIN দিয়ে অপেক্ষমাণ ব্যালেন্স অনুমোদন আর দাম বসবে। PIN কারো সাথে শেয়ার করবেন না।</p>"
+    return "<h3>🔐 মালিকের সেটআপ</h3><p class=\"mut\">মালিকের PIN বসান স্যার। PIN কাউকে দেবেন না।</p>"
     +'<div class="f"><label class="lbl">নতুন মালিকের PIN (৪–৮ সংখ্যা)</label><input class="inp" id="owner-pin" type="password" inputmode="numeric" placeholder="••••"></div>'
     +'<div class="f"><label class="lbl">PIN আবার দিন</label><input class="inp" id="owner-pin2" type="password" inputmode="numeric" placeholder="••••"></div>'
     +'<div class="row"><button class="btn ghost" data-act="close-modal">বাতিল</button><button class="btn primary" data-act="owner-set-pin">PIN বসান</button></div>';
@@ -3178,7 +3184,7 @@ async function downloadApp(){
   if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice;if(r&&r.outcome==="accepted"){toast("অ্যাপ ইনস্টল হচ্ছে স্যার 🎉");deferredInstall=null;return}}
   const html="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
   downloadBlob(new Blob([html],{type:"text/html"}),"mex-tanim-esports-point-table.html");
-  infoBox("📱 অ্যাপ ইনস্টল","<p>আলাদা অ্যাপ ফাইল ডাউনলোড হয়েছে স্যার — ফাইলটি ফোনে খুললেই ওয়েবসাইট চলবে, ইন্টারনেট ছাড়াও (এআই স্ক্যান ছাড়া)।</p><p><b>হোম স্ক্রিনে অ্যাপ বানাতে:</b> ব্রাউজার মেনু (⋮) → <b>হোম স্ক্রিনে যোগ করুন / অ্যাপ ইনস্টল করুন</b> চাপ দিন। প্রকাশিত লিংক থেকে খুললে ইনস্টলের অপশন সহজে আসবে।</p>");
+  infoBox("📱 অ্যাপ ইনস্টল",'<div class="info-pills"><div class="info-pill note"><b>ফাইলটি ফোনে খুললেই চলবে স্যার</b></div><div class="info-pill"><span>হোম স্ক্রিন</span><b>মেনু (⋮) → হোম স্ক্রিনে যোগ করুন</b></div></div>');
 }
 /* ================= AI Guided Magic Flow =================
    AI nije serially team list + proti match-er 2 screenshot cheye ney,
@@ -3204,7 +3210,7 @@ function magicRotation(){return magic&&magic.format==="cr"
   :["Bermuda","Purgatory","Kalahari"]}
 function magicMapFor(match){const r=magicRotation();return r[(Math.max(1,match)-1)%r.length]}
 function magicIsFinal(){return !!magic&&(magic.finished||magic.match>=magicTotal())}
-function magicProgress(){return "Match "+Math.min(magic.match,magicTotal())+"/"+magicTotal()+(magic.match>magicTotal()?" (extra)":"")}
+function magicProgress(){return "ম্যাচ "+Math.min(magic.match,magicTotal())+"/"+magicTotal()+(magic.match>magicTotal()?" (অতিরিক্ত)":"")}
 function magicSpeak(text){
   if(!magic||!magic.voice||!("speechSynthesis" in window))return;
   try{speechSynthesis.cancel();
@@ -3253,7 +3259,10 @@ function magicDots(){
   const steps=["setup","teamlist","shot1","shot2","review","table"];
   const cur=magic.step==="scanning"?"shot2":magic.step;
   const idx=Math.max(0,steps.indexOf(cur));
+  const serial=["১ নাম","২ টিম লিস্ট","৩ স্ক্রিনশট","৪ ডিজাইন","৫ ফাইনাল"];
+  const curSerial=magic.step==="setup"?0:magic.step==="teamlist"?1:magic.step==="table"?(magicIsFinal()?4:3):2;
   return '<div class="row between" style="margin-top:12px"><span class="chip gold">'+(magic.format==="cr"?"👑 Champion Rush":"🏟️ Scrim")+'</span><span class="chip">'+magicProgress()+'</span></div>'
+  +'<div class="serial-pills">'+serial.map((x,i)=>'<span class="'+(i===curSerial?"on":i<curSerial?"done":"")+'">'+x+'</span>').join("")+'</div>'
   +'<div class="magic-dots">'+steps.map((s,i)=>'<i class="'+(i<=idx?"on":"")+'"></i>').join("")+"</div>";
 }
 function magicStepHTML(){
@@ -3261,31 +3270,31 @@ function magicStepHTML(){
   if(m.step==="setup"){
     const tours=myTournaments();
     return '<div class="magic-step card">'
-    +'<div class="f"><label class="lbl">১️⃣ আগে ফরম্যাট নির্বাচন করুন স্যার</label><div class="seg">'
+    +'<div class="f"><label class="lbl">১️⃣ <mark>টুর্নামেন্টের নাম</mark> ও ফরম্যাট</label><div class="seg">'
     +[["cr","👑 Champion Rush"],["normal","🏟️ Scrim"]].map(x=>'<button data-act="magic-format" data-value="'+x[0]+'" class="'+(m.format===x[0]?"on":"")+'">'+x[1]+"</button>").join("")
     +"</div>"
     +'<p class="meta">'+(m.format==="cr"
-      ?"👑 <b>Champion Rush = 6 match</b> স্যার — ম্যাপ B/P/K/N/S/R (Bermuda, Purgatory, Kalahari, NeXTerra, Solara, Alpine), CR চালু <b>60 পয়েন্ট</b>. 60 par kore porer match-e Booyah nile champion; 6 map shesh hole overall point-e winner."
+      ?"👑 <b>Champion Rush = ৬ ম্যাচ</b> স্যার — ৬০ পয়েন্ট পার করে পরের ম্যাচে Booyah নিলেই চ্যাম্পিয়ন।"
       :"🏟️ <b>Scrim = ৩ ম্যাচ</b> স্যার — Bermuda, Purgatory, Kalahari। ৩ ম্যাচ শেষে ফাইনাল পয়েন্ট টেবিল ও পোস্টার।")
-    +"<br>আমি নিজেই ম্যাচ ১/"+magicTotal()+" থেকে ম্যাচ "+magicTotal()+"/"+magicTotal()+" পর্যন্ত ধারাবাহিকভাবে স্ক্রিনশট চেয়ে নেব বস।</p></div>"
-    +'<div class="f"><label class="lbl">2️⃣ Tournament</label><select class="inp" id="mg-tour">'
+    +"</p></div>"
+    +'<div class="f"><label class="lbl">২️⃣ টুর্নামেন্ট বাছুন</label><select class="inp" id="mg-tour">'
     +'<option value="">✨ নতুন টুর্নামেন্ট বানাই</option>'
     +tours.map(x=>'<option value="'+x.id+'"'+(x.id===m.tid?" selected":"")+">"+esc(x.name)+" ("+x.matches.length+" ম্যাচ)</option>").join("")
     +"</select></div>"
-    +(m.tid?"":'<div class="f"><label class="lbl">টুর্নামেন্টের নাম</label><div class="row"><input class="inp" id="mg-name" placeholder="যেমন: Daily Champion Rush" value="'+esc(m.name)+'"><button class="iconbtn" data-act="magic-mic" data-target="mg-name" title="ভয়েসে বলুন">🎤</button></div></div>')
+    +(m.tid?"":'<div class="f"><label class="lbl">টুর্নামেন্টের নাম</label><div class="row"><input class="inp" id="mg-name" placeholder="যেমন: রাত ১০টার ম্যাচ" value="'+esc(m.name)+'"><button class="iconbtn" data-act="magic-mic" data-target="mg-name" title="ভয়েসে বলুন">🎤</button></div></div>')
     +'<div class="grid two"><div class="f"><label class="lbl">ম্যাচ নম্বর ('+magicProgress()+')</label><input class="inp" id="mg-match" type="number" min="1" value="'+m.match+'"></div>'
     +'<div class="f"><label class="lbl">ম্যাপ</label><select class="inp" id="mg-map">'
     +MAPS.map(x=>'<option'+(x===m.map?" selected":"")+">"+x+"</option>").join("")+"</select></div></div>"
-    +'<p class="meta">Point system: Garena/Free Fire Esports — 12/9/8/7/6/5/4/3/2/1/0/0, 1 kill = 1 point.</p>'
+    +'<p class="meta">পয়েন্ট: অবস্থান ১২/৯/৮/৭/৬/৫/৪/৩/২/১/০/০ · <mark>১ কিল = ১ পয়েন্ট</mark></p>'
     +'<button class="btn primary" data-act="magic-setup-next">শুরু করি স্যার ✨</button></div>';
   }
   if(m.step==="teamlist"){
     return '<div class="magic-step card">'
     +(t&&t.teams.length?'<div class="okbox">👥 <b>'+esc(t.name)+'</b>-এ এখন '+t.teams.length+' টিম আছে স্যার। নতুন তালিকা পেস্ট করলে আপডেট হবে, না হলে এড়িয়ে যান চাপ দিন।</div>':"")
     +'<div class="f"><label class="lbl">📋 টিম তালিকা পেস্ট করুন</label>'
-    +'<textarea class="inp" id="mg-teamlist" rows="8" placeholder=".1. TEAM :- Team Name&#10;1ST PLAYER :- Player IGN&#10;2ND PLAYER :- Player IGN&#10;.2. TEAM :- Team Name&#10;1ST PLAYER :- Player IGN&#10;2ND PLAYER :-"></textarea>'
-    +'<p class="meta">প্রতি টিমের ২ খেলোয়াড়ের ইন-গেম নাম দিন স্যার। টিমের নাম বা ২য় খেলোয়াড় খালি থাকলেও চলবে। স্ক্রিনশটে ওই নাম খুঁজেই আমি টিম যাচাই করব।</p></div>'
-    +'<div class="row"><button class="btn ghost" data-act="magic-team-skip">এড়িয়ে যান — List Nai</button>'
+    +'<textarea class="inp" id="mg-teamlist" rows="8" placeholder="১. টিমের নাম&#10;প্রথম খেলোয়াড়&#10;দ্বিতীয় খেলোয়াড়&#10;২. টিমের নাম&#10;প্রথম খেলোয়াড়&#10;দ্বিতীয় খেলোয়াড়"></textarea>'
+    +'<p class="meta">প্রতি টিমে <mark>২ খেলোয়াড়ের নাম</mark> দিন স্যার।</p></div>'
+    +'<div class="row"><button class="btn ghost" data-act="magic-team-skip">এড়িয়ে যান — লিস্ট নেই</button>'
     +'<button class="iconbtn" data-act="magic-mic" data-target="mg-teamlist" title="ভয়েসে বলুন">🎤</button>'
     +'<button class="btn primary" data-act="magic-team-next">টিম লিস্ট তৈরি ✓</button></div></div>';
   }
@@ -3307,7 +3316,7 @@ function magicStepHTML(){
     +'<div class="grid two">'
     +m.shots.map((s,i)=>'<div class="magic-scanbox"><img src="'+s+'" alt="স্ক্রিনশট '+(i+1)+'"><div class="magic-laser"></div></div>').join("")
     +'</div>'+glassLoadHTML("এআই স্ক্যান হচ্ছে","magic-bar",null,18)
-    +'<p class="meta" id="magic-scan-msg">2 স্ক্রিনশট মিলিয়ে র‍্যাংক ১–১২ সাজাচ্ছি, টিম তালিকা যাচাই করছি, ভুল থাকলে নিজেই ঠিক করছি স্যার ✨</p></div>';
+    +'<p class="meta" id="magic-scan-msg">২ স্ক্রিনশট মিলিয়ে <mark>র‍্যাংক ১–১২</mark> সাজাচ্ছি স্যার ✨</p></div>';
   }
   if(m.step==="review"){
     const rows=m.rows||[];
@@ -3334,7 +3343,7 @@ function magicStepHTML(){
     }).join("")+"</table></div>"
     +(m.absent.length?'<div class="flagbox">⚠️ <b>এই ম্যাচে পাওয়া যায়নি:</b> '+m.absent.map(team=>esc(dn(team))).join(", ")+"<br>এরা এই ম্যাচে পয়েন্ট পাবে না স্যার।</div>":"")
     +(()=>{const iss=reviewIssueInfo(rows,m.absent);return iss&&t?pshotFixBannerHTML(t.id,iss.teamId,iss.reason):""})()
-    +'<button class="btn primary" data-act="magic-review-confirm" style="margin-top:12px">✨ Confirm — পয়েন্ট টেবিল Banaw</button>'
+    +'<button class="btn primary" data-act="magic-review-confirm" style="margin-top:12px">✨ নিশ্চিত করুন — পয়েন্ট টেবিল বানান</button>'
     +'<button class="btn ghost" data-act="magic-rescan" style="margin-top:10px">↺ স্ক্রিনশট আবার দিন</button>'
     +(t?'<div style="margin-top:12px">'+manualBtnHTML(t.id)+'</div>':"")+'</div>';
   }
@@ -3344,23 +3353,23 @@ function magicStepHTML(){
     const final=magicIsFinal();
     return '<div class="magic-step card"><h3 style="margin-top:0">'+(final?"👑 ফাইনাল স্ট্যান্ডিং — ":"🏆 পয়েন্ট টেবিল — ")+esc(t.name)+'</h3>'
     +(final?'<div class="okbox" style="text-align:center;font-size:16px">🎉 <b>'+magicFormatName()+" শেষ স্যার!</b> "+(champ?"👑 চ্যাম্পিয়ন: <b>"+esc(dn(champ.team))+"</b>":rows.length?"🥇 বিজয়ী: <b>"+esc(dn(rows[0].team))+" — "+rows[0].total+" পয়েন্ট</b>":"")+" 🎉</div>":"")
-    +'<p class="meta">'+magicProgress()+" ("+esc(m.map)+") porjonto • "+t.matches.length+" match save"
-    +(champ?' • <b style="color:var(--gold)">👑 Champion: '+esc(dn(champ.team))+"</b>":"")+"</p>"
+    +'<p class="meta">'+magicProgress()+" ("+esc(m.map)+") পর্যন্ত • "+t.matches.length+" ম্যাচ সেভ"
+    +(champ?' • <b style="color:var(--gold)">👑 চ্যাম্পিয়ন: '+esc(dn(champ.team))+"</b>":"")+"</p>"
     +'<div class="tbl-scroll"><table class="data-tbl standings-tbl magic-table"><tr><th>র‍্যাংক</th><th class="l">টিম</th><th>ম্যাচ</th><th>জয়</th><th>প্লেসমেন্ট</th><th>কিল</th><th>মোট</th></tr>'
     +rows.map((r,i)=>'<tr class="magic-row'+(r.crEligible||r.champion?" cr-row":"")+'" style="animation-delay:'+(i*110)+'ms">'
       +"<td>"+(r.rank===1?"🥇":r.rank===2?"🥈":r.rank===3?"🥉":r.rank)+"</td>"
       +'<td class="l"><b>'+esc(dn(r.team))+"</b>"
-      +(r.champion?' <span class="chip gold">👑 Champion</span>':r.crEligible?' <span class="chip gold">🔥 CR ✓</span>':"")
+      +(r.champion?' <span class="chip gold">👑 চ্যাম্পিয়ন</span>':r.crEligible?' <span class="chip gold">🔥 CR ✓</span>':"")
       +(r.wins?' <span class="chip gold">🏆×'+r.wins+"</span>":"")
       +teamFixBtnHTML(t.id,r.team.id)
       +"</td><td>"+r.matches+"</td><td>"+r.wins+"</td><td>"+r.placePts+"</td><td>"+r.kills+"</td>"
       +'<td><span class="magic-total mg-count" data-to="'+r.total+'">0</span></td></tr>').join("")
     +"</table></div>"
-    +'<p class="meta">সমতা ভাঙা: মোট → জয় → কিল → প্লেসমেন্ট → শেষ ম্যাচের অবস্থান। পোস্টার টেবিল থেকে অটো আপডেট হবে স্যার।</p>'
+    +'<p class="meta">সমান পয়েন্টে: মোট → জয় → কিল → প্লেসমেন্ট।</p>'
     +'<div style="margin:12px 0">'+manualBtnHTML(t.id)+'</div>'
     +(final
       ?'<button class="btn primary" data-act="magic-poster" >🏆 ফাইনাল পোস্টার বানাই স্যার</button>'
-       +'<div class="row" style="margin-top:10px"><button class="btn ghost" data-act="magic-next-match">➕ Extra Match Khelbo</button>'
+       +'<div class="row" style="margin-top:10px"><button class="btn ghost" data-act="magic-next-match">➕ আরেকটা ম্যাচ</button>'
        +'<button class="btn ghost" data-act="magic-close">শেষ স্যার ✓</button></div>'
       :'<button class="btn primary" data-act="magic-next-match" >📸 পরের ম্যাচ '+(m.match+1)+"/"+magicTotal()+' — স্ক্রিনশট দিন স্যার</button>'
        +'<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn ghost" data-act="magic-poster">🏆 পোস্টার বানাই</button>'
@@ -3766,7 +3775,7 @@ function pshotStandingsHTML(t){
   +rows.map((r,i)=>'<tr class="magic-row'+(r.crEligible||r.champion?" cr-row":"")+'" style="animation-delay:'+(i*90)+'ms">'
     +"<td>"+(r.rank===1?"🥇":r.rank===2?"🥈":r.rank===3?"🥉":r.rank)+"</td>"
     +'<td class="l"><b>'+esc(dn(r.team))+"</b>"
-    +(r.champion?' <span class="chip gold">👑 Champion</span>':r.crEligible?' <span class="chip gold">🔥 CR ✓</span>':"")
+    +(r.champion?' <span class="chip gold">👑 চ্যাম্পিয়ন</span>':r.crEligible?' <span class="chip gold">🔥 CR ✓</span>':"")
     +(r.wins?' <span class="chip gold">🏆×'+r.wins+"</span>":"")
     +teamFixBtnHTML(t.id,r.team.id)
     +"</td><td>"+r.matches+"</td><td>"+r.wins+"</td><td>"+r.placePts+"</td><td>"+r.kills+"</td>"
@@ -4043,9 +4052,10 @@ function fixerUpHTML(){
       +"</div>";
   };
   return '<div class="fxup" id="fxup-panel">'
-  +'<p class="fxup-intro">স্যার, শুধু <b>টিম তালিকা পেস্ট/আপলোড</b> আর প্রতি ম্যাচের <b>২টি স্ক্রিনশট</b> দিন — ম্যাচ অনুযায়ী আলাদা করে স্ক্যান, টিম যাচাই আর পয়েন্ট টেবিল আমি নিজেই বানিয়ে দেব বস। আর কিছু করতে হবে না।</p>'
+  +'<div class="serial-pills"><span class="on">১ নাম</span><span>২ টিম লিস্ট</span><span>৩ স্ক্রিনশট</span><span>৪ ডিজাইন</span><span>৫ ফাইনাল</span></div>'
+  +'<p class="fxup-intro">স্যার, <mark>টিম লিস্ট</mark> আর প্রতি ম্যাচে <mark>২ স্ক্রিনশট</mark> দিন — বাকিটা অটো।</p>'
   +'<div class="fxup-grid2"><div class="f"><label class="lbl">টুর্নামেন্টের নাম (ঐচ্ছিক)</label>'
-  +'<input class="inp" id="fxup-name" placeholder="যেমন: Daily Scrim" value="'+esc(up.name)+'"></div>'
+  +'<input class="inp" id="fxup-name" placeholder="যেমন: রাত ১০টার Scrim" value="'+esc(up.name)+'"></div>'
   +'<div class="f"><label class="lbl">ফরম্যাট</label><select class="inp" id="fxup-format">'
   +'<option value="normal"'+(up.format==="normal"?" selected":"")+'>Scrim</option>'
   +'<option value="cr"'+(up.format==="cr"?" selected":"")+'>Champion Rush (CR ৬০)</option></select></div></div>'
@@ -4577,7 +4587,7 @@ function playerShotHTML(){
       +tours.map(x=>'<option value="'+x.id+'"'+(t&&x.id===t.id?" selected":"")+">"+esc(x.name)+"</option>").join("")
       +"</select></div>":"")
     +'<div class="f"><label class="lbl">'+(tours.length?"অথবা নতুন টুর্নামেন্টের নাম":"নতুন টুর্নামেন্টের নাম")+'</label>'
-    +'<input class="inp" id="ps-new-name" placeholder="যেমন: Daily Champion Rush" value="'+esc(pshot.newName)+'"></div>'
+    +'<input class="inp" id="ps-new-name" placeholder="যেমন: রাত ১০টার ম্যাচ" value="'+esc(pshot.newName)+'"></div>'
     +'<div class="f"><label class="lbl">ফরম্যাট</label><div class="seg">'
     +[["cr","👑 Champion Rush — ৬ ম্যাচ"],["scrim","🏟️ Scrim — ৩ ম্যাচ"]]
       .map(x=>'<button data-act="pshot-format" data-value="'+x[0]+'" class="'+(pshot.format===x[0]?"on":"")+'">'+x[1]+"</button>").join("")
@@ -4599,18 +4609,18 @@ function playerShotHTML(){
     +(pshot.mode==="fix"?"🔧 "+esc(fixTeam?dn(fixTeam):"")+" টিমের স্ক্রিনশট দিন স্যার"
       :"২️⃣ এক টিমের তথ্য দিন স্যার")+"</h3>"
     +'<p class="mut">'+esc(t.name)+" • "+(pshot.format==="cr"?"👑 Champion Rush — ৬ ম্যাচ":"🏟️ Scrim — ৩ ম্যাচ")
-    +"। প্রতি ম্যাচে ওই টিমের নিজের <b>একটি করে</b> রেজাল্ট স্ক্রিনশট সিরিয়ালি আপলোড করুন (Match 1 → Match "+pshotCount()+")। স্ক্রিনশট থেকে অবস্থান (#র‍্যাংক), ম্যাপ আর K কলামের কিল পড়া হবে স্যার।</p>"
+    +"। প্রতি ম্যাচে <b>একটি করে</b> স্ক্রিনশট দিন স্যার (ম্যাচ ১ → ম্যাচ "+pshotCount()+")।</p>"
     +(pshot.mode==="build"
       ?'<div class="f"><label class="lbl">টিমের নাম</label><input class="inp" id="ps-team-name" placeholder="যেমন: MONEY TALKS" value="'+esc(pshot.teamName)+'">'
         +'<p class="meta">নাম না দিলে স্ক্রিনশটের এক খেলোয়াড়ের ইন-গেম নাম দিয়েই টিম ধরে নেওয়া হবে স্যার।</p></div>'
       :'<div class="flagbox">🔧 <b>'+esc(fixTeam?dn(fixTeam):"")+'</b> — এই টিমের সব ম্যাচের স্ক্রিনশট দিন স্যার। শুধু এই টিমের পয়েন্ট বদলাবে, বাকি সব টিম আগের মতোই থাকবে।</div>')
     +'<div class="ps-slots">'
     +Array.from({length:pshotCount()},(_,i)=>
-      '<div class="ps-slot"><label class="lbl">📸 Match '+(i+1)+" • "+pshotMapFor(i+1)+"</label>"
+      '<div class="ps-slot"><label class="lbl">📸 ম্যাচ '+(i+1)+" • "+pshotMapFor(i+1)+"</label>"
       +(pshot.shots[i]
-        ?'<div class="ps-scanwrap"><img class="scan-img" src="'+pshot.shots[i]+'" alt="Match '+(i+1)+' স্ক্রিনশট">'
+        ?'<div class="ps-scanwrap"><img class="scan-img" src="'+pshot.shots[i]+'" alt="ম্যাচ '+(i+1)+' স্ক্রিনশট">'
           +(pshot.busy?'<div class="magic-laser"></div>':"")+"</div>"
-          +'<div class="meta">Match '+(i+1)+" স্ক্রিনশট তৈরি ✓</div>"
+          +'<div class="meta"">ম্যাচ '+(i+1)+" স্ক্রিনশট তৈরি ✓</div>"
         :'<div class="meta" style="margin:8px 0">টিমের নিজের রেজাল্ট স্ক্রিনশট (#অবস্থান দেখা যায় এমন)</div>')
       +'<label class="filebtn" style="margin-top:8px">🖼️ '+(pshot.shots[i]?"আবার আপলোড":"আপলোড করুন")
       +'<input type="file" accept="image/*" class="hidden ps-file" data-match="'+(i+1)+'"></label></div>').join("")
@@ -4641,10 +4651,10 @@ function playerShotHTML(){
       +'<p class="meta" style="text-align:center">শুধু <b>'+esc(dn(fixTeam))+'</b> টিম বদলাবে স্যার — বাকি সব টিম আগের মতোই থাকবে।</p>':"")
     +pshot.entries.map((e,i)=>{
       const x=playerShotEntryTotal(e,rules);
-      return '<div class="ps-rev" style="animation-delay:'+(i*80)+'ms"><h4>Match '+e.match+" • "+esc(e.map)
+      return '<div class="ps-rev" style="animation-delay:'+(i*80)+'ms"><h4">ম্যাচ '+e.match+" • "+esc(e.map)
       +(x.win?' <span class="chip gold">🏆 জয়</span>':"")
       +' <span class="chip '+(e.confidence>=85?"gold":e.confidence>=60?"":"red")+'">নিশ্চয়তা '+(e.confidence||0)+"%</span></h4>"
-      +(e.img?'<div class="ps-scanwrap" style="margin-bottom:10px"><img class="scan-img" src="'+e.img+'" alt="Match '+e.match+' স্ক্রিনশট" style="width:100%;max-height:170px;object-fit:contain;display:block;background:#f8fafc"></div>':"")
+      +(e.img?'<div class="ps-scanwrap" style="margin-bottom:10px"><img class="scan-img" src="'+e.img+'" alt="ম্যাচ '+e.match+' স্ক্রিনশট" style="width:100%;max-height:170px;object-fit:contain;display:block;background:#f8fafc"></div>':"")
       +'<div class="ps-grid">'
       +'<div class="f"><label class="lbl">ম্যাপ</label><select class="inp" id="ps-map-'+e.match+'">'
       +MAPS.map(m=>'<option'+(m===e.map?" selected":"")+">"+m+"</option>").join("")+"</select></div>"
@@ -4714,7 +4724,7 @@ document.addEventListener("click",async e=>{
     case "signup-step2":signupStep2();break;
     case "forgot-step1":forgotStep1();break;
     case "forgot-step2":forgotStep2();break;
-    case "google-info":infoBox("Google দিয়ে চালিয়ে যান","<p>Google লগ ইন চালু করতে মালিককে Google Cloud-এ OAuth Client ID বানিয়ে ওয়েবসাইটে বসাতে হবে স্যার — চাবি ছাড়া Google লগ ইন ভুয়া করে দেখানো হবে না।</p><p>ততদিন Gmail ও পাসওয়ার্ড দিয়ে লগ ইন/সাইন আপ করুন, সব ফিচারই চলবে।</p>");break;
+    case "google-info":infoBox("Google দিয়ে চালিয়ে যান",'<div class="info-pills"><div class="info-pill note"><b>Google লগ ইন এখনো চালু হয়নি স্যার</b></div><div class="info-pill"><span>এখন</span><b>Gmail ও পাসওয়ার্ডে লগ ইন করুন</b></div></div>');break;
     case "download-app":downloadApp();break;
     case "logout":logout();break;
     case "nav":closeModal();ui.view=el.dataset.view;render();window.scrollTo({top:0});break;
@@ -5640,10 +5650,10 @@ body.guide-open .modal-bg,body.guide-open .magic-bg{padding-bottom:158px!importa
   else if(step===5)el=q('[data-act="magic-open"]')||q('.cat-list');
   else if(step===6){el=q('[data-act="magic-open"]');click=true;
    later(1500,function(){try{if(magic){magic.voice=false;magic.format='normal';renderMagic()}}catch(e){}
-    var n=q('#mg-name');if(n)typeInto(n,'Daily Scrim — Demo');cursorTo(n||q('.magic-step'),false)});
+    var n=q('#mg-name');if(n)typeInto(n,'রাত ১০টার Scrim');cursorTo(n||q('.magic-step'),false)});
   }
   else if(step===7){el=q('[data-act="magic-setup-next"]');click=true;
-   later(1400,function(){try{if(magic&&magic.step==='setup'){var n=q('#mg-name');if(n&&!n.value)n.value='Daily Scrim — Demo';magicSetupNext()}var t=magicTour();if(t)demoTid=t.id}catch(e){}
+   later(1400,function(){try{if(magic&&magic.step==='setup'){var n=q('#mg-name');if(n&&!n.value)n.value='রাত ১০টার Scrim';magicSetupNext()}var t=magicTour();if(t)demoTid=t.id}catch(e){}
     var ta=q('#mg-teamlist');cursorTo(ta,false);later(700,function(){pasteLines(ta,demoTeamListText())})});
   }
   else if(step===8){el=q('#mg-teamlist')||q('.magic-step');
