@@ -788,6 +788,18 @@ h2.sec{font-size:22px;font-weight:700;line-height:1.35;margin:22px 0 12px}
  .banner{padding:16px 14px}
  .banner h2{font-size:21px}
 }
+
+/* ===== Header (left-side) logo: NO border/badge — transparent logo, premium GLASS animation (2026-12-29) =====
+   Only the left-side header brand logo: outer border/badge/background/shadow tile
+   removed completely, logo transparent directly on the header, same as banner logo.
+   Glass shine sweep masked to the logo's own alpha shape + subtle float/tilt.
+   No AI-type animation. Other logos unchanged. */
+.header-logo-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;width:59px;height:44px;flex:0 0 auto;background:transparent;border:0;box-shadow:none;transform-origin:50% 55%;animation:mexGlassFloat 4.6s ease-in-out infinite;will-change:transform}
+.header-logo-wrap .header-logo{display:block;width:100%!important;height:100%!important;max-width:none;margin:0;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:none!important;object-fit:contain;animation:none}
+.header-logo-shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.18) 42%,rgba(255,255,255,.75) 50%,rgba(210,240,255,.35) 57%,transparent 68%);background-size:260% 100%;background-position:130% 0;-webkit-mask-image:var(--mex-logo);mask-image:var(--mex-logo);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;animation:mexGlassShine 4.6s ease-in-out infinite;will-change:background-position}
+@media(max-width:640px){.header-logo-wrap{width:53px;height:40px}}
+@media(max-width:380px){.header-logo-wrap{width:51px;height:38px}}
+@media(prefers-reduced-motion:reduce){.header-logo-wrap,.header-logo-shine{animation:none}}
 </style>
 </head>
 <body>
@@ -1272,7 +1284,7 @@ function shellHTML(inner){
   const u=me();
   const nav=[["home","হোম"],["calculate","হিসাব"],["tables","টেবিল"],["wallet","ওয়ালেট"]];
   return '<header class="top"><div class="top-in">'
-  +'<button class="brand" data-act="brand-tap" title="MEX Tanim Esports পয়েন্ট টেবিল">'+logoMark()+'<span style="text-align:left"><b>MEX Tanim Esports</b><span>পয়েন্ট টেবিল</span></span></button>'
+  +'<button class="brand" data-act="brand-tap" title="MEX Tanim Esports পয়েন্ট টেবিল"><span class="header-logo-wrap" style="--mex-logo:url('+MEX_LOGO+')">'+mexLogoImg("header-logo")+'<span class="header-logo-shine" aria-hidden="true"></span></span><span style="text-align:left"><b>MEX Tanim Esports</b><span>পয়েন্ট টেবিল</span></span></button>'
   +'<nav class="main">'+nav.map(n=>'<button data-act="nav" data-view="'+n[0]+'" class="'+(ui.view===n[0]?"on":"")+'">'+n[1]+"</button>").join("")+"</nav>"
   +'<button class="balance-pill" data-act="nav" data-view="wallet">৳'+(Number(u.balance)||0)+"</button>"
   +'<button class="avatar" data-act="nav" data-view="profile" title="Profile">'+(u.avatar?'<img src="'+u.avatar+'" alt="">':mexLogoImg("mex-default"))+"</button>"
