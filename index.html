@@ -3145,8 +3145,9 @@ async function cloudOcrImage(img,teams){
   const token=(sbSession&&sbSession.access_token)||await anonOcrToken();
   if(!token)return "";
   const ctl=("AbortController" in window)?new AbortController():null;
-  const timer=ctl?setTimeout(()=>ctl.abort(),30000):null;
+  const timer=ctl?setTimeout(()=>ctl.abort(),45000):null;
   try{
+    img=await aptPrepareForOcr(img);
     const r=await fetch(SB_URL+"/functions/v1/ocr-verify",{method:"POST",
       headers:{"apikey":SB_KEY,"Authorization":"Bearer "+token,"Content-Type":"application/json"},
       body:JSON.stringify({image:img,teams:(teams||[]).slice(0,12).map(t=>({name:t.name||"",players:(t.players||[]).map(pl=>pl.name||"").filter(Boolean)}))}),signal:ctl?ctl.signal:undefined});
@@ -3217,16 +3218,51 @@ async function tesseractOcrImage(img){
    uncertain, review shows warning and confirm is blocked until manual fix.
    Old text-parser pipeline is no longer used for PT making. */
 function aptFileToDataURL(file){
+  /* Phone originals are often >1MB: OCR.space free REJECTS files over 1MB,
+     which made phone scans unread. Normalize every upload to <=1920px JPEG
+     (quality stepped down until safely under the limit) at upload time. */
   return new Promise((res,rej)=>{
-    if(file&&file.size<=3000000){const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);return}
     const img=new Image();const url=URL.createObjectURL(file);
-    img.onload=()=>{const scale=Math.min(1,2400/Math.max(img.width,img.height));
-      const c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
-      c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
-      res(c.toDataURL("image/jpeg",0.92))};
+    img.onload=()=>{try{
+      let w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+      const scale=Math.min(1,1920/Math.max(w,h));w=Math.round(w*scale);h=Math.round(h*scale);
+      let out="";
+      for(const q of [0.92,0.88,0.84,0.80,0.74,0.68,0.60]){
+        const c=document.createElement("canvas");c.width=w;c.height=h;
+        c.getContext("2d").drawImage(img,0,0,w,h);
+        out=c.toDataURL("image/jpeg",q);
+        if(out.length<1250000)break; /* ~937KB binary, under 1MB free limit */
+        if(q===0.80){w=Math.round(w*0.85);h=Math.round(h*0.85)}
+      }
+      URL.revokeObjectURL(url);res(out);
+    }catch(e){URL.revokeObjectURL(url);rej(e)}};
     img.onerror=rej;img.src=url;
   });
 }
+function aptPrepareForOcr(img){
+  /* Safety net for any image that reaches OCR (crops, old saved shots):
+     re-encode under OCR.space free 1MB limit before sending. */
+  return new Promise(res=>{
+    if(typeof img!=="string"||img.length<1250000)return res(img);
+    const im=new Image();
+    im.onload=()=>{try{
+      let w=im.naturalWidth,h=im.naturalHeight;
+      const scale=Math.min(1,1920/Math.max(w,h));w=Math.round(w*scale);h=Math.round(h*scale);
+      let out=img;
+      for(const q of [0.90,0.85,0.80,0.74,0.68,0.60,0.52]){
+        const c=document.createElement("canvas");c.width=w;c.height=h;
+        c.getContext("2d").drawImage(im,0,0,w,h);
+        out=c.toDataURL("image/jpeg",q);
+        if(out.length<1250000)break;
+        w=Math.round(w*0.88);h=Math.round(h*0.88);
+      }
+      res(out);
+    }catch(e){res(img)}};
+    im.onerror=()=>res(img);im.src=img;
+  });
+}
+const aptOcrCache=new Map();let aptLastOcrError="";
+function aptHash(str){let h=0;for(let i=0;i<str.length;i+=97)h=(h*31+str.charCodeAt(i))>>>0;return str.length+"_"+h}
 function aptDims(img){return new Promise(res=>{const im=new Image();im.onload=()=>res([im.naturalWidth,im.naturalHeight]);im.onerror=()=>res([0,0]);im.src=img})}
 function aptCrop(img,side){
   return new Promise(res=>{
@@ -3237,32 +3273,45 @@ function aptCrop(img,side){
       const x1=side==="L"?Math.round(W*0.545):W;
       const y0=Math.round(H*0.08),y1=Math.round(H*0.96);
       const c=document.createElement("canvas");
-      c.width=(x1-x0)*2;c.height=(y1-y0)*2;
+      c.width=Math.round((x1-x0)*1.6);c.height=Math.round((y1-y0)*1.6);
       const x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
       x.drawImage(im,x0,y0,x1-x0,y1-y0,0,0,c.width,c.height);
-      res(c.toDataURL("image/jpeg",0.92));
+      res(c.toDataURL("image/jpeg",0.88));
     }catch(e){res("")}};
     im.onerror=()=>res("");im.src=img;
   });
 }
 async function aptOcrSpace(img){
   if(!navigator.onLine||typeof img!=="string"||img.indexOf("data:image/")!==0)return null;
-  const ctl=("AbortController" in window)?new AbortController():null;
-  const timer=ctl?setTimeout(()=>ctl.abort(),60000):null;
-  try{
-    const fd=new FormData();
-    fd.append("apikey","helloworld");fd.append("base64Image",img);
-    fd.append("OCREngine","2");fd.append("scale","true");
-    fd.append("isTable","true");fd.append("isOverlayRequired","true");
-    const r=await fetch("https://api.ocr.space/parse/image",{method:"POST",body:fd,signal:ctl?ctl.signal:undefined});
-    if(!r.ok)return null;
-    const d=await r.json();
-    const pr=d&&d.ParsedResults&&d.ParsedResults[0];
-    const lines=pr&&pr.TextOverlay&&pr.TextOverlay.Lines;
-    if(!lines)return null;
-    const words=[];lines.forEach(l=>(l.Words||[]).forEach(w=>words.push(w)));
-    return words.length?words:null;
-  }catch(e){return null}finally{if(timer)clearTimeout(timer)}
+  const prepared=await aptPrepareForOcr(img);
+  const key=aptHash(prepared);
+  if(aptOcrCache.has(key))return aptOcrCache.get(key);
+  const attempts=[["2",0],["2",2500],["1",4000]];
+  for(const [engine,delay] of attempts){
+    if(delay)await new Promise(r=>setTimeout(r,delay));
+    const ctl=("AbortController" in window)?new AbortController():null;
+    const timer=ctl?setTimeout(()=>ctl.abort(),60000):null;
+    try{
+      const fd=new FormData();
+      fd.append("apikey","helloworld");fd.append("base64Image",prepared);
+      fd.append("OCREngine",engine);fd.append("scale","true");
+      fd.append("isTable","true");fd.append("isOverlayRequired","true");
+      const r=await fetch("https://api.ocr.space/parse/image",{method:"POST",body:fd,signal:ctl?ctl.signal:undefined});
+      const d=await r.json().catch(()=>null);
+      if(!r.ok||!d||d.IsErroredOnProcessing){
+        aptLastOcrError=String((d&&(d.ErrorMessage||d.error))||("HTTP "+r.status)).slice(0,200);
+        continue;
+      }
+      const pr=d.ParsedResults&&d.ParsedResults[0];
+      const lines=pr&&pr.TextOverlay&&pr.TextOverlay.Lines;
+      if(!lines){aptLastOcrError="no overlay";continue}
+      const words=[];lines.forEach(l=>(l.Words||[]).forEach(w=>words.push(w)));
+      if(words.length){aptOcrCache.set(key,words);return words}
+      aptLastOcrError="empty OCR";
+    }catch(e){aptLastOcrError=String(e&&e.message||e).slice(0,200)}
+    finally{if(timer)clearTimeout(timer)}
+  }
+  return null;
 }
 /* Geometry: mode "full" (two columns), "L" or "R" (single crop column).
    Returns entries {rank,slot,name,kills,src}. */
@@ -3627,7 +3676,7 @@ async function runScan(){
       const placePts=Number(rules.placement[rank-1])||0;
       return {rank,players:[],teamId:null,score:0,matchedListed:"",matchedShot:"",suggestedName:"",suggestedTeamId:null,suggestedTeamName:"",unmatched:true,kills:0,placePts,killPts:0,total:placePts,win:rank===1};
     });
-    ui.scanAbsent=t.teams.slice();ui.scanCorrections=[];ui.scanWarnings=["স্ক্যান পড়া যায়নি — ম্যানুয়াল রিভিউ"];
+    ui.scanAbsent=t.teams.slice();ui.scanCorrections=[];ui.aptOk=false;ui.aptManual=false;ui.scanWarnings=["❌ স্ক্যান পড়া যায়নি স্যার — আবার স্ক্যান করুন বস"];
     ui.scanMsg="স্ক্যান চালু হয়নি স্যার (ইন্টারনেট দেখুন) বা ফলাফল পড়া যায়নি। স্ক্রিনশট দেখে নিচে টিম + কিল নিজে বসিয়ে প্রয়োগ করুন — কাজ থেমে থাকবে না স্যার।";
   }
   ui.scanBusy=false;render();
@@ -4386,12 +4435,12 @@ async function magicRunScan(){
         suggestedName:"",suggestedTeamId:null,suggestedTeamName:"",unmatched:true,
         kills:0,placePts,killPts:0,total:placePts,win:rank===1,confidence:0,corrections:[]};
     });
-    magic.absent=t.teams.slice();magic.corrections=[];
-    magic.warnings=["স্ক্যান পড়া যায়নি (ইন্টারনেট দেখুন স্যার) — স্ক্রিনশট দেখে টিম ও কিল বসিয়ে নিশ্চিত করুন, কাজ আটকাবে না"];
-    magic.msg="স্ক্যান পড়া যায়নি স্যার, ম্যানুয়াল রিভিউ দিয়েছি — তবু পয়েন্ট টেবিল হবেই বস।";
+    magic.absent=t.teams.slice();magic.corrections=[];magic.aptOk=false;magic.aptManual=false;
+    magic.warnings=["❌ স্ক্যান পড়া যায়নি স্যার — আবার স্ক্যান করুন বস। নিজে টিম/কিল বসালে তবেই নিশ্চিত করা যাবে, ভুল PT সেভ হবে না।"];
+    magic.msg="❌ স্ক্যান হয়নি স্যার — আবার চেষ্টা করুন বস।";
   }
   magic.busy=false;magic.step="review";renderMagic();
-  magicSay("স্ক্যান শেষ স্যার ✅ দেখে নিশ্চিত করুন চাপ দিন।");
+  magicSay(magic.aptOk===false?"স্ক্যানে সমস্যা স্যার ⚠️ রিভিউ দেখে ঠিক করুন বা আবার স্ক্যান করুন বস।":"স্ক্যান শেষ স্যার ✅ দেখে নিশ্চিত করুন চাপ দিন।");
 }
 function magicConfirmSuggested(rank){
   const t=magicTour();if(!t||!magic.rows)return;
