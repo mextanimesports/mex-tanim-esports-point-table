@@ -1604,6 +1604,7 @@ body.ui-in .create-cta{animation-delay:.1s}body.ui-in .cat-head{animation-delay:
 .sup-close{width:100%;min-height:46px;margin-top:3px}
 @media(max-width:430px){.support-fab{width:66px}.sup-face{width:52px;height:46px}.fixer-fab{bottom:calc(98px + env(safe-area-inset-bottom))}.sup-head .sup-face{width:76px;height:67px;flex-basis:76px}.sup-head h3{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.sup-face,.sup-laser,.sup-tool{animation:none!important;will-change:auto}}
+.cr-score{display:flex;align-items:center;gap:6px;background:#eef7e9;border:1px solid #cfe3c6;border-radius:999px;padding:4px}.cr-score button{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:999px;background:linear-gradient(135deg,#163832,#235347);color:#fff;font-size:22px;font-weight:900;line-height:1}.cr-score input{flex:1;min-width:0;height:42px;border:0;background:transparent;text-align:center;font-size:18px;font-weight:900;color:#0B2B26;outline:none}.cr-score span{font-size:12px;font-weight:800;color:#52704d;padding-right:8px}
 </style>
 <style id="page-isolation-premium">
 /* strict page isolation: previous page never visible behind a new page */
@@ -1693,10 +1694,12 @@ function bnName(name){const map={forhad:"ফরহাদ",tanim:"তানিম
 const DEFAULT_RULES={placement:[12,9,8,7,6,5,4,3,2,1,0,0],kill:1,cr:60,preset:"Garena/Free Fire Esports"};
 const MAPS=["Bermuda","Purgatory","Kalahari","Alpine","NeXTerra","Solara"];
 function dn(team){return team&&team.name&&String(team.name).trim()?String(team.name).trim():"নামহীন টিম"}
+function crScore(v){const n=Math.round(Number(v));return Number.isFinite(n)&&n>0?Math.min(999,n):60}
+function crControlHTML(id,value){const v=crScore(value);return '<div class="cr-score"><button type="button" data-act="cr-step" data-target="'+id+'" data-delta="-10" aria-label="কমান">−</button><input id="'+id+'" type="number" inputmode="numeric" min="1" max="999" value="'+v+'" aria-label="চ্যাম্পিয়ন আনলক স্কোর"><span>পয়েন্ট</span><button type="button" data-act="cr-step" data-target="'+id+'" data-delta="10" aria-label="বাড়ান">+</button></div>'}
 function computeStandings(t){
   const rules=t.rules||DEFAULT_RULES;
   const format=t.format||"normal";
-  const crTarget=Number(rules.cr)||60;
+  const crTarget=crScore(rules.cr);
   const sortedMatches=(t.matches||[]).slice().sort((a,b)=>(Number(a.number)||0)-(Number(b.number)||0));
   const cum={},eligibleAt={},championId=null;
   let champion=null,championMatch=null;
@@ -2145,7 +2148,7 @@ const MEX_LOGO="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHhCAMAAADJU/
 function mexLogoImg(cls){return '<img class="mex-logo-img '+(cls||"")+'" src="'+MEX_LOGO+'" alt="MEX Tanim Esports logo">'}
 let db=loadDB();
 function blankDB(){return {users:[],session:null,tournaments:[],transactions:[],owner:{pinHash:null,salt:null,prices:{premium:null,custom:null,monthly:null}},promoClosed:false}}
-function normalizeDB(d){if(!d._xteDefault){d._xteDefault=1;if(d.ui){if(d.ui.tableColor===0)d.ui.tableColor=6;if(d.ui.genColor===0)d.ui.genColor=6}}(d.tournaments||[]).forEach(t=>{t.game="Free Fire";(t.teams||[]).forEach(team=>{delete team.bonus;delete team.penalty;delete team.bonusReason;delete team.penaltyReason});(t.matches||[]).forEach(m=>Object.values(m.results||{}).forEach(r=>{delete r.penalty;delete r.penaltyReason}));if(!t.rules)t.rules=JSON.parse(JSON.stringify(DEFAULT_RULES));if(JSON.stringify(t.rules.placement)==="[12,9,7,5,4,3,2,1,0,0,0,0]")t.rules.placement=DEFAULT_RULES.placement.slice();if(!t.rules.preset)t.rules.preset="Garena/Free Fire Esports";if(!t.format)t.format="normal";if(!t.matchCount)t.matchCount=6;if(!t.mapRotation)t.mapRotation="B/P/K/N/S/R";if(t.event==null)t.event="";if(t.week==null)t.week="";if(t.day==null)t.day="";});return d}
+function normalizeDB(d){if(!d._xteDefault){d._xteDefault=1;if(d.ui){if(d.ui.tableColor===0)d.ui.tableColor=6;if(d.ui.genColor===0)d.ui.genColor=6}}(d.tournaments||[]).forEach(t=>{t.game="Free Fire";(t.teams||[]).forEach(team=>{delete team.bonus;delete team.penalty;delete team.bonusReason;delete team.penaltyReason});(t.matches||[]).forEach(m=>Object.values(m.results||{}).forEach(r=>{delete r.penalty;delete r.penaltyReason}));if(!t.rules)t.rules=JSON.parse(JSON.stringify(DEFAULT_RULES));if(JSON.stringify(t.rules.placement)==="[12,9,7,5,4,3,2,1,0,0,0,0]")t.rules.placement=DEFAULT_RULES.placement.slice();if(!t.rules.preset)t.rules.preset="Garena/Free Fire Esports";t.rules.cr=crScore(t.rules.cr);if(!t.format)t.format="normal";if(!t.matchCount)t.matchCount=6;if(!t.mapRotation)t.mapRotation="B/P/K/N/S/R";if(t.event==null)t.event="";if(t.week==null)t.week="";if(t.day==null)t.day="";});return d}
 function loadDB(){try{const raw=localStorage.getItem(DB_KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.users))return normalizeDB(Object.assign(blankDB(),d));}}catch(e){}return blankDB()}
 function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){toast("স্টোরেজ পূর্ণ — বড় ছবি কমান বা ব্যাকআপ নিয়ে রিসেট করুন")}}
 let ui={view:"home",authMode:"signup",authStep:1,pendingUser:null,showPass:false,search:"",expanded:null,showTours:false,currentTid:null,calcTid:null,calcMatch:1,calcMode:"manual",scanImg:null,scanReview:null,scanShots:[null,null],scanRows:null,scanAbsent:[],scanCorrections:[],scanWarnings:[],pendingPlayerKills:{},setup:null,calcMap:"Bermuda",scanBusy:false,scanMsg:"",promoIdx:0,tableTid:null,tableTemplate:0,tableMode:"free",tableSearch:"",genType:"warheads",genDesign:0,genTid:null,genTeamId:null,certRank:1,genColor:6,genBg:null,tableColor:6,tableBg:null,customFooter:"",ownerAuthed:false,brandTaps:0,editTid:null};
@@ -2748,7 +2751,7 @@ function saveTour(id){
     organiser:document.getElementById("tf-org").value.trim()||"MEX Tanim Esports",
     event:"",week:"",day:"",logo:tourLogoDraft,teams:[],matches:[],
     format:"normal",matchCount:6,mapRotation:"B/P/K/N/S/R",
-    rules:JSON.parse(JSON.stringify(DEFAULT_RULES)),
+    rules:Object.assign(JSON.parse(JSON.stringify(DEFAULT_RULES)),{cr:crScore(up.cr)}),
     settings:{sort:"total",autoSort:true,autoFit:true},created:Date.now()};
   db.tournaments.unshift(t);ui.currentTid=t.id;ui.calcTid=t.id;ui.tableTid=t.id;ui.genTid=t.id;saveDB();markPTMade(t);
   toast("টুর্নামেন্ট তৈরি হয়েছে স্যার ✅");
@@ -2772,10 +2775,10 @@ function setupCalcHTML(){
   +'<div class="f"><label class="lbl">ফরম্যাট</label><div class="seg">'
   +[["normal","সাধারণ"],["cr","Champion Rush"]].map(x=>'<button data-act="setup-seg" data-field="format" data-value="'+x[0]+'" class="'+(st.format===x[0]?"on":"")+'">'+x[1]+"</button>").join("")+"</div></div>"
   +(st.format==="cr"
-    ?'<div class="grid two"><div class="f"><label class="lbl">CR পয়েন্ট</label><input class="inp" id="setup-cr" type="number" min="1" value="'+st.cr+'"></div>'
+    ?'<div class="grid two"><div class="f"><label class="lbl">👑 চ্যাম্পিয়ন আনলক স্কোর</label>'+crControlHTML("setup-cr",st.cr)+'</div>'
      +'<div class="f"><label class="lbl">ম্যাচ সংখ্যা</label><input class="inp" id="setup-count" type="number" min="1" value="'+st.count+'"></div></div>'
      +'<div class="f"><label class="lbl">ম্যাপের ক্রম</label><input class="inp" id="setup-rotation" value="'+esc(st.rotation)+'" placeholder="B/P/K/N/S/R"></div>'
-     +'<p class="meta"><b>৬০ পয়েন্ট</b> → পরের Booyah = চ্যাম্পিয়ন।</p>'
+     +'<p class="meta"><b id="setup-cr-meta">'+crScore(st.cr)+' পয়েন্ট</b> → পরের Booyah = চ্যাম্পিয়ন।</p>'
     :'<p class="meta"><b>Garena</b> ১২/৯/৮…০ • ১ কিল = ১ পয়েন্ট</p>')
   +'<div class="f"><label class="lbl">এন্ট্রির ধরন</label><div class="seg">'
   +[["scan","📸 এআই স্ক্যান (২ স্ক্রিনশট)"],["manual","✍️ ম্যানুয়াল"]].map(x=>'<button data-act="setup-seg" data-field="mode" data-value="'+x[0]+'" class="'+(st.mode===x[0]?"on":"")+'">'+x[1]+"</button>").join("")+"</div></div>"
@@ -2788,7 +2791,7 @@ function syncSetup(){
   if(g("setup-tour"))ui.setup.tid=g("setup-tour").value;
   if(g("setup-match"))ui.setup.match=Math.max(1,Number(g("setup-match").value)||1);
   if(g("setup-map"))ui.setup.map=g("setup-map").value;
-  if(g("setup-cr"))ui.setup.cr=Math.max(1,Number(g("setup-cr").value)||60);
+  if(g("setup-cr"))ui.setup.cr=crScore(g("setup-cr").value);
   if(g("setup-count"))ui.setup.count=Math.max(1,Number(g("setup-count").value)||6);
   if(g("setup-rotation"))ui.setup.rotation=g("setup-rotation").value.trim()||"B/P/K/N/S/R";
 }
@@ -2960,7 +2963,7 @@ function rulesHTML(t){
   +'<label class="lbl">প্লেসমেন্ট পয়েন্ট (র‍্যাংক ১–১২)</label><div class="grid three" style="grid-template-columns:repeat(4,1fr)">'
   +r.placement.map((p,i)=>'<div class="f"><label class="lbl">#'+(i+1)+'</label><input class="inp rule-place" data-i="'+i+'" type="number" value="'+p+'"></div>').join("")+"</div>"
   +'<div class="grid two"><div class="f"><label class="lbl">কিল পয়েন্ট (প্রতি কিলে)</label><input class="inp" id="rule-kill" type="number" step="0.5" value="'+r.kill+'"></div>'
-  +'<div class="f"><label class="lbl">Champion Rush-এর সীমা</label><input class="inp" id="rule-cr" type="number" value="'+r.cr+'"></div></div>'
+  +'<div class="f"><label class="lbl">👑 চ্যাম্পিয়ন আনলক স্কোর</label>'+crControlHTML("rule-cr",r.cr)+'</div></div>'
   +'<div class="f"><label class="lbl">সাজানোর পছন্দ</label><select class="inp" id="rule-sort"><option value="total"'+(t.settings.sort==="total"?" selected":"")+'>মোট আগে</option><option value="placement"'+(t.settings.sort==="placement"?" selected":"")+'>প্লেসমেন্ট আগে</option><option value="kills"'+(t.settings.sort==="kills"?" selected":"")+'>কিল আগে</option></select></div>'
   +'<div class="row between" style="padding:8px 0"><span><b>স্ট্যান্ডিং অটো-সাজান</b><br><span class="meta">স্কোর সেভ হলেই র‍্যাংক সাজবে</span></span><label class="switch"><input type="checkbox" id="set-autosort" '+(t.settings.autoSort?"checked":"")+'><i></i></label></div>'
   +'<div class="row between" style="padding:8px 0"><span><b>লম্বা লেখা অটো-ফিট</b><br><span class="meta">Poster-e lomba team name choto font-e bosbe</span></span><label class="switch"><input type="checkbox" id="set-autofit" '+(t.settings.autoFit?"checked":"")+'><i></i></label></div>'
@@ -3304,7 +3307,7 @@ function tablesHTML(){
 function moreHTML(t){
   return '<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px"><label class="lbl">⋯ আরও অপশন</label>'
   +'<div class="f"><label class="lbl">সাজানোর পছন্দ</label><select class="inp" id="more-sort"><option value="total"'+(t.settings.sort==="total"?" selected":"")+'>মোট আগে</option><option value="placement"'+(t.settings.sort==="placement"?" selected":"")+'>প্লেসমেন্ট আগে</option><option value="kills"'+(t.settings.sort==="kills"?" selected":"")+'>কিল আগে</option></select></div>'
-  +'<div class="f"><label class="lbl">Champion Rush চালুর পয়েন্ট (৬০)</label><input class="inp" id="more-cr" type="number" value="'+t.rules.cr+'"></div>'
+  +'<div class="f"><label class="lbl">👑 চ্যাম্পিয়ন আনলক স্কোর</label>'+crControlHTML("more-cr",t.rules.cr)+'</div>'
   +'<div class="row" style="flex-wrap:wrap"><button class="btn ghost small" data-act="more-save" data-id="'+t.id+'">সাজানো সেভ করুন</button>'
   +'<button class="btn ghost small" data-act="edit-tour" data-id="'+t.id+'">✏️ ইভেন্টের তথ্য</button>'
   +'<button class="btn ghost small" data-act="open-teams" data-id="'+t.id+'">👥 টিম যোগ/সরান</button>'
@@ -3493,7 +3496,7 @@ let magic=null;
 function magicFresh(){
   const tours=myTournaments();
   const cur=currentTour();
-  return {step:"setup",tid:cur?cur.id:"",name:"",format:"normal",
+  return {step:"setup",tid:cur?cur.id:"",name:"",format:"normal",cr:crScore(cur&&cur.rules&&cur.rules.cr),
     map:"Bermuda",match:1,
     shots:[null,null],rows:null,absent:[],corrections:[],warnings:[],msg:"",
     voice:false,typed:"",sayText:"",busy:false,lastWin:"",lastCR:[],finished:false};
@@ -3575,6 +3578,7 @@ function magicStepHTML(){
     +tours.map(x=>'<option value="'+x.id+'"'+(x.id===m.tid?" selected":"")+">"+esc(x.name)+" ("+x.matches.length+" ম্যাচ)</option>").join("")
     +"</select></div>"
     +(m.tid?"":'<div class="f"><label class="lbl">টুর্নামেন্টের নাম</label><div class="row"><input class="inp" id="mg-name" placeholder="যেমন: রাত ১০টার ম্যাচ" value="'+esc(m.name)+'"><button class="iconbtn" data-act="magic-mic" data-target="mg-name" title="ভয়েসে বলুন">🎤</button></div></div>')
+    +(m.format==="cr"?'<div class="f"><label class="lbl">👑 চ্যাম্পিয়ন আনলক স্কোর</label>'+crControlHTML("mg-cr",m.cr)+'</div>':"")
     +'<div class="grid two"><div class="f"><label class="lbl">ম্যাচ নম্বর ('+magicProgress()+')</label><input class="inp" id="mg-match" type="number" min="1" value="'+m.match+'"></div>'
     +'<div class="f"><label class="lbl">ম্যাপ</label><select class="inp" id="mg-map">'
     +MAPS.map(x=>'<option'+(x===m.map?" selected":"")+">"+x+"</option>").join("")+"</select></div></div>"
@@ -3715,6 +3719,7 @@ function magicSyncSetup(){
   if(g("mg-match"))magic.match=Math.max(1,Number(g("mg-match").value)||1);
   if(g("mg-map"))magic.map=g("mg-map").value;
   if(g("mg-map2"))magic.map=g("mg-map2").value;
+  if(g("mg-cr"))magic.cr=crScore(g("mg-cr").value);
 }
 function magicSetupNext(){
   magicSyncSetup();
@@ -3725,14 +3730,14 @@ function magicSetupNext(){
     t={id:uid(),ownerId:me().id,name:magic.name,game:"Free Fire",
       organiser:"MEX Tanim Esports",event:"",week:"",day:"",logo:null,teams:[],matches:[],
       format:magic.format,matchCount:magicTotal(),mapRotation:magic.format==="cr"?"B/P/K/N/S/R":"B/P/K",
-      rules:JSON.parse(JSON.stringify(DEFAULT_RULES)),
+      rules:Object.assign(JSON.parse(JSON.stringify(DEFAULT_RULES)),{cr:crScore(magic.cr)}),
       settings:{sort:"total",autoSort:true,autoFit:true},created:Date.now()};
     db.tournaments.unshift(t);magic.tid=t.id;markPTMade(t);
   }else{
     t.format=magic.format;t.matchCount=magicTotal();
     t.mapRotation=magic.format==="cr"?"B/P/K/N/S/R":"B/P/K";
     if(!t.rules)t.rules=JSON.parse(JSON.stringify(DEFAULT_RULES));
-    if(magic.format==="cr"&&!t.rules.cr)t.rules.cr=60;
+    if(magic.format==="cr")t.rules.cr=crScore(magic.cr);
   }
   ui.currentTid=t.id;ui.calcTid=t.id;ui.tableTid=t.id;ui.genTid=t.id;
   magic.map=magicMapFor(magic.match);magic.finished=false;
@@ -3907,7 +3912,7 @@ let pshot=null;
 function pshotFresh(){
   const t=currentTour();
   return {step:"setup",mode:"build",tid:t?t.id:null,newName:"",
-    format:t&&t.format==="cr"?"cr":"scrim",teamList:"",fixTeamId:"",
+    format:t&&t.format==="cr"?"cr":"scrim",cr:crScore(t&&t.rules&&t.rules.cr),teamList:"",fixTeamId:"",
     teamName:"",shots:[],entries:null,busy:false,msg:"",lastTeam:"",verifyNote:""};
 }
 function pshotTour(){return pshot&&pshot.tid?tourById(pshot.tid):null}
@@ -3930,6 +3935,7 @@ function pshotSyncSetup(){
   if(g("ps-teamlist"))pshot.teamList=g("ps-teamlist").value;
   if(g("ps-fix-team"))pshot.fixTeamId=g("ps-fix-team").value;
   if(g("ps-team-name"))pshot.teamName=g("ps-team-name").value.trim();
+  if(g("ps-cr"))pshot.cr=crScore(g("ps-cr").value);
 }
 function pshotEnsureTour(){
   pshotSyncSetup();
@@ -3941,7 +3947,7 @@ function pshotEnsureTour(){
       organiser:"MEX Tanim Esports",event:"",week:"",day:"",logo:null,teams:[],matches:[],
       format:pshot.format,matchCount:pshotCount(),
       mapRotation:pshot.format==="cr"?"B/P/K/N/S/R":"B/P/K",
-      rules:JSON.parse(JSON.stringify(DEFAULT_RULES)),
+      rules:Object.assign(JSON.parse(JSON.stringify(DEFAULT_RULES)),{cr:crScore(pshot.cr)}),
       settings:{sort:"total",autoSort:true,autoFit:true},created:Date.now()};
     db.tournaments.unshift(t);pshot.tid=t.id;pshot.newName="";markPTMade(t);
   }
@@ -3949,7 +3955,7 @@ function pshotEnsureTour(){
   t.format=pshot.format;t.matchCount=pshotCount();
   t.mapRotation=pshot.format==="cr"?"B/P/K/N/S/R":"B/P/K";
   if(!t.rules)t.rules=JSON.parse(JSON.stringify(DEFAULT_RULES));
-  if(pshot.format==="cr"&&!t.rules.cr)t.rules.cr=60;
+  if(pshot.format==="cr")t.rules.cr=crScore(pshot.cr);
   if(pshot.teamList&&pshot.teamList.trim()){
     const parsed=parseTeamList(pshot.teamList);
     if(parsed.length){
@@ -4142,8 +4148,8 @@ const FIXER_KB=[
   s:"<b>এআই ম্যাজিক</b> খুলে ফরম্যাট, তালিকা আর প্রতি ম্যাচে ২ স্ক্রিনশট দিন।",
   acts:[["🤖 এআই ম্যাজিক","magic"],["➕ টুর্নামেন্ট তৈরি","create"]]},
  {k:["champion rush","চ্যাম্পিয়ন রাশ","cr নিয়ম","cr rule","cr niom","৬০ পয়েন্ট","60 point","champion hobe","চ্যাম্পিয়ন হবে"],
-  a:"<b>Champion Rush স্যার:</b> <b>৬ ম্যাচ</b> (B/P/K/N/S/R), পজিশন + কিল পয়েন্ট জমে।\n<b>৬০ পয়েন্টে CR চালু</b> — পরের ম্যাচে <b>Booyah</b> নিলেই চ্যাম্পিয়ন (একই ম্যাচে নয়)।\n৬ ম্যাচে কেউ না হলে মোট পয়েন্টে এগিয়ে থাকা টিম চ্যাম্পিয়ন। পয়েন্ট মাইনাস নেই।",
-  s:"CR: <b>৬ ম্যাচ, ৬০ পয়েন্টে চালু</b>, পরের ম্যাচে Booyah = চ্যাম্পিয়ন।",
+  a:"<b>Champion Rush স্যার:</b> <b>৬ ম্যাচ</b> (B/P/K/N/S/R), পজিশন + কিল পয়েন্ট জমে।\n<b>আনলক স্কোরে CR চালু</b> (default ৬০, setup-এ −/+ দিয়ে বদলানো যায়) — পরের ম্যাচে <b>Booyah</b> নিলেই চ্যাম্পিয়ন (একই ম্যাচে নয়)।\n৬ ম্যাচে কেউ না হলে মোট পয়েন্টে এগিয়ে থাকা টিম চ্যাম্পিয়ন। পয়েন্ট মাইনাস নেই।",
+  s:"CR: <b>৬ ম্যাচ, আনলক স্কোরে চালু (default ৬০)</b>, পরের ম্যাচে Booyah = চ্যাম্পিয়ন।",
   acts:[["🤖 CR শুরু","magic"]]},
  {k:["scrim","স্ক্রিম","3 match","৩ ম্যাচ"],
   a:"<b>Scrim স্যার:</b> <b>৩ ম্যাচ</b> — Bermuda, Purgatory, Kalahari।\nপজিশন + কিল পয়েন্টের যোগফলে র‍্যাংক। সমান হলে জয় → কিল → পজিশন পয়েন্ট → শেষ ম্যাচ।",
@@ -4313,7 +4319,7 @@ function fixerAsk(q){
    Forhad's files and are NOT faked in this popup. ---- */
 let fixerUp=null;
 function fixerUpFresh(){
-  return {open:false,busy:false,name:"",format:"normal",teamText:"",status:"",resultTid:"",
+  return {open:false,busy:false,name:"",format:"normal",cr:60,teamText:"",status:"",resultTid:"",
     matches:["Bermuda","Purgatory","Kalahari"].map(name=>({name,custom:"",shots:[null,null]}))};
 }
 function fixerUpEnsure(){if(!fixerUp)fixerUp=fixerUpFresh();return fixerUp}
@@ -4321,6 +4327,7 @@ function fixerSyncUp(){
   const up=fixerUpEnsure();const g=id=>document.getElementById(id);
   if(g("fxup-name"))up.name=g("fxup-name").value.trim();
   if(g("fxup-format"))up.format=g("fxup-format").value;
+  if(g("fxup-cr"))up.cr=crScore(g("fxup-cr").value);
   if(g("fxup-team"))up.teamText=g("fxup-team").value;
   document.querySelectorAll(".fxup-map").forEach(sel=>{
     const m=up.matches[Number(sel.dataset.i)];if(m)m.name=sel.value;
@@ -4354,7 +4361,8 @@ function fixerUpHTML(){
   +'<input class="inp" id="fxup-name" placeholder="যেমন: রাত ১০টার Scrim" value="'+esc(up.name)+'"></div>'
   +'<div class="f"><label class="lbl">ফরম্যাট</label><select class="inp" id="fxup-format">'
   +'<option value="normal"'+(up.format==="normal"?" selected":"")+'>Scrim</option>'
-  +'<option value="cr"'+(up.format==="cr"?" selected":"")+'>Champion Rush (CR ৬০)</option></select></div></div>'
+  +'<option value="cr"'+(up.format==="cr"?" selected":"")+'>Champion Rush</option></select></div></div>'
+  +(up.format==="cr"?'<div class="f"><label class="lbl">👑 চ্যাম্পিয়ন আনলক স্কোর</label>'+crControlHTML("fxup-cr",up.cr)+'</div>':"")
   +'<div class="f"><label class="lbl">👥 টিম তালিকা — এখানে পেস্ট করুন বা ফাইল দিন</label>'
   +'<textarea class="inp fxup-team" id="fxup-team" rows="4" placeholder="টিমের নাম&#10;প্রথম খেলোয়াড়&#10;দ্বিতীয় খেলোয়াড়">'+esc(up.teamText)+"</textarea>"
   +'<div class="row between" style="margin-top:6px"><label class="filebtn small">📄 টিম তালিকার ফাইল<input type="file" accept=".txt,text/plain" class="hidden" id="fxup-team-file"></label>'
@@ -4891,6 +4899,7 @@ function playerShotHTML(){
     +[["cr","👑 Champion Rush — ৬ ম্যাচ"],["scrim","🏟️ Scrim — ৩ ম্যাচ"]]
       .map(x=>'<button data-act="pshot-format" data-value="'+x[0]+'" class="'+(pshot.format===x[0]?"on":"")+'">'+x[1]+"</button>").join("")
     +"</div></div>"
+    +(pshot.format==="cr"?'<div class="f"><label class="lbl">👑 চ্যাম্পিয়ন আনলক স্কোর</label>'+crControlHTML("ps-cr",pshot.cr)+'</div>':"")
     +(pshot.mode==="fix"&&t&&t.teams.length
       ?'<div class="f"><label class="lbl">কোন টিমের পয়েন্টে সমস্যা স্যার?</label><select class="inp" id="ps-fix-team">'
         +t.teams.map(team=>'<option value="'+team.id+'"'+(team.id===pshot.fixTeamId?" selected":"")+">"+esc(dn(team))+"</option>").join("")
@@ -5041,6 +5050,7 @@ case "google-login":case "google-info":googleLogin();break;
     case "promo-close":db.promoClosed=true;saveDB();render();break;
     case "my-tours":closeModal();ui.view="home";ui.showTours=true;render();setTimeout(()=>{const x=document.getElementById("my-tours");if(x)x.scrollIntoView({behavior:"smooth",block:"start"})},60);break;
     case "create-tour":if(!canMakePT(null)){subscriptionModal();break}ui.editTid=null;openModal(tourFormHTML(null));break;
+    case "cr-step":{const inp=document.getElementById(el.dataset.target);if(inp){inp.value=crScore(Number(inp.value)+Number(el.dataset.delta));inp.dispatchEvent(new Event("input",{bubbles:true}))}break}
     case "setup-seg":syncSetup();ui.setup[el.dataset.field]=el.dataset.value;openModal(setupCalcHTML());break;
     case "setup-continue":setupContinue();break;
     case "open-setup":openSetupCalc(id,ui.calcMatch,ui.calcMode);break;
@@ -5081,7 +5091,7 @@ case "google-login":case "google-info":googleLogin();break;
     case "save-rules":{const t=tourById(id);
       document.querySelectorAll(".rule-place").forEach(x=>t.rules.placement[Number(x.dataset.i)]=Number(x.value)||0);
       t.rules.kill=Number(document.getElementById("rule-kill").value)||0;
-      t.rules.cr=Number(document.getElementById("rule-cr").value)||60;
+      t.rules.cr=crScore(document.getElementById("rule-cr").value);
       t.settings.sort=document.getElementById("rule-sort").value;
       t.settings.autoSort=document.getElementById("set-autosort").checked;
       t.settings.autoFit=document.getElementById("set-autofit").checked;
@@ -5096,7 +5106,7 @@ case "google-login":case "google-info":googleLogin();break;
     case "table-bg-clear":ui.tableBg=null;render();break;
     case "table-mode":ui.tableMode=el.dataset.mode;render();break;
     case "more-toggle":ui.moreOpen=!ui.moreOpen;render();break;
-    case "more-save":{const t=tourById(id);t.settings.sort=document.getElementById("more-sort").value;t.rules.cr=Number(document.getElementById("more-cr").value)||60;saveDB();render();toast("সাজানো + CR সেভ হয়েছে স্যার");break}
+    case "more-save":{const t=tourById(id);t.settings.sort=document.getElementById("more-sort").value;t.rules.cr=crScore(document.getElementById("more-cr").value);saveDB();render();toast("সাজানো + CR সেভ হয়েছে স্যার");break}
     case "table-info":infoBox("ডিজাইনের তথ্য",'<div class="info-pills"><div class="info-pill"><span>টেমপ্লেট</span><b>'+(ui.tableTemplate+1)+" / "+TABLE_TEMPLATES+'</b></div><div class="info-pill"><span>থিম</span><b>'+esc(THEMES[ui.tableColor].name)+'</b></div><div class="info-pill"><span>সাইজ</span><b>১০৮০ × ১৩৫০</b></div><div class="info-pill"><span>কলাম</span><b>র‍্যাংক · টিম · জয় · ম্যাচ · প্লেসমেন্ট · কিল · মোট</b></div><div class="info-pill note"><b>★ = Champion Rush পয়েন্ট পার</b></div><div class="info-pill note"><b>ফ্রি পোস্টারে MEX ফুটার থাকবে</b></div></div>');break;
     case "download-table":{const t=tableTour();const cf=document.getElementById("custom-footer");if(cf)ui.customFooter=cf.value;
       gateMode(ui.tableMode,async()=>{showGlassLoad("পোস্টার তৈরি হচ্ছে","একটু অপেক্ষা করুন স্যার");try{render();await new Promise(r=>setTimeout(r,60));const c=document.getElementById("table-canvas");await canvasPNG(c,"mex-standings-"+t.name.replace(/\s+/g,"-").toLowerCase()+".png");toast("পোস্টার ডাউনলোড হয়েছে স্যার 🎉")}finally{hideGlassLoad()}});break}
@@ -5162,7 +5172,7 @@ case "google-login":case "google-info":googleLogin();break;
     case "magic-close":magicClose();break;
     case "magic-voice":if(magic){magic.voice=!magic.voice;renderMagic();if(magic.voice)magicSay(magic.sayText);else if("speechSynthesis" in window)speechSynthesis.cancel();toast(magic.voice?"ভয়েস চালু স্যার 🔊":"ভয়েস বন্ধ স্যার 🔇")}break;
     case "magic-mic":magicMic(el.dataset.target);break;
-    case "magic-format":magicSyncSetup();magic.format=el.dataset.value;magic.match=1;magic.map=magicMapFor(1);renderMagic();magicSay(magic.format==="cr"?"👑 Champion Rush স্যার — ৬ ম্যাচ, ম্যাপ B/P/K/N/S/R, CR চালু ৬০ পয়েন্টে। আমি ম্যাচ ১/৬ থেকে ৬/৬ পর্যন্ত স্ক্রিনশট চেয়ে নেব বস।":"🏟️ Scrim স্যার — ৩ ম্যাচ, Bermuda/Purgatory/Kalahari। আমি ম্যাচ ১/৩ থেকে ৩/৩ পর্যন্ত স্ক্রিনশট চেয়ে নেব বস।");break;
+    case "magic-format":magicSyncSetup();magic.format=el.dataset.value;magic.match=1;magic.map=magicMapFor(1);renderMagic();magicSay(magic.format==="cr"?"👑 Champion Rush স্যার — ৬ ম্যাচ, ম্যাপ B/P/K/N/S/R, CR আনলক "+crScore(magic.cr)+" পয়েন্টে। আমি ম্যাচ ১/৬ থেকে ৬/৬ পর্যন্ত স্ক্রিনশট চেয়ে নেব বস।":"🏟️ Scrim স্যার — ৩ ম্যাচ, Bermuda/Purgatory/Kalahari। আমি ম্যাচ ১/৩ থেকে ৩/৩ পর্যন্ত স্ক্রিনশট চেয়ে নেব বস।");break;
     case "magic-setup-next":magicSetupNext();break;
     case "magic-team-next":magicTeamNext(false);break;
     case "magic-team-skip":magicTeamNext(true);break;
@@ -5230,6 +5240,7 @@ document.addEventListener("change",async e=>{
     up.status=fixerTeamCount(up.teamText)?fixerTeamCount(up.teamText)+"টি টিমের তালিকা পেয়েছি স্যার ✓":"ফাইলে টিম তালিকা বোঝা যায়নি স্যার — ফরম্যাট দেখুন বস।";
     fixerRerender();
   }
+  else if(el.id==="fxup-format"){fixerSyncUp();fixerRerender()}
   else if(el.classList.contains("fxup-map")){fixerSyncUp();fixerRerender()}
   else if(el.id==="calc-map"){ui.calcMap=el.value;render()}
   else if(el.classList.contains("sc-place")){updateScoreTotals()}
@@ -5243,7 +5254,7 @@ document.addEventListener("change",async e=>{
     if(idx===0){magic.step="shot2";renderMagic();magicSay("স্ক্রিনশট ১ পেয়েছি স্যার ✓ এখন "+magicProgress()+"-এর স্ক্রিনশট ২ দিন বস 📸")}
     else{magicRunScan()}
   }
-  else if(el.id==="mg-tour"&&magic){magic.tid=el.value;const t=magicTour();if(t){magic.format=t.format||"normal";magic.match=t.matches.length?Math.max(...t.matches.map(m=>m.number))+1:1}renderMagic()}
+  else if(el.id==="mg-tour"&&magic){magic.tid=el.value;const t=magicTour();if(t){magic.format=t.format||"normal";magic.cr=crScore(t.rules&&t.rules.cr);magic.match=t.matches.length?Math.max(...t.matches.map(m=>m.number))+1:1}renderMagic()}
   else if(el.id==="mg-map2"&&magic){magic.map=el.value}
   else if(el.classList.contains("mg-team")&&magic){const row=(magic.rows||[]).find(r=>r.rank===Number(el.dataset.rank));if(row){
     if(el.value)(magic.rows||[]).forEach(r=>{if(r!==row&&r.teamId===el.value){r.teamId=null;r.unmatched=true;r.suggestedName=playerTeamName(r.players);toast("একই টিম দুইবার বসানো আটকানো হয়েছে স্যার — #"+r.rank+" এখন মেলেনি")}});
@@ -5253,7 +5264,7 @@ document.addEventListener("change",async e=>{
     pshot.shots[Number(el.dataset.match)-1]=await fileToDataURL(el.files[0],1600);
     render();
   }
-  else if(el.id==="ps-tour"&&pshot){pshotSyncSetup();pshot.fixTeamId="";render()}
+  else if(el.id==="ps-tour"&&pshot){pshotSyncSetup();const _t=pshotTour();if(_t)pshot.cr=crScore(_t.rules&&_t.rules.cr);pshot.fixTeamId="";render()}
   else if(el.id==="ps-fix-team"&&pshot){pshot.fixTeamId=el.value}
   else if(el.id==="table-bg-file"&&el.files[0]){ui.tableBg=await fileToDataURL(el.files[0],1080);render();toast("পটভূমি বসেছে স্যার")}
   else if(el.id==="gen-bg-file"&&el.files[0]){ui.genBg=await fileToDataURL(el.files[0],1080);render();toast("পটভূমি বসেছে স্যার")}
@@ -5296,6 +5307,7 @@ document.addEventListener("input",e=>{
       const set=(id,v)=>{const n=document.getElementById(id);if(n)n.textContent=v};
       set("ps-pp-"+entry.match,x.placePts);set("ps-kp-"+entry.match,x.killPts);set("ps-tot-"+entry.match,x.total)}
   }
+  else if(e.target.classList&&e.target.closest&&e.target.closest(".cr-score")){const v=crScore(e.target.value);const meta=document.getElementById("setup-cr-meta");if(meta&&e.target.id==="setup-cr")meta.textContent=v+" পয়েন্ট";if(e.target.id==="mg-cr"&&magic)magic.cr=v;if(e.target.id==="ps-cr"&&pshot)pshot.cr=v;if(e.target.id==="fxup-cr")fixerUpEnsure().cr=v;if(e.target.id==="setup-cr"&&ui.setup)ui.setup.cr=v}
   else if(e.target.id==="fxup-team"){const up=fixerUpEnsure();up.teamText=e.target.value;const c=document.getElementById("fxup-team-count");const n=fixerTeamCount(up.teamText);if(c)c.textContent=n?n+"টি টিম পাওয়া গেছে ✓":"তালিকা না দিলেও চলবে — খেলোয়াড়ের নামে টিম হবে"}
   else if(e.target.id==="custom-footer"){ui.customFooter=e.target.value}
   else if(e.target.classList.contains("mn-in")){manualSync();manualRefreshTotals()}
