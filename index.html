@@ -1516,6 +1516,44 @@ body.ui-in .create-cta{animation-delay:.1s}body.ui-in .cat-head{animation-delay:
 @media(max-height:640px){.fixer-modes button{min-height:34px;font-size:12px}.fxup-shotbtn{min-height:62px}.fxup-shotbtn img{height:48px}.fxup-team{min-height:64px}}
 @media(prefers-reduced-motion:reduce){.fxup,.fxup-match{animation:none!important}.fixer-modes button{transition:none}}
 
+
+/* ===== Fixer problem mode compact category + premium mic (2026-12-29) =====
+   8 big chips -> ONE category dropdown; short replies, small actions;
+   premium animated mic (pulse rings + waveform), silence auto-off. */
+.fixer-cat{flex:0 0 auto;margin:0 0 8px;border:1.5px solid #bcd8a8;border-radius:14px;background:linear-gradient(180deg,#fbfdf8,#eef6e9);overflow:hidden}
+.fixer-cat summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:42px;padding:8px 12px;font-weight:800;font-size:13.5px;color:#2f6b16;-webkit-tap-highlight-color:transparent}
+.fixer-cat summary::-webkit-details-marker{display:none}
+.fixer-cat summary .fc-arrow{margin-left:auto;transition:transform .3s cubic-bezier(.34,1.45,.64,1);font-size:12px}
+.fixer-cat[open ] summary .fc-arrow{transform:rotate(180deg)}
+.fixer-cat-list{max-height:172px;overflow-y:auto;overscroll-behavior:contain;padding:2px 8px 8px;animation:fixerMsg .35s cubic-bezier(.2,1.2,.35,1) both}
+.fixer-cat-group{font-size:11px;font-weight:800;letter-spacing:.02em;color:#5b7a4a;margin:7px 4px 4px}
+.fixer-cat-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid #d9e8cf;background:#fff;color:#1d4d0e;border-radius:11px;min-height:38px;padding:7px 10px;margin:0 0 5px;font-weight:700;font-size:13px;cursor:pointer;transition:transform .22s cubic-bezier(.34,1.45,.64,1),background .2s}
+.fixer-cat-item:active{transform:scale(.97);background:#ddefc9}
+.fixer-pop .fixer-msg{font-size:13px;line-height:1.55;padding:9px 11px}
+.fixer-pop .fixer-msg b{background:linear-gradient(180deg,transparent 62%,#cdeebd 62%);border-radius:3px;padding:0 1px}
+.fixer-pop .fixer-msg.me b{background:none}
+.fixer-pop .fixer-acts{gap:6px;margin-top:8px}
+.fixer-pop .fixer-act{min-height:36px;padding:7px 11px;font-size:12.5px;border-radius:10px}
+.fixer-pop .fixer-text{resize:none;min-height:44px;max-height:76px;padding:11px 12px;font-size:14px;overflow-y:auto}
+.fixer-pop .fixer-send{min-height:44px;padding:8px 12px;font-size:13.5px}
+.fixer-mic{position:relative;flex:0 0 48px;width:48px;height:48px;border-radius:15px;border:1.5px solid #bcd8a8;background:linear-gradient(145deg,#ffffff,#eef6e9 55%,#ddefc9);color:#2f6b16;cursor:pointer;display:grid;place-items:center;padding:0;overflow:visible;-webkit-tap-highlight-color:transparent;transition:transform .25s cubic-bezier(.34,1.45,.64,1),background .25s,box-shadow .25s;box-shadow:0 8px 18px #2f6b1622,inset 0 1px 0 #fff}
+.fixer-mic:active{transform:scale(.93)}
+.fixer-mic .fm-ic{font-size:21px;line-height:1;position:relative;z-index:2}
+.fixer-mic .fm-wave{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);display:none;align-items:flex-end;gap:2.5px;height:11px;z-index:2}
+.fixer-mic .fm-wave i{width:3px;border-radius:2px;background:#fff;height:4px;animation:fmWave .7s ease-in-out infinite}
+.fixer-mic .fm-wave i:nth-child(2){animation-delay:.12s}.fixer-mic .fm-wave i:nth-child(3){animation-delay:.24s}.fixer-mic .fm-wave i:nth-child(4){animation-delay:.36s}.fixer-mic .fm-wave i:nth-child(5){animation-delay:.48s}
+@keyframes fmWave{0%,100%{height:4px}50%{height:11px}}
+.fixer-mic.listening{background:linear-gradient(145deg,#7cc24f,#2f6b16);color:#fff;border-color:#2f6b16;box-shadow:0 10px 24px #2f6b1655}
+.fixer-mic.listening .fm-ic{transform:translateY(-4px)}
+.fixer-mic.listening .fm-wave{display:flex}
+.fixer-mic.listening::before,.fixer-mic.listening::after{content:"";position:absolute;inset:0;border-radius:15px;border:2px solid rgba(102,175,68,.65);pointer-events:none;animation:fmRing 1.6s ease-out infinite}
+.fixer-mic.listening::after{animation-delay:.8s}
+@keyframes fmRing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.38)}}
+.fixer-mic-status{flex:0 0 auto;margin:0 0 6px;font-size:12px;font-weight:700;color:#2f6b16;text-align:center;animation:fixerMsg .3s ease both}
+.fixer-mic-status:empty{display:none}
+@media(max-height:640px){.fixer-cat summary{min-height:36px;font-size:12.5px}.fixer-cat-list{max-height:138px}.fixer-mic{flex-basis:44px;width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){.fixer-cat-list,.fixer-mic-status{animation:none!important}.fixer-mic.listening::before,.fixer-mic.listening::after,.fixer-mic .fm-wave i{animation:none!important}.fixer-cat summary .fc-arrow,.fixer-cat-item,.fixer-mic{transition:none}}
+
 /* ===== Support PNG direct + laser eyes + single-page popup (2026-12-29) =====
    Forhad's own PNG (cropped, threshold-cleaned, transparent) used directly —
    NO circle/badge/layout under it in trigger or popup. Laser eyes + gentle
@@ -3647,6 +3685,14 @@ function pshotStandingsHTML(t){
    step-by-step answers with direct action buttons, self-diagnose of the
    current data. No external AI/API, never blocks. */
 let fixerMsgs=[];
+/* Voice reply placeholder: Forhad will supply his voice file/tone later.
+   Until then ready=false and replies stay TEXT ONLY — never faked. */
+const FIXER_VOICE={ready:false,src:"",tone:""};
+function fixerVoiceReply(text){
+  if(!FIXER_VOICE.ready||!FIXER_VOICE.src)return false;
+  try{const a=new Audio(FIXER_VOICE.src);a.play();return true}catch(e){return false}
+}
+let fixerRec=null,fixerMicOn=false,fixerMicTimer=null,fixerMicStatus="",fixerMicHeard="";
 function fixerBrainSVG(){
   return '<span class="fixer-brain-wrap" aria-hidden="true"><span class="fixer-ring"></span>'
   +'<svg class="fixer-brain" viewBox="0 0 100 100" role="img" aria-label="গ্লাস ব্রেইন">'
@@ -3664,88 +3710,108 @@ function fixerBrainSVG(){
   +'<circle class="fb-neuron n3" cx="50" cy="50" r="4"/><circle class="fb-neuron n4" cx="40" cy="64" r="4"/>'
   +'<circle class="fb-neuron n2" cx="62" cy="64" r="4"/></svg></span>';
 }
-const FIXER_CHIPS=[
-  ["🔍 আমার সমস্যা নিজে খুঁজে দাও","আমার সমস্যা নিজে খুঁজে দাও"],
-  ["📸 স্ক্যান কাজ করছে না","স্ক্যান কাজ করছে না"],
-  ["👥 টিম ম্যাচ হচ্ছে না","টিম ম্যাচ হচ্ছে না"],
-  ["🏆 পয়েন্ট টেবিল বানাবো","পয়েন্ট টেবিল কিভাবে বানাবো"],
-  ["👑 Champion Rush নিয়ম","Champion Rush নিয়ম কি"],
-  ["🖼️ হোস্ট স্ক্রিনশট নিতে ভুলেছে","হোস্ট স্ক্রিনশট নিতে ভুলেছে"],
-  ["🔧 এক টিমের পয়েন্ট ভুল","এক টিমের পয়েন্ট ভুল হয়েছে"],
-  ["🎨 পোস্টার ডাউনলোড","পোস্টার ডাউনলোড হচ্ছে না"]];
+const FIXER_CATS=[
+ ["🔍 নিজে চেক",["🔍 আমার সমস্যা খুঁজে দাও","আমার সমস্যা নিজে খুঁজে দাও"]],
+ ["📸 স্ক্যান ও টিম",["📸 স্ক্যান কাজ করছে না","স্ক্যান কাজ করছে না"],["👥 টিম ম্যাচ হচ্ছে না","টিম ম্যাচ হচ্ছে না"],["🖼️ হোস্ট স্ক্রিনশট ভুলেছে","হোস্ট স্ক্রিনশট নিতে ভুলেছে"]],
+ ["🏆 টেবিল ও নিয়ম",["🏆 পয়েন্ট টেবিল বানাবো","পয়েন্ট টেবিল কিভাবে বানাবো"],["👑 Champion Rush নিয়ম","Champion Rush নিয়ম কি"],["🔧 এক টিমের পয়েন্ট ভুল","এক টিমের পয়েন্ট ভুল হয়েছে"],["🎨 পোস্টার ডাউনলোড","পোস্টার ডাউনলোড হচ্ছে না"]]];
+const FIXER_CHIPS=FIXER_CATS.flatMap(g=>g.slice(1));
+/* Short proper-Bangla answers: bold main point + practical steps only.
+   k = Bangla/Banglish/English synonyms (spoken wording understood);
+   s = one-line version used when two problems come together. */
 const FIXER_KB=[
- {k:["স্ক্যান","scan","ocr","পড়তে পারছে না","পড়ছে না","screenshot por","ছবি পড়","eliminations","কিলস"],
-  a:"<b>স্ক্যান সমস্যার সমাধান স্যার:</b>\n১) প্রতি ম্যাচে ঠিক <b>২টি স্ক্রিনশট</b> দিন — একটায় উপরের র‍্যাংক, আরেকটায় নিচের র‍্যাংক থাকতে হবে।\n২) ছবি ঝাপসা/কাটা হলে আবার পরিষ্কার স্ক্রিনশট দিন, কিলের সংখ্যা যেন দেখা যায়।\n৩) ইন্টারনেট চালু রাখুন — স্ক্যান ইঞ্জিন লোড হতে লাগে।\n৪) বাংলা “কিলস” আর English “Eliminations” দুটোই পড়ে, কাটা লেখাও চলে।\n৫) তবু না পড়লে রিভিউ টেবিলে হাতে র‍্যাংক/কিল বসিয়ে দিন — কাজ কখনো আটকাবে না বস।",
-  acts:[["🤖 এআই ম্যাজিক খুলুন","magic"],["📸 নতুন স্ক্যান","scan"]]},
- {k:["টিম ম্যাচ","match hocche na","match হচ্ছে না","নাম মিলছে না","unmatched","টিম চিনছে না","verify"],
-  a:"<b>টিম ম্যাচ না হলে স্যার:</b>\n১) টিম তালিকায় প্রতি টিমের <b>২ খেলোয়াড়ের ইন-গেম নাম</b> ঠিকমতো দিন — বানান একটু আলাদা হলেও সিস্টেম মিলিয়ে নেয়।\n২) এক খেলোয়াড় মিললেই টিম ধরা হয়।\n৩) একদম না মিললেও সমস্যা নেই — <b>এক খেলোয়াড়ের নাম দিয়েই টিম অটো তৈরি</b> হবে, পরে আসল নামে বদলে নিলে পয়েন্ট থাকবে।\n৪) রিভিউতে ড্রপডাউন থেকে নিজে টিম বেছে দিতে পারবেন।\n৫) টিমের খেলোয়াড় ফাঁকা থাকলে সিস্টেম স্কোয়াড সাজেস্ট করবে, নিশ্চিত করলেই হবে।",
+ {k:["স্ক্যান","scan","ocr","পড়তে পারছে না","পড়ছে না","porte parche na","porche na","ছবি পড়","eliminations","কিলস","screenshot por","ছবি বুঝ","ঝাপসা"],
+  a:"<b>স্ক্যান ঠিক করুন স্যার:</b>\n১) প্রতি ম্যাচে <b>২টি পরিষ্কার স্ক্রিনশট</b> দিন — উপরের ও নিচের র‍্যাংক।\n২) ইন্টারনেট চালু রাখুন।\n৩) তবু না পড়লে রিভিউতে হাতে র‍্যাংক/কিল বসান — কাজ আটকাবে না।",
+  s:"স্ক্যানে প্রতি ম্যাচে <b>২টি পরিষ্কার স্ক্রিনশট</b> + ইন্টারনেট; না পড়লে রিভিউতে হাতে বসান।",
+  acts:[["🤖 এআই ম্যাজিক","magic"],["📸 নতুন স্ক্যান","scan"]]},
+ {k:["টিম ম্যাচ","match hocche na","match হচ্ছে না","নাম মিলছে না","milche na","unmatched","টিম চিনছে না","verify","টিম পাচ্ছে না","team match","নাম মেলে না","মিলতেছে না"],
+  a:"<b>টিম ম্যাচ স্যার:</b>\n১) তালিকায় প্রতি টিমের <b>২ খেলোয়াড়ের ইন-গেম নাম</b> দিন — বানান একটু ভুল হলেও মিলবে।\n২) না মিললেও <b>এক খেলোয়াড়ের নামে টিম অটো তৈরি</b> হবে, পরে আসল নাম বসালে পয়েন্ট থাকবে।",
+  s:"টিম না মিললে <b>এক খেলোয়াড়ের নামে টিম অটো তৈরি</b> হবে — পরে নাম বদলালেও পয়েন্ট থাকবে।",
   acts:[["👥 টিমের তথ্য","teams"],["🤖 এআই ম্যাজিক","magic"]]},
- {k:["হোস্ট","ভুলে","ভুলেছে","player screenshot","প্লেয়ারের স্ক্রিনশট","নিজের স্ক্রিনশট","host"],
-  a:"<b>হোস্ট স্ক্রিনশট নিতে ভুললে স্যার:</b>\n১) ক্যাটাগরি থেকে <b>প্লেয়ারের স্ক্রিনশট দিয়ে পয়েন্ট টেবিল</b> খুলুন।\n২) প্রতি টিমের নাম দিন, তারপর ওই টিমের নিজের ম্যাচ স্ক্রিনশটগুলো সিরিয়ালি আপলোড করুন।\n৩) স্ক্রিনশট থেকে র‍্যাংক (#9/12 ধরনের), ম্যাপ আর K কলামের কিল নিজে পড়ে নেবে।\n৪) রিভিউ দেখে নিশ্চিত করুন — পরের টিম, এভাবে সব টিম শেষে ফাইনাল পোস্টার।\nটিম তালিকা থাকলে যাচাই হবে, না থাকলে এক খেলোয়াড়ের নামেই টিম ধরা হবে বস।",
+ {k:["হোস্ট","ভুলে গেছে","ভুলেছে","player screenshot","প্লেয়ারের স্ক্রিনশট","নিজের স্ক্রিনশট","host","হোস্ট স্ক্রিনশট","স্ক্রিনশট ছবি nai","host screenshot nai","স্ক্রিনশট নাই","screenshot nai","ss nai"],
+  a:"<b>হোস্ট স্ক্রিনশট ভুললে স্যার:</b>\n১) <b>প্লেয়ারের স্ক্রিনশট</b> অপশন খুলুন।\n২) প্রতি টিমের নিজের স্ক্রিনশট সিরিয়ালি দিন — র‍্যাংক/ম্যাপ/কিল নিজে পড়বে।\n৩) রিভিউ নিশ্চিত করলেই ফাইনাল পোস্টার।",
+  s:"হোস্ট ভুললে <b>প্লেয়ারের স্ক্রিনশট</b> দিয়ে প্রতি টিমের নিজের ছবি দিন।",
   acts:[["🖼️ প্লেয়ারের স্ক্রিনশট","pshot"]]},
- {k:["এক টিমের পয়েন্ট ভুল","পয়েন্ট ভুল","ভুল পয়েন্ট","fix team","ঠিক কর","সংশোধন","আপিল","appeal"],
-  a:"<b>এক টিমের পয়েন্ট ভুল হলে স্যার:</b>\n১) <b>প্লেয়ারের স্ক্রিনশট</b> অপশনে গিয়ে “এক টিমের পয়েন্ট ঠিক করুন” বেছে নিন।\n২) ওই টিমটা সিলেক্ট করুন — নাম নিজে বসে যাবে।\n৩) ওই টিমের সব ম্যাচের স্ক্রিনশট আপলোড করুন।\n৪) পুরোনো বনাম নতুন পয়েন্ট পাশাপাশি দেখাবে, নিশ্চিত করলেই শুধু ওই টিম ঠিক হবে — বাকি টিম untouched থাকবে বস।\nমনে রাখবেন স্যার, পয়েন্ট টেবিল আপিল ম্যাচের <b>৫ মিনিটের মধ্যে</b> করতে হয়।",
+ {k:["এক টিমের পয়েন্ট ভুল","পয়েন্ট ভুল","ভুল পয়েন্ট","point vul","point bhul","fix team","ঠিক কর","সংশোধন","আপিল","appeal","point kom","পয়েন্ট কম","পয়েন্ট বেশি"],
+  a:"<b>এক টিমের পয়েন্ট ঠিক করুন স্যার:</b>\n১) <b>প্লেয়ারের স্ক্রিনশট → এক টিমের পয়েন্ট ঠিক করুন</b> বেছে টিম সিলেক্ট করুন।\n২) ওই টিমের স্ক্রিনশট দিন — পুরোনো বনাম নতুন দেখে নিশ্চিত করুন।\nমনে রাখবেন: আপিল ম্যাচের <b>৫ মিনিটের মধ্যে</b>।",
+  s:"এক টিম ভুল হলে <b>প্লেয়ারের স্ক্রিনশট</b> থেকে শুধু ওই টিম ঠিক করুন (আপিল ৫ মিনিটে)।",
   acts:[["🔧 এক টিম ঠিক করুন","pshot-fix"]]},
- {k:["পয়েন্ট টেবিল বানাবো","কিভাবে বানাবো","কীভাবে বানাবো","point table ban","টেবিল তৈরি","শুরু করবো","কিভাবে শুরু"],
-  a:"<b>পয়েন্ট টেবিল বানানো সবচেয়ে সহজ স্যার:</b>\n১) <b>এআই ম্যাজিক পয়েন্ট টেবিল</b> খুলুন — এআই নিজেই সব চেয়ে নেবে।\n২) ফরম্যাট বলুন: <b>Champion Rush = ৬ ম্যাচ</b>, <b>Scrim = ৩ ম্যাচ</b>।\n৩) টুর্নামেন্টের নাম আর টিম তালিকা দিন (তালিকা না দিলেও চলবে)।\n৪) প্রতি ম্যাচে সিরিয়ালি <b>২টি স্ক্রিনশট</b> দিন।\n৫) রিভিউ দেখে এক ট্যাপে নিশ্চিত — অ্যানিমেটেড টেবিল তৈরি, শেষ ম্যাচে ফাইনাল পোস্টার বস।",
-  acts:[["🤖 এআই ম্যাজিক শুরু","magic"],["➕ টুর্নামেন্ট তৈরি","create"]]},
- {k:["champion rush","চ্যাম্পিয়ন রাশ","cr নিয়ম","cr rule","৬০ পয়েন্ট","60 point"],
-  a:"<b>Champion Rush নিয়ম স্যার:</b>\n• মোট <b>৬ ম্যাচ</b> — ম্যাপ Bermuda/Purgatory/Kalahari/NeXTerra/Solara/Alpine (B/P/K/N/S/R)।\n• প্রতি ম্যাচে পজিশন পয়েন্ট + কিল পয়েন্ট জমে।\n• <b>৬০ পয়েন্টে CR চালু</b> হয়। চালু হওয়ার <b>পরের ম্যাচে Booyah</b> নিলেই চ্যাম্পিয়ন — একই ম্যাচে ৬০ পার + Booyah হলে চ্যাম্পিয়ন হবে না।\n• ৬ ম্যাপ শেষে কেউ চ্যাম্পিয়ন না হলে মোট পয়েন্টে এগিয়ে থাকা টিমই চ্যাম্পিয়ন।\n• কোনো পয়েন্ট মাইনাস নেই বস — শুধু পজিশন + কিল।",
-  acts:[["🤖 CR শুরু করুন","magic"]]},
- {k:["scrim","স্ক্রিম"],
-  a:"<b>Scrim নিয়ম স্যার:</b>\n• মোট <b>৩ ম্যাচ</b> — Bermuda, Purgatory, Kalahari।\n• প্রতি ম্যাচে পজিশন পয়েন্ট + কিল পয়েন্ট, ৩ ম্যাচের যোগফলে র‍্যাংক।\n• সমান পয়েন্ট হলে: বেশি জয় → বেশি কিল → বেশি পজিশন পয়েন্ট → শেষ ম্যাচের পজিশন।\n• এআই ম্যাজিকে Scrim বেছে নিলেই ম্যাচ ১/৩ থেকে ৩/৩ সিরিয়ালি স্ক্রিনশট চাইবে বস।",
+ {k:["পয়েন্ট টেবিল বানাবো","কিভাবে বানাবো","কীভাবে বানাবো","point table ban","টেবিল তৈরি","শুরু করবো","কিভাবে শুরু","table banabo","banate chai","banabo","পয়েন্ট টেবিল কিভাবে","টেবিল কিভাবে","তৈরি কিভাবে","তৈরি করবো"],
+  a:"<b>টেবিল বানানো সহজ স্যার:</b>\n১) <b>এআই ম্যাজিক</b> খুলুন, ফরম্যাট বলুন — <b>Champion Rush ৬ ম্যাচ / Scrim ৩ ম্যাচ</b>।\n২) নাম + টিম তালিকা দিন (তালিকা ছাড়াও চলবে)।\n৩) প্রতি ম্যাচে <b>২ স্ক্রিনশট</b> → রিভিউ নিশ্চিত → টেবিল ও পোস্টার তৈরি।",
+  s:"<b>এআই ম্যাজিক</b> খুলে ফরম্যাট, তালিকা আর প্রতি ম্যাচে ২ স্ক্রিনশট দিন।",
+  acts:[["🤖 এআই ম্যাজিক","magic"],["➕ টুর্নামেন্ট তৈরি","create"]]},
+ {k:["champion rush","চ্যাম্পিয়ন রাশ","cr নিয়ম","cr rule","cr niom","৬০ পয়েন্ট","60 point","champion hobe","চ্যাম্পিয়ন হবে"],
+  a:"<b>Champion Rush স্যার:</b> <b>৬ ম্যাচ</b> (B/P/K/N/S/R), পজিশন + কিল পয়েন্ট জমে।\n<b>৬০ পয়েন্টে CR চালু</b> — পরের ম্যাচে <b>Booyah</b> নিলেই চ্যাম্পিয়ন (একই ম্যাচে নয়)।\n৬ ম্যাচে কেউ না হলে মোট পয়েন্টে এগিয়ে থাকা টিম চ্যাম্পিয়ন। পয়েন্ট মাইনাস নেই।",
+  s:"CR: <b>৬ ম্যাচ, ৬০ পয়েন্টে চালু</b>, পরের ম্যাচে Booyah = চ্যাম্পিয়ন।",
+  acts:[["🤖 CR শুরু","magic"]]},
+ {k:["scrim","স্ক্রিম","3 match","৩ ম্যাচ"],
+  a:"<b>Scrim স্যার:</b> <b>৩ ম্যাচ</b> — Bermuda, Purgatory, Kalahari।\nপজিশন + কিল পয়েন্টের যোগফলে র‍্যাংক। সমান হলে জয় → কিল → পজিশন পয়েন্ট → শেষ ম্যাচ।",
+  s:"Scrim: <b>৩ ম্যাচ</b> (B/P/K), পজিশন + কিলের যোগফলে র‍্যাংক।",
   acts:[["🤖 Scrim শুরু","magic"]]},
- {k:["পয়েন্ট সিস্টেম","point system","কত পয়েন্ট","placement","পজিশন পয়েন্ট","garena","কিল পয়েন্ট","হিসাব কিভাবে"],
-  a:"<b>Garena পয়েন্ট সিস্টেম স্যার:</b>\nপজিশন পয়েন্ট: ১ম <b>১২</b>, ২য় <b>৯</b>, ৩য় <b>৮</b>, ৪র্থ <b>৭</b>, ৫ম <b>৬</b>, ৬ষ্ঠ <b>৫</b>, ৭ম <b>৪</b>, ৮ম <b>৩</b>, ৯ম <b>২</b>, ১০ম <b>১</b>, ১১–১২তম <b>০</b>।\n<b>১ কিল = ১ পয়েন্ট।</b>\nম্যাচের মোট = পজিশন পয়েন্ট + কিল পয়েন্ট। সব ম্যাচের যোগফলই স্ট্যান্ডিং।\nজয় শুধু ওই ম্যাচেই চিহ্নিত হয়, টেবিলে মোট জয়ের সংখ্যা দেখায়। কোনো পয়েন্ট মাইনাস নেই বস।",
-  acts:[["🏆 পয়েন্ট টেবিল দেখুন","tables"]]},
- {k:["misha","মিশা","duplicate skill","ডুপ্লিকেট স্কিল","নিয়ম","rules","rulebook","রুলবুক","নিষেধ","ban"],
-  a:"<b>MEX টুর্নামেন্ট নিয়ম (সংক্ষেপ) স্যার:</b>\n• Garena অফিসিয়াল পয়েন্ট সিস্টেম ও টাই-ব্রেকার চলে।\n• <b>Misha ক্যারেক্টার নিষেধ</b> Champion Rush-এ।\n• একই active skill ডুপ্লিকেট ব্যবহার করা যাবে না।\n• CR-এ solo/duo/trio খেলা যাবে না, পুরো স্কোয়াড লাগবে।\n• রেজিস্টার না করা খেলোয়াড় খেললে ওই ম্যাচের পয়েন্ট বাতিল।\n• Team-up বা hack হলে সরাসরি disqualify।\n• পয়েন্ট টেবিল আপিল <b>৫ মিনিটের মধ্যে</b>।\nপুরো রুলবুক সাপোর্ট পপআপের অফিসিয়াল লিংকে আছে বস।",
-  acts:[["🛟 সাপোর্ট ও রুলবুক","support"]]},
- {k:["tie","টাই","সমান পয়েন্ট","equal"],
-  a:"<b>সমান পয়েন্ট হলে স্যার (Garena টাই-ব্রেকার):</b>\n১) মোট পয়েন্ট\n২) বেশি Booyah/জয়\n৩) বেশি মোট কিল\n৪) বেশি পজিশন পয়েন্ট\n৫) শেষ ম্যাচে ভালো পজিশন\nসিস্টেম নিজেই এই ক্রমে র‍্যাংক সাজিয়ে দেয় বস — হাতে কিছু করতে হবে না।",
+ {k:["পয়েন্ট সিস্টেম","point system","কত পয়েন্ট","koto point","placement","পজিশন পয়েন্ট","garena","কিল পয়েন্ট","হিসাব কিভাবে","point hisab"],
+  a:"<b>Garena পয়েন্ট স্যার:</b> ১ম <b>১২</b>, ২য় <b>৯</b>, ৩য় <b>৮</b>, ৪র্থ <b>৭</b>, ৫ম <b>৬</b>, ৬ষ্ঠ <b>৫</b>, ৭ম <b>৪</b>, ৮ম <b>৩</b>, ৯ম <b>২</b>, ১০ম <b>১</b>, ১১–১২তম <b>০</b>।\n<b>১ কিল = ১ পয়েন্ট।</b> মোট = পজিশন + কিল। মাইনাস নেই।",
+  s:"পজিশন <b>১২/৯/৮/৭/৬/৫/৪/৩/২/১/০/০</b>, <b>১ কিল = ১ পয়েন্ট</b>।",
   acts:[["🏆 টেবিল দেখুন","tables"]]},
- {k:["লগ ইন","login","পাসওয়ার্ড","password","অ্যাকাউন্ট","signup","সাইন আপ","google"],
-  a:"<b>লগ ইন সমস্যা স্যার:</b>\n১) Gmail আর পাসওয়ার্ড ঠিকমতো দিন, “মনে রাখুন” চালু রাখুন।\n২) অ্যাকাউন্ট না থাকলে “অ্যাকাউন্ট তৈরি করুন” — যাচাই কোড স্ক্রিনেই দেখাবে, ওটাই বসান।\n৩) পাসওয়ার্ড ভুলে গেলে “পাসওয়ার্ড ভুলে গেছেন?” থেকে রিসেট করুন।\n৪) Google লগ ইন এখনো চালু হয়নি স্যার — Gmail/পাসওয়ার্ডেই সব ফিচার চলবে।\nমনে রাখবেন বস, তথ্য এই ব্রাউজারেই থাকে — ব্যাকআপ রপ্তানি করে রাখলে নিরাপদ।",
+ {k:["misha","মিশা","duplicate skill","ডুপ্লিকেট স্কিল","নিয়ম","niom","rules","rulebook","রুলবুক","নিষেধ","ban","hack","team up","team-up"],
+  a:"<b>মূল নিয়ম স্যার:</b> <b>Misha নিষেধ</b> (CR), ডুপ্লিকেট active skill নয়, পুরো স্কোয়াড লাগবে।\nরেজিস্টার ছাড়া খেলোয়াড় = ওই ম্যাচের পয়েন্ট বাতিল। Hack/team-up = disqualify। আপিল <b>৫ মিনিটে</b>।",
+  s:"<b>Misha নিষেধ</b>, পুরো স্কোয়াড, আপিল ৫ মিনিটে — পুরো রুলবুক সাপোর্টে।",
+  acts:[["🛟 সাপোর্ট ও রুলবুক","support"]]},
+ {k:["tie","টাই","সমান পয়েন্ট","soman point","equal","same point"],
+  a:"<b>সমান পয়েন্টে স্যার:</b> মোট পয়েন্ট → বেশি <b>জয়</b> → বেশি <b>কিল</b> → বেশি পজিশন পয়েন্ট → শেষ ম্যাচের পজিশন।\nসিস্টেম নিজেই সাজিয়ে দেয়।",
+  s:"সমান হলে <b>জয় → কিল → পজিশন পয়েন্ট → শেষ ম্যাচ</b>।",
+  acts:[["🏆 টেবিল দেখুন","tables"]]},
+ {k:["লগ ইন","login","পাসওয়ার্ড","password","অ্যাকাউন্ট","account","signup","সাইন আপ","google","dhukte parchi na","ঢুকতে পারছি না"],
+  a:"<b>লগ ইন স্যার:</b>\n১) Gmail/পাসওয়ার্ড ঠিক দিন, “মনে রাখুন” চালু রাখুন।\n২) নতুন হলে অ্যাকাউন্ট খুলুন — কোড স্ক্রিনেই দেখাবে।\n৩) ভুলে গেলে “পাসওয়ার্ড ভুলে গেছেন?” থেকে রিসেট করুন।",
+  s:"Gmail/পাসওয়ার্ড ঠিক দিন; নতুন হলে অ্যাকাউন্ট খুলুন, কোড স্ক্রিনেই আসবে।",
   acts:[["👤 প্রোফাইল","profile"],["🛟 সাপোর্ট","support"]]},
- {k:["ওয়ালেট","wallet","ব্যালেন্স","balance","প্রিমিয়াম","premium","পেমেন্ট","bkash","nagad"],
-  a:"<b>ওয়ালেট স্যার:</b>\n১) ওয়ালেটে গিয়ে পরিমাণ বেছে bKash/Nagad/Rocket-এ পাঠান।\n২) পাঠানোর নম্বর আর লেনদেন আইডি জমা দিন।\n৩) মালিক অনুমোদন করলেই ব্যালেন্স যোগ হবে — আসল টাকা ওয়েবসাইট নিজে নেয় না বস।\n৪) ব্যালেন্স দিয়ে প্রিমিয়াম প্ল্যান/পোস্টার আনলক করা যায়।\nসমস্যা হলে সাপোর্টে ডেভেলপারকে জানান স্যার।",
-  acts:[["💳 ওয়ালেট খুলুন","wallet"],["🛟 সাপোর্ট","support"]]},
- {k:["পোস্টার","poster","ডাউনলোড","download","শেয়ার","share","csv"],
-  a:"<b>পোস্টার সমস্যা স্যার:</b>\n১) আগে অন্তত একটা ম্যাচ সেভ থাকতে হবে, নাহলে পোস্টার ফাঁকা আসবে।\n২) টেবিল পেজে ডিজাইন, রঙের থিম বেছে PNG ডাউনলোড বা শেয়ার করুন।\n৩) স্ট্যান্ডিং ছাড়াও ওয়ারহেডস, ফ্র্যাগারস, টিম, স্লট ও সার্টিফিকেট পোস্টার আছে।\n৪) ডাউনলোড আটকালে ব্রাউজারের ডাউনলোড অনুমতি দিন, বা শেয়ার বাটনে ছবি পাঠিয়ে সেভ করুন।\n৫) CSV রপ্তানিও টেবিল পেজেই আছে বস।",
+ {k:["ওয়ালেট","wallet","ব্যালেন্স","balance","প্রিমিয়াম","premium","পেমেন্ট","payment","bkash","nagad","taka pathabo","টাকা পাঠাবো"],
+  a:"<b>ওয়ালেট স্যার:</b> পরিমাণ বেছে bKash/Nagad/Rocket-এ পাঠিয়ে নম্বর + লেনদেন আইডি জমা দিন।\nমালিক অনুমোদন করলেই <b>ব্যালেন্স যোগ</b> হবে।",
+  s:"ওয়ালেটে টাকা পাঠিয়ে আইডি জমা দিন — অনুমোদনে <b>ব্যালেন্স যোগ</b> হবে।",
+  acts:[["💳 ওয়ালেট","wallet"],["🛟 সাপোর্ট","support"]]},
+ {k:["পোস্টার","poster","ডাউনলোড","download","শেয়ার","share","csv","poster asche na","ছবি আসছে না"],
+  a:"<b>পোস্টার স্যার:</b>\n১) আগে অন্তত <b>এক ম্যাচ সেভ</b> থাকতে হবে।\n২) টেবিল পেজে ডিজাইন বেছে <b>PNG ডাউনলোড/শেয়ার</b> করুন।\n৩) আটকালে ডাউনলোড অনুমতি দিন, বা শেয়ারে পাঠিয়ে সেভ করুন।",
+  s:"পোস্টারের আগে <b>এক ম্যাচ সেভ</b> লাগবে; টেবিল পেজ থেকে PNG নিন।",
   acts:[["🏆 টেবিল ও পোস্টার","tables"]]},
- {k:["পুরোনো","cache","ক্যাশ","refresh","রিফ্রেশ","আপডেট দেখাচ্ছে না","overlap","উপরে উঠে","কেটে গেছে","লেখা কাটা"],
-  a:"<b>পুরোনো ভার্সন/লেখা কাটা দেখালে স্যার:</b>\n১) পেজটা refresh করুন।\n২) তবু পুরোনো দেখালে tab close করে আবার খুলুন — ব্রাউজার cache-এ পুরোনো কপি থাকে।\n৩) লেখা একটার উপর আরেকটা উঠলে বা কেটে গেলে screenshot পাঠান সাপোর্টে, শুধু ওই জায়গাটাই ঠিক করে দেওয়া হবে বস।",
+ {k:["পুরোনো","cache","ক্যাশ","refresh","রিফ্রেশ","আপডেট দেখাচ্ছে না","overlap","উপরে উঠে","কেটে গেছে","লেখা কাটা","purano dekhacche","ager moto"],
+  a:"<b>পুরোনো দেখালে স্যার:</b> refresh করুন; তবু হলে <b>tab close করে আবার খুলুন</b> (cache)।\nলেখা কাটা/overlap হলে screenshot সাপোর্টে পাঠান — শুধু ওই জায়গা ঠিক হবে।",
+  s:"পুরোনো দেখালে refresh, না হলে <b>tab close করে আবার খুলুন</b>।",
   acts:[["🛟 সাপোর্ট","support"]]},
- {k:["সাউন্ড","sound","শব্দ","আওয়াজ","click sound","swipe"],
-  a:"<b>সাউন্ড নিয়ম স্যার:</b>\n• Click করলে শুধু click শব্দ, swipe করলে শুধু swipe শব্দ — দুটো একসাথে বাজবে না।\n• আলাদা sound on/off বাটন নেই বস, এটাই ডিজাইন।\n• শব্দ না শুনলে ফোনের media volume বাড়ান, silent mode বন্ধ করুন।\n• এআই ম্যাজিকের ভয়েস গাইড আলাদা — ওখানে 🔊 বাটনে চালু/বন্ধ হয়।",
+ {k:["সাউন্ড","sound","শব্দ","আওয়াজ","click sound","swipe","shobdo nai","শব্দ নাই","শব্দ হচ্ছে না"],
+  a:"<b>সাউন্ড স্যার:</b> click = শুধু click শব্দ, swipe = শুধু swipe শব্দ। আলাদা on/off নেই।\nনা শুনলে <b>media volume</b> বাড়ান, silent mode বন্ধ করুন।",
+  s:"Click/swipe-এর আলাদা শব্দ; না শুনলে <b>media volume</b> দেখুন।",
   acts:[["🤖 এআই ম্যাজিক","magic"]]},
- {k:["zoom","জুম","বড় হচ্ছে","ছোট হচ্ছে"],
-  a:"স্যার, ওয়েবসাইটে <b>zoom in/out বন্ধ</b> রাখা হয়েছে যাতে ফোনে লেখা/বাটন এলোমেলো না হয় বস।\nপেজ নিজেই ফোনের মাপে সাজানো — pinch বা double-tap-এ বড় হবে না, এটাই ঠিক আচরণ।",
+ {k:["zoom","জুম","বড় হচ্ছে","ছোট হচ্ছে","boro hocche"],
+  a:"স্যার, <b>zoom বন্ধ</b> রাখা হয়েছে যাতে ফোনে লেখা এলোমেলো না হয়। পেজ নিজেই ফোনের মাপে সাজানো।",
+  s:"<b>Zoom বন্ধ</b> — পেজ ফোনের মাপেই সাজানো।",
   acts:[["🏠 হোম","home"]]},
- {k:["সাপোর্ট","support","যোগাযোগ","contact","ডেভেলপার","developer","whatsapp","telegram","নম্বর","number"],
-  a:"<b>যোগাযোগ স্যার:</b>\n• ওয়েবসাইট ডেভেলপার — Forhad/Tanim, WhatsApp: 01339953879\n• Telegram: @mextanimgaming2\nনিচের বাটনে সাপোর্ট পপআপ খুললেই সব এক ক্লিকে পাবেন বস।",
-  acts:[["🛟 সাপোর্ট পপআপ","support"]]},
- {k:["টিম তালিকা","team list","তালিকা কিভাবে","format","ফরম্যাট লিখবো"],
-  a:"<b>টিম তালিকার ফরম্যাট স্যার:</b>\nপ্রতি টিমে এভাবে লিখুন —\nTEAM NAME :- টিমের নাম\n1ST PLAYER / LEADER NAME :- প্রথম খেলোয়াড়ের ইন-গেম নাম\n2ND PLAYER NAME :- দ্বিতীয় খেলোয়াড়ের নাম\nটিমের নাম বা দ্বিতীয় খেলোয়াড় ফাঁকা রাখলেও চলবে বস। ১২ টিম পর্যন্ত পেস্ট করলেই সিস্টেম সাজিয়ে নেবে।",
+ {k:["সাপোর্ট","support","যোগাযোগ","contact","ডেভেলপার","developer","whatsapp","telegram","নম্বর","number","jogajog"],
+  a:"<b>যোগাযোগ স্যার:</b> Developer MEX Tanim Gaming — WhatsApp <b>01339953879</b>, Telegram <b>@mextanimgaming2</b>।\nসাপোর্ট পপআপে এক ক্লিকেই পাবেন।",
+  s:"WhatsApp <b>01339953879</b> / Telegram <b>@mextanimgaming2</b> — সাপোর্ট পপআপে।",
+  acts:[["🛟 সাপোর্ট","support"]]},
+ {k:["টিম তালিকা","team list","তালিকা কিভাবে","format","ফরম্যাট লিখবো","list kivabe","talika"],
+  a:"<b>টিম তালিকা স্যার:</b>\nTEAM NAME :- টিমের নাম\n1ST PLAYER / LEADER NAME :- ইন-গেম নাম\n2ND PLAYER NAME :- দ্বিতীয় নাম\nনাম/দ্বিতীয় খেলোয়াড় ফাঁকা রাখলেও চলবে।",
+  s:"তালিকায় <b>টিমের নাম + ২ খেলোয়াড়ের ইন-গেম নাম</b> দিন।",
   acts:[["👥 টিমের তথ্য","teams"],["🤖 এআই ম্যাজিক","magic"]]},
- {k:["ব্যাকআপ","backup","তথ্য হারিয়ে","ডেটা","অন্য ফোন"],
-  a:"<b>ব্যাকআপ স্যার:</b>\nতথ্য এই ব্রাউজারেই থাকে বস, তাই প্রোফাইল থেকে <b>ব্যাকআপ রপ্তানি</b> করে ফাইলটা রেখে দিন।\nঅন্য ফোন/ব্রাউজারে প্রোফাইল থেকে <b>ব্যাকআপ আমদানি</b> করলেই সব টুর্নামেন্ট ফিরে আসবে।\nReset করার আগে অবশ্যই ব্যাকআপ নিন স্যার।",
-  acts:[["👤 প্রোফাইল ও ব্যাকআপ","profile"]]},
- {k:["ম্যানুয়ালি","হাতে ঠিক","নিজে বসাবো","rank বদল","কিল বদল"],
-  a:"<b>ম্যানুয়ালি পয়েন্ট ঠিক করা স্যার:</b>\nসব জায়গাতেই <b>✏️ ম্যানুয়ালি পয়েন্ট ঠিক করুন</b> বাটন আছে বস — এআই ম্যাজিক রিভিউ/স্ট্যান্ডিং/ফাইনাল, প্লেয়ারের স্ক্রিনশট রিভিউ, হিসাব স্কোরকার্ড, টেবিল/স্ট্যান্ডিং।\nপ্রতি টিমের প্রতি ম্যাচে অবস্থান আর কিল বদলান, প্লেসমেন্ট পয়েন্ট/জয়/মোট নিজে হিসাব হবে। টিমের নাম বদল, টিম/ম্যাচ যোগ-সরানোও যায়।\nশেষে প্রিভিউতে পুরোনো বনাম নতুন দেখে নিশ্চিত করুন — ভুল হলে ↩️ আগের অবস্থায় ফিরুন দিয়ে শেষ পরিবর্তন ফেরত নেওয়া যাবে স্যার।",
+ {k:["ব্যাকআপ","backup","তথ্য হারিয়ে","ডেটা","অন্য ফোন","data hariye","data nai","সব মুছে"],
+  a:"<b>ব্যাকআপ স্যার:</b> প্রোফাইল থেকে <b>ব্যাকআপ রপ্তানি</b> করে ফাইল রাখুন।\nঅন্য ফোনে <b>ব্যাকআপ আমদানি</b> করলেই সব ফিরবে। Reset-এর আগে অবশ্যই ব্যাকআপ নিন।",
+  s:"প্রোফাইল থেকে <b>ব্যাকআপ রপ্তানি/আমদানি</b> করুন।",
+  acts:[["👤 প্রোফাইল","profile"]]},
+ {k:["ম্যানুয়ালি","হাতে ঠিক","নিজে বসাবো","rank বদল","কিল বদল","manually","hate thik","নিজে ঠিক"],
+  a:"<b>ম্যানুয়ালি ঠিক করুন স্যার:</b> সব জায়গায় <b>✏️ ম্যানুয়ালি পয়েন্ট ঠিক করুন</b> আছে।\nর‍্যাংক/কিল বদলান — হিসাব নিজে হবে। প্রিভিউ দেখে নিশ্চিত করুন, ভুল হলে ↩️ ফেরত নিন।",
+  s:"<b>✏️ ম্যানুয়ালি পয়েন্ট ঠিক করুন</b> থেকে র‍্যাংক/কিল বদলান।",
   acts:[["🏆 টেবিল থেকে ঠিক করুন","tables"]]},
- {k:["ভয়েস","voice","মাইক","mic","কথা বল"],
-  a:"<b>ভয়েস স্যার:</b>\nএআই ম্যাজিকে 🔊 চালু করলে এআই বাংলায় বলে বলে চেয়ে নেবে, 🎤 মাইকে টুর্নামেন্টের নাম/টিম তালিকাও বলা যায়।\nএই ফিক্সারে মাইক বাটনে সমস্যা বলতে পারবেন বস — উত্তর আমি বাংলায় লেখায় দেব স্যার, ভয়েসে বলব না।\nমাইক কাজ না করলে ব্রাউজারে microphone অনুমতি দিন — না দিলেও টাইপ করে সব চলবে, কিছু আটকাবে না।",
+ {k:["ভয়েস","voice","মাইক","mic","কথা বল","kotha bolbo","mic kaj kore na","মাইক কাজ করে না"],
+  a:"<b>ভয়েস স্যার:</b> এখানে 🎤 মাইকে সমস্যা বলুন — উত্তর <b>বাংলা লেখায়</b> দেব।\nমাইক না চললে microphone অনুমতি দিন; না দিলেও টাইপে সব চলবে।",
+  s:"🎤 মাইকে বলুন, উত্তর <b>বাংলা লেখায়</b>; অনুমতি না দিলে টাইপ করুন।",
   acts:[["🤖 এআই ম্যাজিক","magic"]]}];
 function fixerDiagnose(){
   const issues=[];const acts=[];
   if(!me()){
-    return {a:"স্যার, আপনি এখনো <b>লগ ইন করেননি</b> — তাই আপনার টুর্নামেন্টের তথ্য দেখতে পারছি না বস।\nলগ ইন/অ্যাকাউন্ট খুললেই আমি নিজে সব সমস্যা খুঁজে দেব। ততক্ষণ যেকোনো প্রশ্ন করুন, উত্তর দিচ্ছি।",
+    return {a:"স্যার, <b>লগ ইন করেননি</b> — লগ ইন করলেই নিজে চেক করে দেব। ততক্ষণ প্রশ্ন করুন বস।",
       acts:[["🛟 সাপোর্ট","support"]]};
   }
   const tours=myTournaments();
   if(!tours.length){
-    return {a:"স্যার, এখনো কোনো <b>টুর্নামেন্ট তৈরি হয়নি</b> — এটাই প্রথম কাজ বস।\nএআই ম্যাজিক খুললেই এআই ফরম্যাট, নাম, টিম তালিকা আর স্ক্রিনশট সিরিয়ালি চেয়ে পুরো টেবিল বানিয়ে দেবে।",
+    return {a:"স্যার, এখনো <b>টুর্নামেন্ট তৈরি হয়নি</b> — এআই ম্যাজিক খুললেই সিরিয়ালি চেয়ে টেবিল বানিয়ে দেবে বস।",
       acts:[["🤖 এআই ম্যাজিক শুরু","magic"],["➕ টুর্নামেন্ট তৈরি","create"]]};
   }
   tours.forEach(t=>{
@@ -3773,24 +3839,44 @@ function fixerDiagnose(){
   });
   if(!issues.length){
     const t=tours[0];const rows=computeStandings(t);
-    return {a:"স্যার, আমি নিজে চেক করলাম — <b>কোনো সমস্যা পাইনি বস ✅</b>\n“"+esc(t.name)+"”-এ "+(t.teams||[]).length+" টিম, "+(t.matches||[]).length+" ম্যাচ সেভ আছে"+(rows.length&&rows[0].total?" — এখন এগিয়ে <b>"+esc(dn(rows[0].team))+" ("+rows[0].total+" পয়েন্ট)</b>":"")+"।\nপরের ম্যাচের স্ক্রিনশট দিলেই টেবিল নিজে আপডেট হবে স্যার।",
+    return {a:"স্যার, চেক করলাম — <b>সমস্যা পাইনি ✅</b>\n“"+esc(t.name)+"”: "+(t.teams||[]).length+" টিম, "+(t.matches||[]).length+" ম্যাচ সেভ"+(rows.length&&rows[0].total?" — এগিয়ে <b>"+esc(dn(rows[0].team))+" ("+rows[0].total+" পয়েন্ট)</b>":"")+"।",
       acts:[["🤖 পরের ম্যাচ দিন","magic"],["🏆 পোস্টার বানান","tables"]]};
   }
   acts.push(["🤖 এআই ম্যাজিক","magic"],["🖼️ প্লেয়ারের স্ক্রিনশট","pshot"],["👥 টিমের তথ্য","teams"]);
-  return {a:"স্যার, আমি নিজে চেক করে <b>"+issues.length+"টি জায়গা</b> পেয়েছি বস:\n"+issues.map((x,i)=>(i+1)+") "+x).join("\n")+"\nনিচের বাটনে সরাসরি ঠিক করার জায়গায় যান স্যার।",acts};
+  return {a:"স্যার, <b>"+issues.length+"টি সমস্যা</b> পেয়েছি:\n"+issues.slice(0,4).map((x,i)=>(i+1)+") "+x).join("\n")+(issues.length>4?"\nআরও "+(issues.length-4)+"টি আছে বস।":"")+"\nবাটনে সরাসরি ঠিক করুন স্যার।",acts};
+}
+function fixerNorm(q){
+  let s=String(q||"").toLowerCase().replace(/[?!.,;:()"']/g," ").replace(/\s+/g," ").trim();
+  const map=[[/\b(somossa|problem|prblm|issue)\b/g," সমস্যা "],[/\b(hocche na|hoyna|hoy na|kaj kore na|kaj korche na|cholche na|ashe na|asche na)\b/g," হচ্ছে না কাজ করছে না "],
+   [/\b(team|tim)\b/g," টিম "],[/\b(point|poynt)\b/g," পয়েন্ট "],[/\b(table|tebil)\b/g," টেবিল "],[/\b(screenshot|ss|chobi|pic)\b/g," স্ক্রিনশট ছবি "],
+   [/\b(vul|bhul|wrong)\b/g," ভুল "],[/\b(thik|fix)\b/g," ঠিক "],[/\b(kivabe|ki vabe|how)\b/g," কিভাবে "],[/\b(niom|niyam|rule|rules)\b/g," নিয়ম "],
+   [/\b(voice|mic|microphone)\b/g," ভয়েস মাইক "],[/\b(poster)\b/g," পোস্টার "],[/\b(download)\b/g," ডাউনলোড "],[/\b(login|password|account)\b/g," লগ ইন পাসওয়ার্ড অ্যাকাউন্ট "],
+   [/\b(wallet|balance|payment)\b/g," ওয়ালেট ব্যালেন্স পেমেন্ট "],[/\b(host)\b/g," হোস্ট "],[/\b(scan|ocr)\b/g," স্ক্যান "],[/\b(match)\b/g," ম্যাচ "],
+   [/\b(support|contact|developer|whatsapp|telegram|number)\b/g," সাপোর্ট যোগাযোগ ডেভেলপার whatsapp telegram নম্বর "],[/\b(backup|data)\b/g," ব্যাকআপ ডেটা "],
+   [/\b(kill|kills)\b/g," কিল "],[/\b(rank|placement|position)\b/g," র‍্যাংক পজিশন "]];
+  map.forEach(m=>{s=s.replace(m[0],m[1])});
+  return s.replace(/\s+/g," ").trim();
 }
 function fixerAnswer(q){
-  const s=String(q||"").toLowerCase().trim();
-  if(!s)return {a:"স্যার, সমস্যাটা লিখুন বা নিচের অপশন থেকে বেছে নিন বস — আমি ধাপে ধাপে সমাধান দিচ্ছি।",acts:[]};
-  if(/খুঁজে|diagnose|চেক কর|check kor|নিজে দেখ|সমস্যা আছে কিনা|সব ঠিক আছে/.test(s))return fixerDiagnose();
+  const raw=String(q||"").trim(),s=fixerNorm(raw);
+  if(!s)return {a:"স্যার, <b>সমস্যাটা লিখুন/বলুন</b> বা ক্যাটাগরি থেকে বেছে নিন বস।",acts:[]};
+  if(/খুঁজে|diagnose|চেক কর|check kor|নিজে দেখ|সমস্যা আছে কিনা|সব ঠিক আছে|nije check/.test(s))return fixerDiagnose();
   if(/^(হাই|হ্যালো|hello|hi|আসসালামু|salam|সালাম)/.test(s))
-    return {a:"ওয়ালাইকুম আসসালাম স্যার 🥰 আমি <b>অটো অল প্রবলেম ফিক্সার</b> বস।\nপয়েন্ট টেবিল, Free Fire টুর্নামেন্টের নিয়ম, স্ক্যান, টিম ম্যাচ, পোস্টার, ওয়ালেট — যেকোনো সমস্যা বলুন, ধাপে ধাপে সমাধান আর সরাসরি বাটন দিয়ে দিচ্ছি।\nচাইলে “আমার সমস্যা নিজে খুঁজে দাও” চাপুন, আমি নিজে চেক করে দেব স্যার।",
+    return {a:"ওয়ালাইকুম আসসালাম স্যার 🥰 <b>সমস্যাটা বলুন</b> — স্ক্যান, টিম, টেবিল, নিয়ম, পোস্টার যেকোনোটির <b>ছোট সমাধান + বাটন</b> দিচ্ছি বস।",
       acts:[["🔍 নিজে চেক করুন","diagnose"]]};
-  let best=null,bestScore=0;
-  FIXER_KB.forEach(e=>{let sc=0;e.k.forEach(k=>{if(s.indexOf(k.toLowerCase())>=0)sc+=k.length});if(sc>bestScore){bestScore=sc;best=e}});
-  if(best)return {a:best.a,acts:best.acts||[]};
-  return {a:"স্যার, এই সমস্যাটা আমার জানা তালিকায় সরাসরি পেলাম না বস — তবে সমাধান আছে:\n১) আরেকটু বিস্তারিত লিখুন (কোন পেজে, কী দেখাচ্ছে)।\n২) “আমার সমস্যা নিজে খুঁজে দাও” চাপুন — আমি আপনার টুর্নামেন্টের তথ্য চেক করে দেব।\n৩) তবু না হলে সাপোর্ট পপআপ থেকে ডেভেলপারকে সরাসরি মেসেজ করুন স্যার।",
-    acts:[["🔍 নিজে চেক করুন","diagnose"],["🛟 সাপোর্ট পপআপ","support"]]};
+  const hit=kk=>/^[a-z0-9 ]+$/.test(kk)&&kk.length<=4?new RegExp("(^| )"+kk+"( |$)").test(s):s.indexOf(kk)>=0;
+  const scored=FIXER_KB.map(e=>{let sc=0;e.k.forEach(k=>{const kk=k.toLowerCase();if(hit(kk))sc+=Math.min(kk.length,14)+(kk.indexOf(" ")>=0?6:0)});return{e,sc}})
+    .filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc);
+  if(scored.length){
+    const top=scored[0],second=scored[1];
+    /* Mixed problem: main answer + one-line second solution. */
+    if(second&&second.sc>=8&&second.sc>=top.sc*0.35)
+      return {a:top.e.a+"\n<b>আরেকটা:</b> "+(second.e.s||second.e.a),
+        acts:(top.e.acts||[]).concat((second.e.acts||[]).slice(0,1))};
+    return {a:top.e.a,acts:top.e.acts||[]};
+  }
+  return {a:"স্যার, এটা সরাসরি বুঝলাম না বস — <b>কোন পেজে, কী দেখাচ্ছে</b> একটু লিখুন।\nবা <b>নিজে চেক</b> চাপুন, আমি তথ্য দেখে দেব।",
+    acts:[["🔍 নিজে চেক করুন","diagnose"],["🛟 সাপোর্ট","support"]]};
 }
 function fixerMsgHTML(m){
   const acts=(m.acts&&m.acts.length)?'<div class="fixer-acts">'+m.acts.map(a=>'<button class="fixer-act'+(a[1]==="support"?" alt":"")+'" data-act="fixer-go" data-go="'+a[1]+'">'+a[0]+"</button>").join("")+"</div>":"";
@@ -3806,7 +3892,7 @@ function fixerAsk(q){
   if(fixerLooksTeamList(text)){
     const up=fixerUpEnsure();up.teamText=text;up.open=true;
     fixerMsgs.push({who:"me",html:"📋 টিম তালিকা পেস্ট করেছেন স্যার ("+fixerTeamCount(text)+"টি টিম)"});
-    fixerMsgs.push({who:"ai",html:"টিম তালিকা সাজিয়ে রেখেছি স্যার ✅ এখন প্রতি ম্যাচের ২টি করে স্ক্রিনশট দিয়ে <b>অটো পয়েন্ট টেবিল বানান</b> চাপ দিন বস — বাকিটা আমি নিজেই করব।"});
+    fixerMsgs.push({who:"ai",html:"<b>টিম তালিকা সাজানো ✅</b> প্রতি ম্যাচে ২ স্ক্রিনশট দিয়ে <b>অটো পয়েন্ট টেবিল বানান</b> চাপুন স্যার।"});
     fixerRerender();return;
   }
   fixerMsgs.push({who:"me",html:esc(text)});
@@ -3895,17 +3981,24 @@ function fixerHTML(){
   +'<button type="button" class="'+(!up.open?"on":"")+'" data-act="fixer-mode" data-mode="chat">💬 সমস্যা বলুন</button>'
   +'<button type="button" class="'+(up.open?"on":"")+'" data-act="fixer-mode" data-mode="upload">📤 অটো পয়েন্ট টেবিল</button></div>'
   +(up.open?fixerUpHTML()
-    :'<div class="fixer-chips">'+FIXER_CHIPS.map(c=>'<button class="fixer-chip" data-act="fixer-chip" data-q="'+esc(c[1])+'">'+c[0]+"</button>").join("")+"</div>"
-     +'<div class="fixer-chat" id="fixer-chat"></div>')
-  +'<div class="fixer-inputrow"><textarea class="inp fixer-text" id="fixer-input" rows="1" placeholder="সমস্যা লিখুন বা পেস্ট করুন স্যার..."></textarea>'
-  +'<button class="iconbtn" data-act="fixer-mic" title="ভয়েসে বলুন" aria-label="ভয়েসে বলুন">🎤</button>'
+    :'<details class="fixer-cat" id="fixer-cat"><summary>📂 সমস্যার ক্যাটাগরি<span class="fc-arrow">▾</span></summary><div class="fixer-cat-list">'
+     +FIXER_CATS.map(g=>'<div class="fixer-cat-group">'+g[0]+"</div>"+g.slice(1).map(c=>'<button class="fixer-cat-item" data-act="fixer-chip" data-q="'+esc(c[1])+'">'+c[0]+"</button>").join("")).join("")
+     +'</div></details><div class="fixer-chat" id="fixer-chat"></div>')
+  +'<div class="fixer-mic-status" id="fixer-mic-status" aria-live="polite">'+esc(fixerMicStatus)+'</div>'
+  +'<div class="fixer-inputrow"><textarea class="inp fixer-text" id="fixer-input" rows="1" placeholder="সমস্যা লিখুন/বলুন…"></textarea>'
+  +'<button type="button" class="fixer-mic'+(fixerMicOn?" listening":"")+'" id="fixer-mic-btn" data-act="fixer-mic" title="'+(fixerMicOn?"মাইক বন্ধ করুন":"ভয়েসে বলুন")+'" aria-label="'+(fixerMicOn?"মাইক বন্ধ করুন":"ভয়েসে বলুন")+'" aria-pressed="'+(fixerMicOn?"true":"false")+'"><span class="fm-ic" aria-hidden="true">🎤</span><span class="fm-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>'
   +'<button class="btn primary small fixer-send" data-act="fixer-send">পাঠান ➤</button></div></div>';
 }
 function fixerBindInput(){
   const inp=document.getElementById("fixer-input");if(!inp)return;
+  const grow=()=>{inp.style.height="auto";inp.style.height=Math.min(inp.scrollHeight,76)+"px"};
+  inp.addEventListener("input",grow);grow();
   inp.addEventListener("keydown",e=>{
-    if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();fixerAsk(inp.value);inp.value=""}
+    if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();fixerAsk(inp.value);inp.value="";grow()}
   });
+  document.querySelectorAll(".fixer-cat-item").forEach(b=>b.addEventListener("click",()=>{
+    const d=document.getElementById("fixer-cat");if(d)d.removeAttribute("open");
+  }));
   inp.addEventListener("paste",e=>{
     const cd=e.clipboardData;if(!cd)return;
     const files=[...(cd.files||[])].filter(f=>/^image\//.test(f.type));
@@ -4057,7 +4150,7 @@ async function fixerAutoSubmit(){
 function fixerOpen(){
   fixerUpEnsure();
   if(!fixerMsgs.length){
-    fixerMsgs=[{who:"ai",html:"আসসালামু আলাইকুম স্যার 🥰 যেকোনো সমস্যা <b>লিখুন, পেস্ট করুন বা 🎤 মাইকে বলুন</b> বস — আমি বাংলায় <b>লেখা উত্তর</b> দেব।<br>পয়েন্ট টেবিল বানাতে উপরে <b>📤 অটো পয়েন্ট টেবিল</b> চাপুন: টিম তালিকা আর প্রতি ম্যাচের স্ক্রিনশট দিলেই বাকিটা আমি নিজেই করে দেব স্যার।"}];
+    fixerMsgs=[{who:"ai",html:"আসসালামু আলাইকুম স্যার 🥰 <b>সমস্যা লিখুন/বলুন</b> — ছোট বাংলা সমাধান দেব বস।<br>টেবিল বানাতে <b>📤 অটো পয়েন্ট টেবিল</b> চাপুন।"}];
   }
   fixerRerender();
 }
@@ -4084,36 +4177,88 @@ function fixerGo(go){
   else if(go==="teams"){const t=currentTour();if(t)openTeams(t.id);else openModal(tourFormHTML(null))}
   else{const up=fixerUpEnsure();if(up.resultTid)ui.tableTid=up.resultTid;closeModal();ui.view=go;render();window.scrollTo({top:0})}
 }
+function fixerMicUI(){
+  const b=document.getElementById("fixer-mic-btn"),st=document.getElementById("fixer-mic-status");
+  if(b){b.classList.toggle("listening",fixerMicOn);b.setAttribute("aria-pressed",fixerMicOn?"true":"false");
+    b.title=fixerMicOn?"মাইক বন্ধ করুন":"ভয়েসে বলুন";b.setAttribute("aria-label",b.title)}
+  if(st)st.textContent=fixerMicStatus;
+}
+function fixerMicStop(status,submit){
+  if(fixerMicTimer){clearTimeout(fixerMicTimer);fixerMicTimer=null}
+  const rec=fixerRec;fixerRec=null;fixerMicOn=false;
+  if(rec){try{rec.onresult=null;rec.onerror=null;rec.onend=null;rec.stop()}catch(e){}}
+  fixerMicStatus=status||"";fixerMicUI();
+  const heard=fixerMicHeard.trim();fixerMicHeard="";
+  if(submit&&heard){const inp=document.getElementById("fixer-input");if(inp)inp.value=heard;fixerAsk(heard)}
+}
+function fixerMicArm(){
+  /* Silence auto-off: 15s without speech -> mic stops by itself. */
+  if(fixerMicTimer)clearTimeout(fixerMicTimer);
+  fixerMicTimer=setTimeout(()=>{
+    if(fixerMicHeard.trim())fixerMicStop("শুনেছি স্যার ✅ উত্তর দিচ্ছি বস।",true);
+    else fixerMicStop("কথা শুনিনি স্যার — মাইক বন্ধ হলো। আবার 🎤 চাপুন বস।",false);
+  },15000);
+}
 async function fixerMic(){
-  /* Browsers never auto-allow the mic: permission is requested on this
-     tap (getUserMedia prompt), then speech recognition starts. Denied or
-     unsupported -> graceful Bangla text fallback, nothing blocks.
-     Fixer replies stay TEXT ONLY — no voice reply is spoken here. */
+  /* Browsers never auto-allow the mic. Tap requests permission once;
+     granted state is remembered, later taps start recognition directly
+     (auto-start after grant where the browser allows). Replies TEXT ONLY
+     until Forhad's voice file arrives (FIXER_VOICE placeholder). */
+  if(fixerMicOn){fixerMicStop("মাইক বন্ধ স্যার।",false);return}
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){toast("এই ব্রাউজারে ভয়েস ইনপুট চলবে না স্যার — লিখে বা পেস্ট করে দিন বস");return}
-  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+  if(!SR){fixerMicStatus="এই ব্রাউজারে ভয়েস চলবে না স্যার — লিখে দিন বস।";fixerMicUI();return}
+  let granted=false;
+  try{granted=localStorage.getItem("mex_fixer_mic_granted")==="1"}catch(e){}
+  if(!granted&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
     try{
       const stream=await navigator.mediaDevices.getUserMedia({audio:true});
       stream.getTracks().forEach(tr=>tr.stop());
+      try{localStorage.setItem("mex_fixer_mic_granted","1")}catch(e){}
     }catch(err){
-      toast("মাইকের অনুমতি পাইনি স্যার — ব্রাউজারে microphone অনুমতি দিন, বা লিখে/পেস্ট করে দিন বস");
-      return;
+      fixerMicStatus="মাইকের অনুমতি পাইনি স্যার — অনুমতি দিন, বা লিখে দিন বস।";fixerMicUI();return;
     }
   }
+  if(navigator.permissions&&navigator.permissions.query){
+    navigator.permissions.query({name:"microphone"}).then(p=>{
+      p.onchange=()=>{try{
+        if(p.state==="granted")localStorage.setItem("mex_fixer_mic_granted","1");
+        else localStorage.removeItem("mex_fixer_mic_granted");
+      }catch(e){}};
+    }).catch(()=>{});
+  }
   try{
-    const rec=new SR();rec.lang="bn-BD";rec.interimResults=false;
+    const rec=new SR();rec.lang="bn-BD";rec.interimResults=true;rec.continuous=true;
+    fixerRec=rec;fixerMicOn=true;fixerMicHeard="";
+    fixerMicStatus="শুনছি স্যার 🎤 বলুন বস…";fixerMicUI();fixerMicArm();
+    rec.onspeechstart=()=>fixerMicArm();
     rec.onresult=e=>{
-      const text=e.results[0][0].transcript;
-      const inp=document.getElementById("fixer-input");if(inp)inp.value=text;
-      fixerAsk(text);
+      let interim="",final="";
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        const t=e.results[i][0].transcript;
+        if(e.results[i].isFinal)final+=t;else interim+=t;
+      }
+      fixerMicHeard=(final||interim||fixerMicHeard).trim();
+      const inp=document.getElementById("fixer-input");
+      if(inp&&fixerMicHeard){inp.value=fixerMicHeard;inp.dispatchEvent(new Event("input"))}
+      if(final.trim())fixerMicStop("শুনেছি স্যার ✅ উত্তর দিচ্ছি বস।",true);
+      else fixerMicArm();
     };
     rec.onerror=e=>{
-      toast(e&&e.error==="not-allowed"
-        ?"মাইকের অনুমতি বন্ধ আছে স্যার — অনুমতি দিন, বা লিখে/পেস্ট করে দিন বস"
-        :"মাইক শুনতে পেলাম না স্যার — আবার বলুন বা লিখে দিন বস");
+      if(e&&e.error==="not-allowed"){
+        try{localStorage.removeItem("mex_fixer_mic_granted")}catch(x){}
+        fixerMicStop("মাইকের অনুমতি বন্ধ স্যার — অনুমতি দিন, বা লিখে দিন বস।",false);
+      }else if(e&&e.error==="no-speech"){
+        fixerMicStop("কথা শুনিনি স্যার — মাইক বন্ধ হলো। আবার 🎤 চাপুন বস।",false);
+      }else if(fixerMicOn){
+        fixerMicStop("মাইক শুনতে পেলাম না স্যার — আবার বলুন বা লিখে দিন বস।",false);
+      }
     };
-    rec.start();toast("বলুন স্যার, শুনছি 🎤 উত্তর লেখায় দেব বস");
-  }catch(err){toast("মাইক চালু হলো না স্যার — লিখে বা পেস্ট করে দিন বস")}
+    rec.onend=()=>{if(fixerMicOn&&fixerRec===rec)fixerMicStop(fixerMicStatus,false)};
+    rec.start();
+  }catch(err){
+    fixerRec=null;fixerMicOn=false;
+    fixerMicStatus="মাইক চালু হলো না স্যার — লিখে দিন বস।";fixerMicUI();
+  }
 }
 
 /* Contextual fix: show player-screenshot fix when verify/match issue */
