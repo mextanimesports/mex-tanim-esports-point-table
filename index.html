@@ -6205,5 +6205,11 @@ body.mex-side-open .mex-side-overlay{background:rgba(5,31,32,.55)!important;back
 img{content-visibility:auto}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
+<style id="mex-serial-flow-final">
+/* Serial 1: opening -> login animation (starts only after opening ends) -> success -> guide */
+body.opening .auth-card,body.opening .auth-logo .mex-logo-img,body.opening .auth .btn,body.opening .auth .pill-in{animation:none!important;opacity:0!important}
+body.ui-in .auth-card{animation:authSlideIn .55s cubic-bezier(.2,.9,.25,1) both!important;opacity:1!important}
+body.ui-in .auth-logo .mex-logo-img{animation:logoSlideIn .65s cubic-bezier(.2,.9,.25,1) both!important;opacity:1!important}
+</style>
 </body>
 </html>
