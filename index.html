@@ -425,7 +425,7 @@ table th{background:#1b1b1f!important;color:#2f6b16!important}
 .mex-foot{margin:38px 0 6px;border-top:2px solid #66af44;background:linear-gradient(180deg,#141416,#0d0d0f);border-radius:20px 20px 0 0;padding:30px 22px 0;font-size:15px;line-height:1.75;color:#d6d0c4}
 .mex-foot-bar{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between;border-bottom:1px solid #2e2e34;padding-bottom:16px;margin-bottom:24px;font-size:13.5px}
 .mex-foot-bar a{color:#2f6b16;text-decoration:none;font-weight:700}
-.mex-foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.1fr;gap:28px}
+.mex-foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px}
 .mex-foot h4{font-family:"Hind Siliguri",sans-serif;font-size:17px;color:#f5f2ea;margin:0 0 14px;padding-left:12px;border-left:4px solid #66af44;line-height:1.35}
 .mex-foot-logo{width:118px;height:auto;display:block;margin-bottom:10px}
 .mex-foot p{margin:0 0 14px;color:#b8b2a6}
@@ -2189,22 +2189,14 @@ function footerHTML(signedIn){
   const svc=[["🤖","এআই ম্যাজিক পয়েন্ট টেবিল","magic-open",""],["📸","স্ক্রিনশট স্ক্যান","quick-scan",""],["🎨","পোস্টার জেনারেটর","nav","tables"],["💳","ওয়ালেট","nav","wallet"],["🧠","অটো অল প্রবলেম ফিক্সার","fixer-open",""],["🛟","সাপোর্ট","support-open",""]];
   const links=[["🏠","হোম","nav","home"],["🏆","পয়েন্ট টেবিল","nav","tables"],["👤","প্রোফাইল","nav","profile"]];
   return '<footer class="mex-foot lp-rev">'
-  +'<div class="mex-foot-bar"><span>👨‍💻 ওয়েবসাইট ডেভেলপার: <a href="https://wa.me/8801339953879?text=Assalamu%20Alaikum%20Tanim%20Vhaia!%E2%9D%A4%EF%B8%8F" target="_blank" rel="noopener">01339953879</a></span>'
-  +'<a href="https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s" target="_blank" rel="noopener">📣 WhatsApp Channel-এ যোগ দিন →</a></div>'
   +'<div class="mex-foot-grid">'
   +'<div><span class="foot-logo-wrap" style="--mex-logo:url('+MEX_LOGO+')">'+mexLogoImg("mex-foot-logo")+'<span class="foot-logo-shine" aria-hidden="true"></span></span>'+'<p>MEX Tanim Esports-এর নিজস্ব পয়েন্ট টেবিল সিস্টেম স্যার — স্ক্রিনশট স্ক্যান, টিম যাচাই আর নির্ভুল স্ট্যান্ডিং পোস্টার, সব এক জায়গায়।</p>'
   +'<div class="mex-pay"><span class="bk">bKash</span><span class="ng">Nagad</span><span class="rk">Rocket</span></div></div>'
   +'<div><h4>আমাদের সেবাসমূহ</h4><ul>'+svc.map(x=>'<li><button '+((x[2]==="support-open"||x[2]==="fixer-open")?'data-act="'+x[2]+'"':go(x[2],x[3]))+'><span class="fi">'+x[0]+'</span>'+x[1]+'</button></li>').join("")+'</ul></div>'
   +'<div><h4>জরুরি লিংক</h4><ul>'+links.map(x=>'<li><button '+go(x[2],x[3])+'><span class="fi">'+x[0]+'</span>'+x[1]+'</button></li>').join("")
-  +'<li><a href="https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s" target="_blank" rel="noopener"><span class="fi">📣</span>WhatsApp Channel</a></li>'
   +'<li><a href="https://drive.google.com/file/d/1GtywXwuR0WoAZOLeerz6DyMC8og4apwf/view?usp=drivesdk" target="_blank" rel="noopener"><span class="fi">📖</span>অফিসিয়াল রুলবুক</a></li></ul></div>'
-  +'<div><h4>যোগাযোগ</h4><ul>'
-  +'<li><a href="https://wa.me/8801339953879?text=Assalamu%20Alaikum%20Tanim%20Vhaia!%E2%9D%A4%EF%B8%8F" target="_blank" rel="noopener"><span class="fi">💬</span>ওয়েবসাইট ডেভেলপার<br>01339953879</a></li>'
-  +'<li><a href="https://t.me/mextanimgaming2" target="_blank" rel="noopener"><span class="fi">✈️</span>Telegram<br>@mextanimgaming2</a></li>'
-  +'<li><a href="https://whatsapp.com/channel/0029Vb6F0j54Y9lssQHIcv0s" target="_blank" rel="noopener"><span class="fi">💬</span>WhatsApp Channel</a></li>'
-  +'</ul></div></div>'
-  +'<div class="dev-band"><div class="dev-tx"><h4>ওয়েবসাইট ডেভেলপার</h4>'
-  +'<p>👨‍💻 <b>Forhad / Tanim</b> — MEX Tanim Esports-এর মালিক ও এই ওয়েবসাইটের ডেভেলপার স্যার।<br>💬 WhatsApp: <a href="tel:+8801339953879">01339953879</a> · ✈️ Telegram: <a href="https://t.me/mextanimgaming2" target="_blank" rel="noopener">@mextanimgaming2</a></p></div>'
+  +'</div>'
+  +'<div class="dev-band"><div class="dev-tx"><h4>Developer MEX Tanim Gaming</h4></div>'
   +'<div class="dev-btns">'
   +'<a class="dev-btn wa" href="https://wa.me/8801339953879?text=Assalamu%20Alaikum%20Tanim%20Vhaia!%E2%9D%A4%EF%B8%8F" target="_blank" rel="noopener">💬 WhatsApp</a>'
   +'<a class="dev-btn tg" href="https://t.me/mextanimgaming2" target="_blank" rel="noopener">✈️ Telegram</a>'
