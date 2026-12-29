@@ -2150,6 +2150,9 @@ function loadDB(){try{const raw=localStorage.getItem(DB_KEY);if(raw){const d=JSO
 function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){toast("স্টোরেজ পূর্ণ — বড় ছবি কমান বা ব্যাকআপ নিয়ে রিসেট করুন")}}
 let ui={view:"home",authMode:"signup",authStep:1,pendingCode:null,pendingUser:null,showPass:false,search:"",expanded:null,showTours:false,currentTid:null,calcTid:null,calcMatch:1,calcMode:"manual",scanImg:null,scanReview:null,scanShots:[null,null],scanRows:null,scanAbsent:[],scanCorrections:[],scanWarnings:[],pendingPlayerKills:{},setup:null,calcMap:"Bermuda",scanBusy:false,scanMsg:"",promoIdx:0,tableTid:null,tableTemplate:0,tableMode:"free",tableSearch:"",genType:"warheads",genDesign:0,genTid:null,genTeamId:null,certRank:1,genColor:6,genBg:null,tableColor:6,tableBg:null,customFooter:"",ownerAuthed:false,brandTaps:0,editTid:null};
 let deferredInstall=null;
+/* mex-no-auto-login-manual-gate: every fresh load/refresh starts locked.
+   Saved session/data stay preserved, but signup/login must be filled manually. */
+let mexManualAuthDone=false;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
 function me(){const sid=db.session||sessionStorage.getItem("mexpt_session");return db.users.find(u=>u.id===sid)||null}
 function myTournaments(){const u=me();return u?db.tournaments.filter(t=>t.ownerId===u.id):[]}
@@ -2244,6 +2247,7 @@ function authHTML(){
 function makeCode(){return String(Math.floor(100000+Math.random()*900000))}
 function validEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
 function authSuccess(u,msg){
+  mexManualAuthDone=true;
   ui.pendingUser=null;ui.pendingCode=null;ui.authStep=1;ui.view="home";
   saveDB();render();toast(msg);
   setTimeout(()=>{try{window.dispatchEvent(new CustomEvent("mex-auth-success"))}catch(e){}},80);
@@ -2305,7 +2309,7 @@ function forgotStep2(){
   u.salt=uid();u.passHash=hashStr(u.salt+pass);saveDB();
   ui.pendingUser=null;ui.pendingCode=null;ui.authStep=1;ui.authMode="login";render();toast("পাসওয়ার্ড বদলেছে, লগ ইন করুন স্যার");
 }
-function logout(){db.session=null;sessionStorage.removeItem("mexpt_session");ui.ownerAuthed=false;saveDB();ui.view="home";ui.authMode="login";ui.authStep=1;render();toast("লগ আউট হয়েছে স্যার")}
+function logout(){mexManualAuthDone=false;db.session=null;sessionStorage.removeItem("mexpt_session");ui.ownerAuthed=false;saveDB();ui.view="home";ui.authMode="login";ui.authStep=1;render();toast("লগ আউট হয়েছে স্যার")}
 function categoriesHTML(){return '<button class="cat-row hot" data-act="my-tours"><span class="cat-num">🏟️</span><span class="cat-ic">🏆</span><span class="cat-tx"><b>আমার টুর্নামেন্ট</b><small>ছোট সিরিয়াল লিস্ট</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row hot" style="animation-delay:0ms" data-act="magic-open"><span class="cat-num">০১</span><span class="cat-ic">🤖</span><span class="cat-tx"><b>এআই ম্যাজিক পয়েন্ট টেবিল</b><small>টিম তালিকা + ২ স্ক্রিনশট দিন</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row hot" style="animation-delay:70ms" data-act="pshot-open"><span class="cat-num">০২</span><span class="cat-ic">🖼️</span><span class="cat-tx"><b>প্লেয়ার স্ক্রিনশট PT</b><small>হোস্ট ভুললে টিমের স্ক্রিনশট</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row hot" style="animation-delay:140ms" data-act="fixer-open"><span class="cat-num">০৩</span><span class="cat-ic">🧠</span><span class="cat-tx"><b>অটো অল প্রবলেম ফিক্সার</b><small>AI সব সমস্যা ঠিক করবে</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:280ms" data-act="nav" data-view="tables"><span class="cat-num">০৪</span><span class="cat-ic">🏆</span><span class="cat-tx"><b>পয়েন্ট টেবিল</b><small>স্ট্যান্ডিং পোস্টার ডাউনলোড/শেয়ার</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:350ms" data-act="nav" data-view="wallet"><span class="cat-num">০৫</span><span class="cat-ic">💳</span><span class="cat-tx"><b>ওয়ালেট</b><small>ব্যালেন্স ও প্রিমিয়াম প্ল্যান</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:420ms" data-act="nav" data-view="profile"><span class="cat-num">০৬</span><span class="cat-ic">👤</span><span class="cat-tx"><b>প্রোফাইল</b><small>অ্যাকাউন্ট, ব্যাকআপ ও সেটিংস</small></span><span class="cat-arrow">→</span></button>'+'<button class="cat-row" style="animation-delay:490ms" data-act="support-open"><span class="cat-num">০৭</span><span class="cat-ic">🛟</span><span class="cat-tx"><b>সাপোর্ট</b><small>ডেভেলপারের সাথে যোগাযোগ</small></span><span class="cat-arrow">→</span></button>'+'';}
 /* ================= Shell ================= */
 function shellHTML(inner){
@@ -4763,7 +4767,7 @@ function playerShotHTML(){
 /* ================= Render ================= */
 function render(){
   const app=document.getElementById("app");
-  if(!me()){app.innerHTML=authHTML();initReveal();return}
+  if(!me()||!mexManualAuthDone){app.innerHTML=authHTML();initReveal();return}
   let inner="";
   if(ui.view==="home")inner=homeHTML();
   else if(ui.view==="calculate")inner=calculateHTML();
@@ -5058,13 +5062,6 @@ document.addEventListener("input",e=>{
   else if(e.target.classList.contains("rv-rename")){const t=calcTour();const team=t&&t.teams.find(x=>x.id===e.target.dataset.teamid);if(team&&e.target.value.trim()){team.name=e.target.value.trim();team.autoNamed=false;saveDB()}}
 });
 document.addEventListener("keydown",e=>{
-  if(e.key==="Enter"&&!me()){
-    if(ui.authMode==="login")doLogin();
-    else if(ui.authMode==="signup"&&ui.authStep===1)signupStep1();
-    else if(ui.authMode==="signup")signupStep2();
-    else if(ui.authMode==="forgot"&&ui.authStep===1)forgotStep1();
-    else if(ui.authMode==="forgot")forgotStep2();
-  }
   if(e.key==="Escape"){if(magic)magicClose();else closeModal()}
 });
 render();
@@ -5914,7 +5911,7 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
    requestAnimationFrame(function(){resetViewport();window.scrollTo(0,y);setTimeout(function(){window.scrollTo(0,y)},80)});
  }
  function openGuide(force){
-   if(typeof me!=='function'||!me())return; /* guide only after login/signup */
+   if(typeof me!=='function'||!me()||typeof mexManualAuthDone==='undefined'||!mexManualAuthDone)return; /* guide only after manual login/signup this load */
    if(overlay||(!force&&(shown||doneSession())))return;
    shown=true;voiceOn=true;started=false;waitingTap=false;demoDone={};demoTid=null;savedScroll=window.scrollY||0;try{snapDB=localStorage.getItem('mexpt_v1')}catch(e){snapDB=null}try{snapObj=JSON.stringify(db);snapView=ui.view}catch(e){}demoEnsureUser();
    overlay=document.createElement('div');overlay.className='mex-guide';
@@ -6213,7 +6210,7 @@ body.ui-in .auth-logo .mex-logo-img{animation:logoSlideIn .65s cubic-bezier(.2,.
 </style>
 
 <style id="mex-login-anim-fix">
-/* Login animation clearly visible every refresh: logged-out auth card + logged-in welcome */
+/* Login animation clearly visible every refresh: manual auth card only, no auto login */
 @keyframes mexLoginCard{0%{opacity:0;transform:translateY(46px) scale(.96)}60%{opacity:1;transform:translateY(-6px) scale(1.01)}100%{opacity:1;transform:none}}
 @keyframes mexLoginItem{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @keyframes mexLoginLogo{0%{opacity:0;transform:translateY(-26px) scale(.8)}70%{opacity:1;transform:translateY(4px) scale(1.05)}100%{opacity:1;transform:none}}
@@ -6223,43 +6220,18 @@ body.ui-in .auth-logo .mex-logo-img{animation:logoSlideIn .65s cubic-bezier(.2,.
 .auth-card.mex-login-play h2,.auth-card.mex-login-play .sub,.auth-card.mex-login-play .auth-steps{animation:mexLoginItem .55s .42s ease both!important}
 .auth-card.mex-login-play .pill-in{animation:mexLoginItem .55s .58s ease both!important}
 .auth-card.mex-login-play .btn,.auth-card.mex-login-play .linkrow,.auth-card.mex-login-play .auth-switch{animation:mexLoginItem .55s .74s ease both!important}
-#mex-login-welcome{position:fixed;inset:0;z-index:25000;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(520px 360px at 50% 0%,#ffffff 0%,#eef7e9 48%,#dcefd4 100%)}
-#mex-login-welcome .mlw-card{width:min(100%,430px);padding:34px 24px 28px;border:1px solid #ffffffcc;border-radius:38px;background:linear-gradient(155deg,#f7fcf4,#e9f4e3);box-shadow:18px 18px 38px #b9cfb0aa,-18px -18px 38px #ffffff;text-align:center;animation:mexLoginCard .85s cubic-bezier(.2,.9,.25,1) both}
-#mex-login-welcome img{width:92px;height:92px;object-fit:contain;animation:mexLoginLogo .8s .12s cubic-bezier(.2,.9,.25,1) both}
-#mex-login-welcome h1{font-family:"Un Bangla","Hind Siliguri",sans-serif;font-size:28px;color:#123d18;margin:6px 0 2px;animation:mexLoginItem .55s .3s ease both}
-#mex-login-welcome p{color:#52704d;font-weight:700;margin:0 0 20px;animation:mexLoginItem .55s .45s ease both}
-#mex-login-welcome .mlw-pill{height:58px;border-radius:999px;background:linear-gradient(135deg,#2f6b16,#66af44);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-family:"Un Bangla","Hind Siliguri",sans-serif;font-size:17px;font-weight:850;box-shadow:8px 10px 20px #9dc48d99;animation:mexLoginItem .55s .62s ease both}
-#mex-login-welcome .mlw-dots{display:flex;gap:7px}
-#mex-login-welcome .mlw-dots i{width:9px;height:9px;border-radius:50%;background:#DAF1DE;animation:mexDot .55s ease-in-out infinite}
-#mex-login-welcome .mlw-dots i:nth-child(2){animation-delay:.12s}
-#mex-login-welcome .mlw-dots i:nth-child(3){animation-delay:.24s}
-#mex-login-welcome.out{opacity:0;transition:opacity .3s ease}
 </style>
 <script id="mex-login-anim-fix-js">
+/* mex-no-auto-login-manual-gate: opening -> manual signup/login card only.
+   Never creates welcome/success/guide from a saved session. */
 (function(){
  var played=false;
  function playLogin(){
   if(played)return; played=true;
-  var user=null; try{user=(typeof me==='function')?me():null}catch(e){}
-  if(!user){
-   var card=document.querySelector('.auth-card');
-   if(card){card.classList.remove('mex-login-play');void card.offsetWidth;card.classList.add('mex-login-play');}
-   return;
-  }
-  if(document.getElementById('mex-login-welcome'))return;
-  var name=''; try{name=bnName(user.name||'')}catch(e){name=user.name||''}
-  var o=document.createElement('div');o.id='mex-login-welcome';o.setAttribute('role','status');
-  o.innerHTML='<div class="mlw-card"><img src="'+(typeof MEX_LOGO!=='undefined'?MEX_LOGO:'')+'" alt="MEX Tanim Esports logo">'
-   +'<h1>আবার স্বাগতম'+(name?', '+esc(name):'')+' স্যার 👋</h1><p>MEX Tanim Esports · পয়েন্ট টেবিল</p>'
-   +'<div class="mlw-pill">লগ ইন হচ্ছে <span class="mlw-dots"><i></i><i></i><i></i></span></div></div>';
-  document.body.appendChild(o);
-  setTimeout(function(){
-   try{window.dispatchEvent(new CustomEvent('mex-auth-success'))}catch(e){}
-   o.classList.add('out'); setTimeout(function(){o.remove()},350);
-  },1650);
+  var card=document.querySelector('.auth-card');
+  if(card){card.classList.remove('mex-login-play');void card.offsetWidth;card.classList.add('mex-login-play');}
  }
  window.addEventListener('mex-opening-done',function(){setTimeout(playLogin,60)});
- /* no opening overlay (reduced motion / skipped): still show login animation */
  setTimeout(function(){if(!document.querySelector('.open-overlay'))playLogin()},700);
 })();
 </script>
@@ -6303,14 +6275,6 @@ body.ui-in .auth-logo .mex-logo-img{animation:logoSlideIn .65s cubic-bezier(.2,.
 .auth-card .or{animation:mexFieldIn .55s 1.26s cubic-bezier(.2,.9,.25,1) both!important}
 .auth-card .btn.auth-secondary{animation:mexFieldIn .55s 1.4s cubic-bezier(.2,.9,.25,1) both!important}
 .auth-card .auth-switch,.auth-card .auth-back,.auth-card .auth-note{animation:mexFieldIn .55s 1.54s cubic-bezier(.2,.9,.25,1) both!important}
-/* logged-in welcome: same tall exact card */
-#mex-login-welcome{padding:14px 16px!important;background:linear-gradient(170deg,#f4f8f1,#e6f1df)!important}
-#mex-login-welcome .mlw-card{width:min(100%,430px)!important;min-height:calc(100dvh - 28px)!important;padding:84px 34px 34px!important;border-radius:34px!important;background:linear-gradient(160deg,#fbfdf8,#eef6e9)!important;box-shadow:22px 22px 44px #c3d6ba,-14px -14px 34px #ffffff!important;display:flex!important;flex-direction:column!important;align-items:center!important}
-#mex-login-welcome img{width:96px!important;height:96px!important}
-#mex-login-welcome h1{font-size:30px!important;margin-top:16px!important}
-#mex-login-welcome p{margin-bottom:44px!important}
-#mex-login-welcome .mlw-pill{width:100%!important;height:62px!important;background:linear-gradient(145deg,#fbfdf8,#e9f4e1)!important;color:#173d0b!important;box-shadow:10px 12px 24px #c9dcbf,-8px -8px 20px #ffffff!important}
-#mex-login-welcome .mlw-dots i{background:#57b52b!important}
 @media(max-width:380px){.auth-card{padding:48px 22px 24px!important}.auth-logo h1{font-size:29px!important}.auth .field{margin-bottom:20px!important}}
 @media(prefers-reduced-motion:reduce){.auth-card *{animation:none!important}}
 </style>
