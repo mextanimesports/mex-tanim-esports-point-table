@@ -2476,7 +2476,7 @@ function initReveal(){
 }
 function homeHTML(){
   const u=me();const list=myTournaments().filter(t=>!ui.search||(t.name+" "+t.game+" "+(t.organiser||"")).toLowerCase().includes(ui.search.toLowerCase()));
-  return '<div class="banner"><span class="banner-logo-wrap" style="--mex-logo:url('+MEX_LOGO+')">'+mexLogoImg("banner-logo")+'<span class="banner-logo-shine" aria-hidden="true"></span></span><h2>আসসালামু আলাইকুম, '+esc(bnName(u.name.split(" ")[0]))+' স্যার 👋</h2><p>স্বাগতম স্যার — স্ক্রিনশট দিন, পোস্টার নিন।</p><div class="hero-chips"><span>👑 Champion Rush ৬ ম্যাচ</span><span>🏟️ Scrim ৩ ম্যাচ</span><span>📸 ২ স্ক্রিনশটে টেবিল</span></div></div>'
+  return '<div class="banner welcome-compact"><span class="welcome-logo" style="--mex-logo:url('+MEX_LOGO+')">'+mexLogoImg("banner-logo")+'<span class="banner-logo-shine" aria-hidden="true"></span></span><span class="welcome-tx"><h2>আসসালামু আলাইকুম, '+esc(bnName(u.name.split(" ")[0]))+' স্যার 👋</h2><p>স্ক্রিনশট দিন, পোস্টার নিন।</p></span></div>'
   +'<button class="auto-pt" data-act="magic-open"><span class="auto-ic">🤖</span><span class="auto-tx"><b>অটো পয়েন্ট টেবিল তৈরি করুন</b><small>এক ক্লিকেই শুরু স্যার — টিম লিস্ট + ২ স্ক্রিনশট</small></span><span class="auto-arrow">→</span></button>'
   +(ui.showTours?'<section id="my-tours"><h2 class="page">আমার টুর্নামেন্ট</h2>'
   +'<input class="search home-search-top" id="home-search" placeholder="🔎 টুর্নামেন্ট খুঁজুন..." value="'+esc(ui.search)+'">'
@@ -6129,6 +6129,20 @@ button:active,a:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,
 .tour-acts .tour-del{color:#b42318;border-color:#f3c6c0}
 @media(max-width:430px){.tour-acts{padding-left:2px}.tour-tx b{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.tour-row,.tour-acts{animation:none!important}}
+</style>
+<style id="mex-welcome-compact">
+.banner.welcome-compact{display:flex!important;align-items:center;gap:12px;padding:11px 14px!important;margin:6px 0 2px!important;border-radius:20px!important;overflow:hidden;box-sizing:border-box}
+.welcome-logo{position:relative;flex:0 0 54px;width:54px;height:54px;display:grid;place-items:center;overflow:hidden}
+.welcome-logo .banner-logo{float:none!important;width:54px!important;height:54px!important;max-width:54px;max-height:54px;margin:0!important;padding:0!important;object-fit:contain!important;animation:none!important}
+.welcome-tx{flex:1;min-width:0}
+.banner.welcome-compact h2{font-size:19px!important;line-height:1.3;margin:0!important;padding:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.banner.welcome-compact p{font-size:13px!important;line-height:1.4;margin:2px 0 0!important;padding:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-chips{display:none!important}
+.tour-list{gap:7px}
+.tour-row{padding:7px 9px 7px 11px;min-height:52px;box-sizing:border-box}
+.tour-num{width:26px;height:26px}
+.tour-logo{width:34px;height:34px}
+@media(max-width:380px){.welcome-logo{flex-basis:48px;width:48px;height:48px}.welcome-logo .banner-logo{width:48px!important;height:48px!important}.banner.welcome-compact h2{font-size:17.5px!important}}
 </style>
 </body>
 </html>
