@@ -2228,7 +2228,7 @@ function footerHTML(signedIn){
   const links=[["🏠","হোম","nav","home"],["🏆","পয়েন্ট টেবিল","nav","tables"],["👤","প্রোফাইল","nav","profile"]];
   return '<footer class="mex-foot lp-rev">'
   +'<div class="mex-foot-grid">'
-  +'<div><span class="foot-logo-wrap" style="--mex-logo:url('+MEX_LOGO+')">'+mexLogoImg("mex-foot-logo")+'<span class="foot-logo-shine" aria-hidden="true"></span></span>'+'<p>MEX Tanim Esports-এর নিজস্ব পয়েন্ট টেবিল সিস্টেম স্যার — স্ক্রিনশট স্ক্যান, টিম যাচাই আর নির্ভুল স্ট্যান্ডিং পোস্টার, সব এক জায়গায়।</p>'
+  +'<div><span class="foot-logo-wrap" style="--mex-logo:url('+MEX_LOGO+')">'+mexLogoImg("mex-foot-logo")+'<span class="foot-logo-shine" aria-hidden="true"></span></span>'+'<p>স্ক্রিনশট স্ক্যান · টিম যাচাই · নির্ভুল পোস্টার</p>'
   +'<div class="mex-pay"><span class="bk">bKash</span><span class="ng">Nagad</span><span class="rk">Rocket</span></div></div>'
   +'<div><h4>আমাদের সেবাসমূহ</h4><ul>'+svc.map(x=>'<li><button '+((x[2]==="support-open"||x[2]==="fixer-open")?'data-act="'+x[2]+'"':go(x[2],x[3]))+'><span class="fi">'+x[0]+'</span>'+x[1]+'</button></li>').join("")+'</ul></div>'
   +'<div><h4>জরুরি লিংক</h4><ul>'+links.map(x=>'<li><button '+go(x[2],x[3])+'><span class="fi">'+x[0]+'</span>'+x[1]+'</button></li>').join("")
@@ -2252,7 +2252,7 @@ function landingHTML(signedIn){
   return '<div class="lp">'
   +'<section class="lp-sec lp-rev"><div class="lp-card lp-offer"><span class="eyebrow">MEX TANIM ESPORTS</span>'
   +'<div class="lp-big">স্ক্রিনশট দিন, পয়েন্ট টেবিল তৈরি স্যার 🏆</div>'
-  +'<p>প্রতি ম্যাচের ২টি স্ক্রিনশট আর টিম তালিকা দিলেই এআই নিজে স্ক্যান, যাচাই ও ভুল ঠিক করে নির্ভুল স্ট্যান্ডিং বানিয়ে দেবে বস।</p>'
+  +'<p>২ স্ক্রিনশট + টিম তালিকা দিন — AI টেবিল বানাবে।</p>'
   +'<button class="btn primary" '+cta+">"+ctaTx+"</button></div></section>"
 +'<section class="lp-sec lp-rev">'+head("সিস্টেমের সংখ্যা","এক নজরে হিসাব","আসল সিস্টেমের সংখ্যাই স্যার — বাড়তি কিছু নয়।")+'<div class="stat-rows">'
 +'<div class="stat-row"><span class="stat-num" data-count="12">০</span><span class="stat-tx"><b>১২টি টিম প্রতি লবিতে</b><span class="stat-track" style="display:block"><span class="stat-fill" style="--w:100%;display:block"></span></span></span></div>'
@@ -2260,10 +2260,10 @@ function landingHTML(signedIn){
 +'<div class="stat-row"><span class="stat-num" data-count="3">০</span><span class="stat-tx"><b>Scrim — ৩ ম্যাচ</b><span class="stat-track" style="display:block"><span class="stat-fill" style="--w:46%;display:block"></span></span></span></div>'
 +'<div class="stat-row"><span class="stat-num" data-count="60">০</span><span class="stat-tx"><b>৬০ পয়েন্টে CR চালু</b><span class="stat-track" style="display:block"><span class="stat-fill" style="--w:88%;display:block"></span></span></span></div>'
 +'</div></section>'
-+'<section class="lp-sec lp-rev"><div class="nextgen"><span class="eyebrow">এআই × মানুষ</span><h2>এআই পয়েন্ট টেবিল</h2><p>আপনি স্ক্রিনশট দিন স্যার, এআই স্ক্যান করে যাচাই করে নির্ভুল টেবিল বানিয়ে দেবে বস।</p><div class="hero-chips"><span>🤖 এআই স্ক্যান</span><span>👥 টিম যাচাই</span><span>🏆 ফাইনাল পোস্টার</span></div></div></section>'
++'<section class="lp-sec lp-rev"><div class="nextgen"><span class="eyebrow">এআই × মানুষ</span><h2>এআই পয়েন্ট টেবিল</h2><p>স্ক্রিনশট দিন — AI যাচাই করে টেবিল বানাবে।</p><div class="hero-chips"><span>🤖 এআই স্ক্যান</span><span>👥 টিম যাচাই</span><span>🏆 ফাইনাল পোস্টার</span></div></div></section>'
 +'<div class="marquee" aria-hidden="true"><div class="marquee-in"><span>MEX TANIM ESPORTS ✦ পয়েন্ট টেবিল ✦ CHAMPION RUSH ✦ SCRIM ✦ </span><span>MEX TANIM ESPORTS ✦ পয়েন্ট টেবিল ✦ CHAMPION RUSH ✦ SCRIM ✦ </span></div></div>'
   +'<section class="lp-sec lp-rev">'+head("পরিচিতি","এটা আসলে কী?","")
-  +'<div class="lp-card"><p style="margin:0;color:#475569">এটা MEX Tanim Esports-এর নিজস্ব পয়েন্ট টেবিল সিস্টেম স্যার। ম্যাচ শেষে রেজাল্ট স্ক্রিনশট দিলেই প্রতিটি টিমের পজিশন পয়েন্ট ও কিল পয়েন্ট হিসাব হয়ে পুরো টুর্নামেন্টের স্ট্যান্ডিং, জয়ের সংখ্যা আর পোস্টার একসাথে তৈরি হয়ে যায়। হাতে হিসাব করার ঝামেলা নেই বস — এআই নিজেই সব চেয়ে নেয়, সিরিয়ালি ম্যাচের পর ম্যাচ।</p></div></section>'
+  +'<div class="lp-card"><p style="margin:0;color:#475569">স্ক্রিনশট দিলেই পজিশন + কিল হিসাব, স্ট্যান্ডিং ও পোস্টার তৈরি। হাতে হিসাব নেই।</p></div></section>'
   +'<section class="lp-sec lp-rev">'+head("স্ক্যান থেকে হিসাব","স্ক্রিনশট থেকে যা যা শেখে","২টি স্ক্রিনশট মিলিয়ে এক ম্যাচের পুরো রেজাল্ট বের করে আনে স্যার।")
   +tbl(["স্ক্রিনশটে যা থাকে","টেবিলে যা বসে"],[
     ["টিমের পজিশন (১–১২)","পজিশন পয়েন্ট — ১২/৯/৮/৭/৬/৫/৪/৩/২/১/০/০"],
@@ -2329,7 +2329,7 @@ function landingHTML(signedIn){
     .map(x=>"<li>"+x+"</li>").join("")
   +"</ul></div></section>"
   +'<section class="lp-sec lp-rev">'+head("এআই ব্রেইন","অটো অল প্রবলেম ফিক্সার","অটোমেটিক যেকোনো সমস্যা এআই-এর মাধ্যমে সমাধান হবে স্যার।")
-  +'<div class="lp-card"><div class="fixer-mini">'+fixerBrainSVG()+'<span><b style="font-size:17px">গ্লাস ব্রেইন এআই — সব সমস্যার সমাধান এক জায়গায়</b><p style="color:#475569;margin:6px 0 0;line-height:1.65">পয়েন্ট টেবিল তৈরি, Free Fire টুর্নামেন্টের নিয়ম, স্ক্যান/টিম ম্যাচ/পোস্টার/ওয়ালেটের সমস্যা — বাংলায় লিখুন বা বলুন, এআই ধাপে ধাপে সমাধান আর সরাসরি বাটন দিয়ে দেবে বস। নিজের টুর্নামেন্টের সমস্যা নিজে খুঁজেও দেবে।</p></span></div>'
+  +'<div class="lp-card"><div class="fixer-mini">'+fixerBrainSVG()+'<span><b style="font-size:17px">সব সমস্যার সমাধান এক জায়গায়</b><p style="color:#475569;margin:6px 0 0;line-height:1.65">সমস্যা লিখুন বা বলুন — ধাপে ধাপে সমাধান + বাটন।</p></span></div>'
   +'<button class="btn primary" data-act="fixer-open" style="margin-top:16px">🧠 অটো অল প্রবলেম ফিক্সার খুলুন</button></div></section>'
   +'<section class="lp-sec lp-rev"><div class="lp-cta"><span class="eyebrow">শুরু করুন স্যার</span>'
   +"<h2>পরের ম্যাচের স্ক্রিনশট দিয়েই শুরু হোক 🏆</h2>"
@@ -2346,7 +2346,7 @@ function initReveal(){
 }
 function homeHTML(){
   const u=me();const list=myTournaments().filter(t=>!ui.search||(t.name+" "+t.game+" "+(t.organiser||"")).toLowerCase().includes(ui.search.toLowerCase()));
-  return '<div class="banner"><span class="banner-logo-wrap" style="--mex-logo:url('+MEX_LOGO+')">'+mexLogoImg("banner-logo")+'<span class="banner-logo-shine" aria-hidden="true"></span></span><h2>আসসালামু আলাইকুম, '+esc(bnName(u.name.split(" ")[0]))+' স্যার 👋</h2><p>MEX Tanim Esports পয়েন্ট টেবিলে স্বাগতম স্যার। টুর্নামেন্ট বানান, ম্যাচের স্কোর বসান, প্রিমিয়াম স্ট্যান্ডিং পোস্টার ডাউনলোড করুন।</p><div class="hero-chips"><span>👑 Champion Rush ৬ ম্যাচ</span><span>🏟️ Scrim ৩ ম্যাচ</span><span>📸 ২ স্ক্রিনশটে টেবিল</span></div></div>'
+  return '<div class="banner"><span class="banner-logo-wrap" style="--mex-logo:url('+MEX_LOGO+')">'+mexLogoImg("banner-logo")+'<span class="banner-logo-shine" aria-hidden="true"></span></span><h2>আসসালামু আলাইকুম, '+esc(bnName(u.name.split(" ")[0]))+' স্যার 👋</h2><p>স্বাগতম স্যার — স্ক্রিনশট দিন, পোস্টার নিন।</p><div class="hero-chips"><span>👑 Champion Rush ৬ ম্যাচ</span><span>🏟️ Scrim ৩ ম্যাচ</span><span>📸 ২ স্ক্রিনশটে টেবিল</span></div></div>'
   +'<button class="create-cta" data-act="create-tour"><span class="cta-plus">+</span><span>টুর্নামেন্ট তৈরি করুন</span><span class="cta-arrow">→</span></button>'
   +'<div class="cat-head"><span class="eyebrow">সব ফিচার এক জায়গায়</span><h2 class="page cat-title">ক্যাটাগরি</h2></div><div class="cat-list">'
 +'<button class="cat-row hot" style="animation-delay:0ms" data-act="magic-open"><span class="cat-num">০১</span><span class="cat-ic">🤖</span><span class="cat-tx"><b>এআই ম্যাজিক পয়েন্ট টেবিল</b><small>টিম তালিকা + ২ স্ক্রিনশট দিন</small></span><span class="cat-arrow">→</span></button>'
@@ -4654,7 +4654,7 @@ function playerShotHTML(){
   return '<div class="ps-hero"><span class="ps-spark">✨</span>'
   +'<span class="eyebrow">MEX TANIM ESPORTS</span>'
   +"<h2>🖼️ প্লেয়ারের স্ক্রিনশট দিয়ে পয়েন্ট টেবিল</h2>"
-  +"<p>ম্যাচের স্ক্রিনশট নিতে না পারলে প্লেয়ারদের থেকে স্ক্রিনশট নিয়ে এখানে আপলোড করুন স্যার, টিমের নামটা দিয়ে দিন — তাহলে অটোমেটিকলি পয়েন্ট টেবিল তৈরি হয়ে যাবে বস। এক টিম করে সিরিয়ালি দিন, প্রতিবার টেবিল আপডেট হবে। কোনো টিমের পয়েন্টে সমস্যা হলে শুধু ওই টিমের স্ক্রিনশট দিলেই ওই টিমের পয়েন্ট ঠিক হয়ে যাবে।</p></div>"
+  +"<p>টিমের স্ক্রিনশট + নাম দিন — টেবিল অটো আপডেট হবে।</p></div>"
   +body+footerHTML(true);
 }
 /* ================= Render ================= */
@@ -5296,6 +5296,41 @@ footer.mex-foot,.lp-foot{background:linear-gradient(180deg,#f4faf0,#e8f4df)!impo
 .lp-cta h2{color:#123d22!important}.lp-cta p{color:#405447!important}
 .auth{background:linear-gradient(180deg,#ffffff,#eef7e8)!important;color:#123d22!important}
 @media(max-width:640px){.cat-row{padding-right:78px!important}.fixer-fab,.support-fab{width:56px!important;height:56px!important}}
+
+/* compact premium fix 2026-12-29: no extra gap, short guide, readable sides */
+body{padding-bottom:14px!important}
+.wrap{padding-bottom:14px!important}
+.lp-sec{margin:18px 0!important}
+.nextgen{padding:22px 18px 20px!important}
+.marquee{padding:2px 0!important}
+.marquee-in span{font-size:26px!important;-webkit-text-stroke:1px #2fae4a99!important}
+.mex-foot{margin:22px 0 0!important;padding:20px 16px 0!important}
+.mex-foot-grid{gap:18px!important}
+.mex-foot-bot{margin-top:16px!important;padding:12px 2px 10px!important}
+.lp-card,.lp-feat,.lp-cta,.nextgen,.banner,.ps-hero,.dev-band{padding-right:74px!important}
+.lp-card p,.nextgen p,.banner p,.ps-hero p{font-size:14.5px!important;line-height:1.55!important;color:#334155!important}
+.fixer-fab{width:52px!important;height:52px!important;right:10px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important}
+.support-fab{width:56px!important;right:8px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important}
+.sup-face{width:46px!important;height:40px!important}
+.mex-guide{padding:8px!important}
+.mg-top{top:8px!important;left:8px!important;padding:4px 6px!important;border-radius:999px!important;gap:6px!important}
+.mg-logo{width:26px!important;height:26px!important}
+.mg-title b{font-size:12.5px!important}.mg-title span{font-size:10.5px!important}
+.mg-x{width:32px!important;height:32px!important}
+.mg-panel{width:min(430px,calc(100vw - 16px))!important;padding:7px 10px 8px!important;border-radius:16px!important}
+.mg-sb-head{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0!important}
+.mg-sb-no{font-size:10px!important}.mg-sb-title{font-size:16px!important}.mg-sb-sub{font-size:11.5px!important}
+.mg-sb-pills{flex-wrap:nowrap!important;overflow:hidden;gap:5px!important;padding:5px 0 1px!important;justify-content:flex-start!important}
+.mg-sb-pill{font-size:11px!important;padding:3px 8px 3px 3px!important;border-radius:999px!important;white-space:nowrap}
+.mg-sb-pill i{width:19px!important;height:19px!important;font-size:11px!important;border-radius:999px!important}
+.mg-cap{min-height:26px!important;font-size:16px!important;padding:3px 2px!important;line-height:1.35!important}
+.mg-prog{height:4px!important}
+.mg-ctrl{padding-top:6px!important;gap:8px!important}
+.mg-ctrl button{min-height:38px!important;font-size:14px!important;border-radius:12px!important}
+.mg-play{min-height:40px!important;font-size:14px!important;margin:4px auto 0!important}
+.mg-cursor{width:24px!important;height:24px!important}
+body.guide-open .modal-bg,body.guide-open .magic-bg{padding-bottom:158px!important}
+@media(max-width:640px){.cat-row{padding-right:70px!important}}
 </style>
 <script>
 /* ===== Auto user-guide: voice-word synced practical click demo (67 whisper segments) ===== */
@@ -5420,7 +5455,7 @@ footer.mex-foot,.lp-foot{background:linear-gradient(180deg,#f4faf0,#e8f4df)!impo
    var i=sbFor(step);if(i===curScene)return;curScene=i;var sc=SB[i];
    var panel=overlay.querySelector('.mg-panel');if(panel)panel.classList.toggle('dark',!!sc.dark);
    var head=overlay.querySelector('.mg-sb-head');
-   if(head)head.innerHTML='<div class="mg-sb-no">দৃশ্য '+(i+1)+'/16</div><div class="mg-sb-title">'+sc.t+'</div><div class="mg-sb-sub">'+sc.sub+'</div>';
+   if(head)head.innerHTML='<span class="mg-sb-no">'+(i+1)+'/16</span> <span class="mg-sb-title">'+sc.t+'</span> <span class="mg-sb-sub">· '+sc.sub+'</span>';
    var pills=overlay.querySelector('.mg-sb-pills');
    if(pills)pills.innerHTML=sc.pills.map(function(p){return '<span class="mg-sb-pill"><i>'+p[0]+'</i>'+p[1]+'</span>'}).join('');
   }
@@ -5436,9 +5471,9 @@ footer.mex-foot,.lp-foot{background:linear-gradient(180deg,#f4faf0,#e8f4df)!impo
   setTimeout(function(){
    if(!overlay||tok!==actToken)return;
    var r=el.getBoundingClientRect(),cur=overlay.querySelector('.mg-cursor');
-   if(r.bottom>window.innerHeight-190&&!el.closest('.modal-bg,.magic-bg'))window.scrollBy(0,r.bottom-(window.innerHeight-210));
+   if(r.bottom>window.innerHeight-175&&!el.closest('.modal-bg,.magic-bg'))window.scrollBy(0,r.bottom-(window.innerHeight-195));
    r=el.getBoundingClientRect();
-   var x=r.left+r.width/2-4,y=r.top+r.height/2-2;
+   var x=Math.min(window.innerWidth-34,Math.max(6,r.right-26)),y=Math.max(6,Math.min(window.innerHeight-190,r.bottom-24));
    cur.style.left=x+'px';cur.style.top=y+'px';
    setTimeout(function(){
     if(!overlay||tok!==actToken)return;
