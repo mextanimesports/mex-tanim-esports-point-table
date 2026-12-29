@@ -5997,9 +5997,59 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
  /* fresh load: opening ends -> home moment -> guide. Minimize-return
     opening also fires this, but shown/done flags stop any replay. */
  window.addEventListener('mex-opening-done',function(){setTimeout(function(){openGuide(false)},350)});
- window.addEventListener('mex-auth-success',function(){ended=false;shown=false;try{sessionStorage.removeItem('mex_guide_done')}catch(e){}setTimeout(function(){openGuide(true)},450)});
+ window.addEventListener('mex-auth-success',function(){ended=false;shown=false;try{sessionStorage.removeItem('mex_guide_done')}catch(e){}setTimeout(function(){openGuide(true)},1650)});
  /* reduced-motion: no opening overlay; guide only if already logged in */
  setTimeout(function(){if(!document.querySelector('.open-overlay'))openGuide(false)},900);
+})();
+</script>
+<style id="mex-btn-interactions">
+/* Premium button interactions (Pinterest ref, MEX theme) - no huge expansion */
+button,a.btn,.cat-row,.qa-item,.sup-tool,.fixer-cat-item{transition:transform .18s cubic-bezier(.2,.9,.25,1),box-shadow .2s ease,background .2s ease,border-radius .25s ease!important;-webkit-tap-highlight-color:transparent}
+button.mex-press,a.mex-press{transform:scale(.97) translateY(1px)!important}
+@keyframes mexMorph{0%{border-radius:999px}45%{border-radius:18px 34px 18px 34px}100%{border-radius:999px}}
+.mex-morph{animation:mexMorph .42s cubic-bezier(.2,.9,.25,1)!important}
+.mex-morph .cat-arrow,.mex-morph .sup-arrow{transform:translateX(5px)!important;transition:transform .25s ease}
+.cat-arrow,.sup-arrow{transition:transform .25s ease}
+.auth .btn,.auth .linkbtn,.auth .pill-in{animation:toolSlideIn .4s cubic-bezier(.2,.9,.25,1) both}
+.auth .pill-in:focus-within{box-shadow:0 0 0 3px #8EB69B66,0 10px 24px #16383222!important;transform:translateY(-1px)}
+/* Login success */
+.mex-success{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,#DAF1DEee,#f4fbf2f2 60%,#eaf6e8f5);animation:mexSuccIn .3s ease both}
+.mex-success.out{opacity:0;transition:opacity .35s ease}
+@keyframes mexSuccIn{from{opacity:0}to{opacity:1}}
+.mex-succ-card{text-align:center;animation:mexSuccPop .5s cubic-bezier(.2,1.4,.3,1) both}
+@keyframes mexSuccPop{from{opacity:0;transform:scale(.86) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.mex-check{width:104px;height:104px;margin:0 auto}
+.mex-check circle{fill:none;stroke:#235347;stroke-width:5;stroke-linecap:round;stroke-dasharray:290;stroke-dashoffset:290;animation:mexDraw .7s ease forwards}
+.mex-check path{fill:none;stroke:#57b52b;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80;animation:mexDraw .45s .5s ease forwards}
+@keyframes mexDraw{to{stroke-dashoffset:0}}
+.mex-succ-card b{display:block;margin-top:14px;font-size:22px;color:#0B2B26}
+.mex-succ-card span{color:#235347;font-size:14px}
+.mex-confetti{position:absolute;top:-12px;width:8px;height:13px;border-radius:2px;pointer-events:none;animation:mexFall linear forwards}
+@keyframes mexFall{to{transform:translateY(105vh) rotate(640deg);opacity:.15}}
+@media (prefers-reduced-motion:reduce){.mex-morph,.mex-succ-card{animation:none!important}.mex-confetti{display:none}}
+</style>
+<script id="mex-btn-interactions-js">
+(function(){
+ document.addEventListener('pointerdown',function(e){
+   var el=e.target.closest&&e.target.closest('button,a.btn,.cat-row,.qa-item,.sup-tool');
+   if(!el||el.disabled)return;
+   el.classList.add('mex-press','mex-morph');
+   setTimeout(function(){el.classList.remove('mex-press')},180);
+   setTimeout(function(){el.classList.remove('mex-morph')},450);
+ },true);
+ window.addEventListener('mex-auth-success',function(){
+   if(document.querySelector('.mex-success'))return;
+   var o=document.createElement('div');o.className='mex-success';o.setAttribute('role','status');
+   o.innerHTML='<div class="mex-succ-card"><svg class="mex-check" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" transform="rotate(-90 50 50)"/><path d="M32 52 L45 65 L70 38"/></svg><b>সফল হয়েছে স্যার ✓</b><span>স্বাগতম MEX Tanim Esports-এ</span></div>';
+   var cols=['#235347','#57b52b','#8EB69B','#DAF1DE','#163832'];
+   for(var i=0;i<30;i++){var c=document.createElement('i');c.className='mex-confetti';
+     c.style.left=(Math.random()*100)+'vw';c.style.background=cols[i%cols.length];
+     c.style.animationDuration=(1.1+Math.random()*.9)+'s';c.style.animationDelay=(Math.random()*.35)+'s';
+     if(i%3===0)c.style.borderRadius='50%';o.appendChild(c);}
+   document.body.appendChild(o);
+   setTimeout(function(){o.classList.add('out')},1250);
+   setTimeout(function(){o.remove()},1650);
+ });
 })();
 </script>
 </body>
