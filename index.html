@@ -5826,6 +5826,59 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
 @media(max-width:380px){.banner-logo-wrap{width:76px!important;top:14px!important;right:12px!important}.banner h2,.banner p{padding-right:88px!important}}
 @media(prefers-reduced-motion:reduce){.cat-row,.qa-item,.support-banner,.btn,.modal-bg.support-pop .modal,.sup-tool,.banner-logo-wrap{animation:none!important}}
 </style>
+<style>
+/* mex-guide-ai-fallback: unmatched voice segment -> theme AI animation (white/mint/green) */
+.mg-ai-fallback{position:fixed;z-index:2;left:50%;top:84px;transform:translateX(-50%);width:min(370px,94vw);height:min(430px,calc(100dvh - 315px));min-height:250px;display:none;align-items:center;justify-content:center;pointer-events:none;font-family:'UnBanglaGuide',inherit}
+.mg-ai-fallback.on{display:flex;animation:mgAiIn .45s cubic-bezier(.2,1.15,.3,1) both}
+@keyframes mgAiIn{from{opacity:0;transform:translateX(-50%) translateY(18px) scale(.96)}to{opacity:1;transform:translateX(-50%)}}
+.mg-ai-card{position:relative;width:100%;height:100%;overflow:hidden;border-radius:28px;border:1.5px solid #b9d89c;background:linear-gradient(165deg,rgba(255,255,255,.97),rgba(238,248,228,.95) 58%,rgba(218,241,222,.96));box-shadow:0 24px 54px rgba(35,83,71,.24),inset 0 1px 0 #fff;color:#12351f}
+.mg-ai-card:before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(35,83,71,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(35,83,71,.07) 1px,transparent 1px);background-size:30px 30px}
+.mg-ai-head{position:absolute;z-index:5;top:14px;left:16px;right:16px;text-align:center}
+.mg-ai-head b{display:inline-block;background:#0b2b26;color:#daf1de;border-radius:999px;padding:7px 14px;font-size:16px;box-shadow:0 10px 24px rgba(11,43,38,.28)}
+.mg-ai-head span{display:block;margin-top:7px;font-size:13px;font-weight:700;color:#235347}
+.mg-ai-scene{position:absolute;inset:64px 10px 8px;display:flex;align-items:center;justify-content:center}
+/* v0 phone icons float upward */
+.mg-ai-phone{position:relative;width:148px;height:282px;border:3px solid #235347;border-radius:30px;background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(218,241,222,.55));box-shadow:0 22px 38px rgba(35,83,71,.25),inset 0 0 28px rgba(87,181,43,.18);overflow:hidden}
+.mg-ai-phone:before{content:"";position:absolute;top:9px;left:50%;transform:translateX(-50%);width:48px;height:7px;border-radius:99px;background:#8eb69b}
+.mg-ai-lines{position:absolute;inset:24px 14px 12px;background:repeating-linear-gradient(90deg,transparent 0 17px,rgba(46,160,67,.28) 17px 19px,transparent 19px 36px);animation:mgAiLines 1.6s linear infinite}
+@keyframes mgAiLines{to{background-position:0 -54px}}
+.mg-ai-ico{position:absolute;z-index:2;width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:#fff;border:1.5px solid #b9d89c;box-shadow:0 10px 20px rgba(35,83,71,.18);font-size:19px;animation:mgAiFloatUp 3.2s ease-in-out infinite}
+@keyframes mgAiFloatUp{0%{transform:translateY(26px);opacity:.25}45%{opacity:1}100%{transform:translateY(-34px);opacity:.35}}
+.mg-ai-base{position:absolute;bottom:24px;width:230px;height:34px;border-radius:50%;background:radial-gradient(ellipse,rgba(87,217,94,.75),rgba(87,217,94,.12) 62%,transparent 72%);animation:mgAiPulse 1.8s ease-in-out infinite}
+@keyframes mgAiPulse{50%{transform:scale(1.14);opacity:.65}}
+/* v1 search/results */
+.mg-ai-search{width:min(300px,86%);transform:rotate(-3deg);background:#fff;border:1.5px solid #b9d89c;border-radius:22px;padding:16px;box-shadow:0 24px 44px rgba(35,83,71,.22)}
+.mg-ai-searchbar{display:flex;align-items:center;gap:8px;border:2px solid #8eb69b;background:#f4fbf0;border-radius:999px;padding:10px 13px;font-weight:800;color:#0b2b26}
+.mg-ai-result{display:flex;align-items:center;gap:9px;margin-top:10px;padding:10px 11px;border-radius:14px;background:#eef8e4;border:1px solid #cfe6ba;font-weight:700;animation:mgAiRow 2.8s ease-in-out infinite}
+.mg-ai-result i{margin-left:auto;font-style:normal;color:#1e9e3c}
+@keyframes mgAiRow{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}
+/* v2 laptop floating cards */
+.mg-ai-laptop{position:relative;width:270px;height:190px}
+.mg-ai-screen{position:absolute;left:28px;top:18px;width:214px;height:138px;border:3px solid #235347;border-radius:16px;background:#fff;box-shadow:0 20px 38px rgba(35,83,71,.22);padding:14px;overflow:hidden}
+.mg-ai-screen div{height:17px;margin:7px 0;border-radius:7px;background:linear-gradient(90deg,#57b52b,#daf1de)}
+.mg-ai-screen div:nth-child(2){width:78%}.mg-ai-screen div:nth-child(3){width:88%}.mg-ai-screen div:nth-child(4){width:64%}
+.mg-ai-keys{position:absolute;left:8px;bottom:12px;width:254px;height:24px;border-radius:5px 5px 18px 18px;background:linear-gradient(180deg,#8eb69b,#235347);box-shadow:0 16px 26px rgba(35,83,71,.25)}
+.mg-ai-floatcard{position:absolute;z-index:3;background:#fff;border:1.5px solid #b9d89c;border-radius:14px;padding:8px 10px;font-size:13px;font-weight:800;box-shadow:0 14px 28px rgba(35,83,71,.2);animation:mgAiFloatUp 3.6s ease-in-out infinite}
+/* v3 robot dashboard */
+.mg-ai-robot-wrap{display:flex;align-items:flex-end;gap:14px}
+.mg-ai-robot{position:relative;width:104px;height:218px;animation:mgAiBob 2.6s ease-in-out infinite}
+@keyframes mgAiBob{50%{transform:translateY(-7px)}}
+.mg-ai-rhead{position:absolute;top:0;left:14px;width:76px;height:70px;border-radius:28px;background:linear-gradient(160deg,#fff,#daf1de);border:2.5px solid #235347;box-shadow:0 14px 28px rgba(35,83,71,.2)}
+.mg-ai-rhead:before,.mg-ai-rhead:after{content:"";position:absolute;top:27px;width:13px;height:13px;border-radius:50%;background:#1e9e3c;box-shadow:0 0 14px #57d95e}
+.mg-ai-rhead:before{left:17px}.mg-ai-rhead:after{right:17px}
+.mg-ai-rbody{position:absolute;top:78px;left:22px;width:60px;height:82px;border-radius:24px;background:linear-gradient(165deg,#fff,#cfe6ba);border:2.5px solid #235347}
+.mg-ai-rbody:before{content:"AI";position:absolute;inset:24px 10px auto;text-align:center;background:#0b2b26;color:#daf1de;border-radius:999px;padding:4px 0;font-weight:900}
+.mg-ai-rarm{position:absolute;top:92px;right:-24px;width:58px;height:15px;border-radius:99px;background:#8eb69b;border:2px solid #235347;transform:rotate(-24deg);transform-origin:left center;animation:mgAiArm 2.2s ease-in-out infinite}
+@keyframes mgAiArm{50%{transform:rotate(-8deg)}}
+.mg-ai-rleg{position:absolute;bottom:0;width:17px;height:58px;border-radius:99px;background:#235347}.mg-ai-rleg.a{left:30px}.mg-ai-rleg.b{right:30px}
+.mg-ai-dash{width:168px;background:#0b2b26;border:1.5px solid #235347;border-radius:20px;padding:14px;box-shadow:0 22px 40px rgba(11,43,38,.3);color:#daf1de}
+.mg-ai-bars{display:flex;align-items:flex-end;gap:7px;height:76px;margin:8px 0}
+.mg-ai-bars i{flex:1;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#8dff9a,#1e9e3c);animation:mgAiBar 1.8s ease-in-out infinite}
+@keyframes mgAiBar{50%{transform:scaleY(.72)}}
+.mg-ai-dashrow{height:13px;border-radius:99px;background:rgba(218,241,222,.28);margin:8px 0;overflow:hidden}.mg-ai-dashrow i{display:block;height:100%;width:76%;background:#57d95e;border-radius:99px;animation:mgAiFill 2.4s ease-in-out infinite}
+@keyframes mgAiFill{50%{width:94%}}
+@media(max-height:700px){.mg-ai-fallback{top:72px;height:calc(100dvh - 285px);min-height:220px}.mg-ai-phone{height:225px}.mg-ai-robot{transform:scale(.86);transform-origin:bottom center}}
+</style>
 <script>
 /* ===== Auto user-guide: voice-word synced practical click demo (67 whisper segments) ===== */
 (function(){
@@ -6111,9 +6164,56 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
   var mg=document.getElementById('magic-root');if(mg)mg.innerHTML='';
  }
  function navHome(){var b=q('[data-act="nav"][data-view="home"]');if(b&&!q('.magic-bg'))b.click()}
+
+  /* ===== AI fallback for unmatched voice segments (2026-12-29) =====
+     Video serial: 1 phone icons float up, 2 search/results slide,
+     3 laptop floating cards, 4 robot dashboard. Theme white/mint/green,
+     no orange/black copy, no watermark/logo. Matched segment returns
+     to the real website click; fallback never scrolls the page. */
+  var MG_UNMATCHED=[1,2,3,4,5,23,25,27,28,29,30,41,42,43,44,45,46,47,48,49,50,51,54,55,56,59,60,63,64,65,66,67];
+  function mgFallbackHTML(step){
+   var v=MG_UNMATCHED.indexOf(step); if(v<0)v=step; v=((v%4)+4)%4;
+   var label=(typeof SHORT!=='undefined'&&SHORT[step-1])?SHORT[step-1]:'AI অটোমেটিক';
+   var head='<div class="mg-ai-head"><b>🤖 AI অটোমেটিক পয়েন্ট টেবিল</b><span>'+esc(label)+'</span></div>';
+   var scene='';
+   if(v===0){
+    var icons=[['📸',16,66],['👥',58,48],['🏆',18,38],['⚡',60,24],['📊',34,12],['🤖',64,78]];
+    scene='<div class="mg-ai-base"></div><div class="mg-ai-phone"><div class="mg-ai-lines"></div>'+icons.map(function(x,i){return '<span class="mg-ai-ico" style="left:'+x[1]+'%;top:'+x[2]+'%;animation-delay:'+(i*0.35)+'s">'+x[0]+'</span>'}).join('')+'</div>';
+   }else if(v===1){
+    scene='<div class="mg-ai-search"><div class="mg-ai-searchbar">🔍 AI খুঁজছে…</div>'
+     +[['👥','টিম খুঁজে পেয়েছি'],['🎮','প্লেয়ার মিলেছে'],['🎯','পজিশন বুঝেছি'],['🏆','কিল গুনেছি']].map(function(r,i){return '<div class="mg-ai-result" style="animation-delay:'+(i*0.3)+'s"><span>'+r[0]+'</span>'+r[1]+'<i>✓</i></div>'}).join('')+'</div>';
+   }else if(v===2){
+    scene='<div class="mg-ai-laptop"><div class="mg-ai-screen"><b>🏆 পয়েন্ট টেবিল</b><div></div><div></div><div></div><div></div></div><div class="mg-ai-keys"></div>'
+     +[['📸 স্ক্রিনশট',-8,8],['👥 টিম লিস্ট',196,-4],['📊 ফাইনাল টেবিল',202,92],['✨ পোস্টার',-14,104]].map(function(c,i){return '<span class="mg-ai-floatcard" style="left:'+c[1]+'px;top:'+c[2]+'px;animation-delay:'+(i*0.4)+'s">'+c[0]+'</span>'}).join('')+'</div>';
+   }else{
+    scene='<div class="mg-ai-robot-wrap"><div class="mg-ai-robot"><div class="mg-ai-rhead"></div><div class="mg-ai-rbody"></div><div class="mg-ai-rarm"></div><div class="mg-ai-rleg a"></div><div class="mg-ai-rleg b"></div></div>'
+     +'<div class="mg-ai-dash"><b>AI হিসাব চলছে</b><div class="mg-ai-bars">'+[42,68,52,86,62].map(function(h,i){return '<i style="height:'+h+'%;animation-delay:'+(i*0.22)+'s"></i>'}).join('')+'</div><div class="mg-ai-dashrow"><i></i></div><div class="mg-ai-dashrow"><i style="animation-delay:.5s"></i></div><span>পয়েন্ট তৈরি হচ্ছে ✓</span></div></div>';
+   }
+   return '<div class="mg-ai-card" data-variant="'+v+'">'+head+'<div class="mg-ai-scene">'+scene+'</div></div>';
+  }
+  function mgShowFallback(step){
+   if(!overlay)return false;
+   var box=overlay.querySelector('.mg-ai-fallback'); if(!box)return false;
+   clearHL();
+   box.innerHTML=mgFallbackHTML(step);
+   box.classList.add('on'); box.setAttribute('data-step',step);
+   var cur=overlay.querySelector('.mg-cursor'); if(cur)cur.style.opacity='0';
+   return true;
+  }
+  function mgHideFallback(){
+   if(!overlay)return;
+   var box=overlay.querySelector('.mg-ai-fallback');
+   if(box){box.classList.remove('on');box.innerHTML='';box.removeAttribute('data-step')}
+   var cur=overlay.querySelector('.mg-cursor'); if(cur)cur.style.opacity='';
+  }
  function act(step){
   var el=null,click=false;
   function later(ms,fn){dLater(ms,fn)}
+   if(MG_UNMATCHED.indexOf(step)>-1){
+    if(step===56||step===60){closeReal();if(step===60)navHome()}
+    mgShowFallback(step);return;
+   }
+   mgHideFallback();
   if(step<=3)el=q('.brand')||q('header')||q('.hero');
   else if(step===4)el=q('[data-act="create-tour"]')||q('.create-cta')||q('.hero');
   else if(step===5)el=q('[data-act="magic-open"]')||q('.cat-list');
@@ -6192,7 +6292,7 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
   else if(step===61)el=q('[data-act="magic-open"]')||q('[data-act="create-tour"]');
   else if(step===62)el=q('[data-act="pshot-open"]')||q('.cat-list');
   else el=q('.brand')||q('.hero')||q('[data-act="create-tour"]');
-  if(el)cursorTo(el,click);
+  if(el)cursorTo(el,click);else mgShowFallback(step); /* no matching category/text/button */
  }
  function setStep(step,t){
   if(!overlay)return;
@@ -6286,6 +6386,7 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
     +'<div class="mg-title"><b>MEX Tanim Esports</b><span>পয়েন্ট টেবিল গাইড · <span class="mg-step">1/67</span></span></div>'
     +'<button type="button" class="mg-x" aria-label="বন্ধ করুন">✕</button></div>'
     +'<div class="mg-cursor" style="left:50%;top:55%"><svg viewBox="0 0 24 24"><path d="M4 2 L20 12 L12.5 13.5 L16 21 L13 22.5 L9.5 15 L4 19 Z" fill="#173d0b" stroke="#fff" stroke-width="1.6"/></svg></div>'
+    +'<div class="mg-ai-fallback" aria-hidden="true"></div>'
     +'<div class="mg-panel"><div class="mg-sb-head"></div><div class="mg-sb-pills"></div><div class="mg-cap"></div>'
     +'<div class="mg-prog"><i></i></div>'
     +'<button type="button" class="mg-play" style="display:none">🔊 একবার ট্যাপ করুন — গাইড শুরু</button>'
