@@ -3319,6 +3319,31 @@ async function aptOcrSpace(img){
   }
   return null;
 }
+/* Kill-word anchor: English "Eliminations", Bengali "কিলস" (OCR reads it as
+   Devanagari किलम/किलत्र/किनत्र… or latin/cyrillic garbage fasery/Гаретя at
+   the same fixed x-band), sometimes merged with the kill digit "1किलम्र".
+   Structural fallback: small word sitting exactly on an anchor x-band. */
+function aptIsAnchor(w,W,mode){
+  const t=String(w.WordText||"").trim();
+  if(/liminat/i.test(t))return true;
+  if(/কিল/.test(t))return true;
+  if(/[\u0900-\u097F]/.test(t)&&!/^[\u0900-\u097F]$/.test(t)&&!/^[०-९]+$/.test(t))return true;
+  const bands=mode==="full"?[0.29,0.472,0.69,0.824]:mode==="L"?[0.423,0.834]:[0.386,0.651];
+  const x=w.Left/W,ww=w.Width/W;
+  const maxW=mode==="full"?0.04:0.075;
+  return ww>=0.018&&ww<=maxW&&bands.some(b=>Math.abs(x-b)<=0.014);
+}
+function aptKillValue(t){
+  t=String(t||"").trim();
+  if(/^\d{1,2}$/.test(t))return Number(t);
+  if(/^[OoDОо]$/.test(t))return 0;
+  if(/^[Зз]$/.test(t))return 3;
+  if(t==="१")return 9; /* OCR reads Latin 9 as Devanagari १; true 1 reads as "1" */
+  const indic=t.replace(/[०-९]/g,c=>String(c.charCodeAt(0)-0x966))
+                 .replace(/[০-৯]/g,c=>String(c.charCodeAt(0)-0x9E6));
+  if(/^\d{1,2}$/.test(indic))return Number(indic);
+  return null;
+}
 /* Geometry: mode "full" (two columns), "L" or "R" (single crop column).
    Returns entries {rank,slot,name,kills,src}. */
 function aptEntries(words,W,H,mode){
@@ -3353,22 +3378,28 @@ function aptEntries(words,W,H,mode){
   });
   const out=[];
   words.forEach(w=>{
-    if(!/liminat/i.test(w.WordText||""))return;
+    if(!aptIsAnchor(w,W,mode))return;
     const y=cy(w),x=w.Left;
     const col=mode==="full"?(x/W<0.53?0:1):cols[0];
-    const cand=words.filter(v=>v!==w&&Math.abs(cy(v)-y)<H*0.025&&x-(v.Left+v.Width)>0&&x-(v.Left+v.Width)<W*0.045)
+    const cand=words.filter(v=>v!==w&&Math.abs(cy(v)-y)<H*0.025&&x-(v.Left+v.Width)>-W*0.01&&x-(v.Left+v.Width)<W*0.045)
       .sort((a,b)=>b.Left-a.Left);
     let kills=null,kx=x;
-    for(const v of cand){const t=String(v.WordText||"").trim();
-      if(/^\d{1,2}$/.test(t)){kills=Number(t);kx=v.Left;break}
-      if(/^[OoD]$/.test(t)){kills=0;kx=v.Left;break}}
+    for(const v of cand){const kv=aptKillValue(v.WordText);
+      if(kv!=null){kills=kv;kx=v.Left;break}}
+    if(kills==null){
+      /* merged digit+anchor, e.g. "1किलम्र" / "0किलत्र" */
+      const m=String(w.WordText||"").trim().match(/^(\d{1,2})(?=[^\d])/);
+      if(m)kills=Number(m[1]);
+    }
     if(kills==null)return;
     let x0=mode==="full"?(col?W*0.55:W*0.19):W*0.14;
-    const prev=words.filter(v=>/liminat/i.test(v.WordText||"")&&Math.abs(cy(v)-y)<H*0.025&&v.Left<kx);
+    const prev=words.filter(v=>aptIsAnchor(v,W,mode)&&Math.abs(cy(v)-y)<H*0.025&&v.Left<kx);
     if(prev.length)x0=Math.max(x0,Math.max.apply(null,prev.map(v=>v.Left+v.Width)));
-    let name=words.filter(v=>Math.abs(cy(v)-y)<H*0.025&&v.Left>=x0-5&&v.Left+v.Width<=kx+2&&!/liminat/i.test(v.WordText||""))
+    let name=words.filter(v=>Math.abs(cy(v)-y)<H*0.025&&v.Left>=x0-5&&v.Left+v.Width<=kx+2&&!aptIsAnchor(v,W,mode))
       .sort((a,b)=>a.Left-b.Left).map(v=>v.WordText).join(" ").trim()
       .replace(/^(?:eliminations?|eliminatio|ations?)\s+/i,"")
+      .replace(/[\u0900-\u097F\u0980-\u09FF]+/g," ")
+      .replace(/\s+/g," ")
       .replace(/^(1[0-2]|[1-9])\s+/,"").trim();
     const ns=numerals[col];
     let rank,centerY;
@@ -3395,7 +3426,7 @@ function aptMergeEntries(lists){
     const k=e.rank+"_"+e.slot;
     if(!byKey[k])byKey[k]={rank:e.rank,slot:e.slot,names:[],killVotes:{},sources:[]};
     const g=byKey[k];
-    if(e.name&&e.name.length>=2)g.names.push({n:String(e.name).replace(/eliminations?/ig,"").trim(),cloud:e.src==="cloud"});
+    if(e.name&&e.name.length>=2)g.names.push({n:String(e.name).replace(/eliminations?/ig,"").replace(/[\u0900-\u097F\u0980-\u09FF]+/g," ").replace(/\s+/g," ").trim(),cloud:e.src==="cloud"});
     g.killVotes[e.kills]=(g.killVotes[e.kills]||0)+1;
     g.sources.push(e.src);
   }));
@@ -3609,21 +3640,25 @@ function ocrSpaceGeometryText(words,W,H){
     });
     const entries=[];
     words.forEach(w=>{
-      if(!/liminat/i.test(w.WordText||""))return;
+      if(!aptIsAnchor(w,W,"full"))return;
       const y=cy(w),x=w.Left,col=(x/W<0.53)?0:1;
-      const cand=words.filter(v=>v!==w&&Math.abs(cy(v)-y)<H*0.025&&x-(v.Left+v.Width)>0&&x-(v.Left+v.Width)<W*0.045)
+      const cand=words.filter(v=>v!==w&&Math.abs(cy(v)-y)<H*0.025&&x-(v.Left+v.Width)>-W*0.01&&x-(v.Left+v.Width)<W*0.045)
         .sort((a,b)=>b.Left-a.Left);
       let kills=null,kx=x;
-      for(const v of cand){const t=String(v.WordText||"").trim();
-        if(/^\d{1,2}$/.test(t)){kills=Number(t);kx=v.Left;break}
-        if(/^[OoD]$/.test(t)){kills=0;kx=v.Left;break}}
+      for(const v of cand){const kv=aptKillValue(v.WordText);
+        if(kv!=null){kills=kv;kx=v.Left;break}}
+      if(kills==null){
+        const m=String(w.WordText||"").trim().match(/^(\d{1,2})(?=[^\d])/);
+        if(m)kills=Number(m[1]);
+      }
       if(kills==null)return;
       let x0=W*(col?0.55:0.19);
-      const prev=words.filter(v=>/liminat/i.test(v.WordText||"")&&Math.abs(cy(v)-y)<H*0.025&&v.Left<kx);
+      const prev=words.filter(v=>aptIsAnchor(v,W,"full")&&Math.abs(cy(v)-y)<H*0.025&&v.Left<kx);
       if(prev.length)x0=Math.max(x0,Math.max.apply(null,prev.map(v=>v.Left+v.Width)));
-      const name=words.filter(v=>Math.abs(cy(v)-y)<H*0.025&&v.Left>=x0-5&&v.Left+v.Width<=kx+2&&!/liminat/i.test(v.WordText||""))
+      const name=words.filter(v=>Math.abs(cy(v)-y)<H*0.025&&v.Left>=x0-5&&v.Left+v.Width<=kx+2&&!aptIsAnchor(v,W,"full"))
         .sort((a,b)=>a.Left-b.Left).map(v=>v.WordText).join(" ").trim()
-        .replace(/^(1[0-2]|[1-9])\s+/,"");
+        .replace(/[\u0900-\u097F\u0980-\u09FF]+/g," ").replace(/\s+/g," ")
+        .replace(/^(1[0-2]|[1-9])\s+/,"").trim();
       const spacing=col?0.1125:0.1306;
       const nums=numerals.filter(n=>n.col===col);
       let rank,centerY;
