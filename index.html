@@ -3177,12 +3177,12 @@ function scanHTML(t){
       :'<div class="meta" style="margin-top:8px">র‍্যাংক '+(i===0?"1–5 + 7–12":"1–11")+' দেখা যায় এমন স্ক্রিনশট দিন</div>')
     +"</div>";
   return '<div class="scan-box"><h3 style="margin-top:0">📸 স্ক্রিনশট — ম্যাচ '+ui.calcMatch+' ('+esc(ui.calcMap)+')</h3>'
-  +'<p class="mut">২টি স্ক্রিনশট দিন · অটো যাচাই হবে</p>'
+  +'<p class="mut">২টি দিলে অটো স্ক্যান · ১টাতেও স্ক্যান হবে</p>'
   +(t.teams.length?"":'<div class="flagbox">💡 <b>টিম লিস্ট</b> না থাকলেও চলবে স্যার — খেলোয়াড়ের নামে টিম অটো হবে। <button class="btn primary small" data-act="open-teams" data-id="'+t.id+'">👥 টিম লিস্ট</button></div>')
   +'<div class="grid two">'+slot(0)+slot(1)+"</div>"
   +(ui.scanMsg?'<p class="mut">'+esc(ui.scanMsg)+"</p>":"")
   +(ui.scanBusy?glassLoadHTML("স্ক্যান হচ্ছে স্যার","scan-bar","একটু অপেক্ষা করুন বস",15):"")
-  +((ui.scanShots[0]||ui.scanShots[1])&&!ui.scanBusy?'<button class="btn primary" data-act="run-scan" style="margin-top:12px">🔍 2 স্ক্রিনশট Scan + Verify</button>':"")
+  +((ui.scanShots[0]||ui.scanShots[1])&&!ui.scanBusy?'<button class="btn primary" data-act="run-scan" style="margin-top:12px">🔍 স্ক্যান করুন</button>':"")
   +review+"</div>";
 }
 let mexAnonOcrToken=null,mexAnonOcrTried=false;
@@ -3728,8 +3728,8 @@ async function ocrImage(img,teams){
 async function runScan(){
   const t=calcTour();if(!t)return;
   const shots=ui.scanShots.filter(Boolean);
-  if(shots.length<2)return toast("প্রতি ম্যাচে ২টি স্ক্রিনশটই আপলোড করুন স্যার");
-  ui.scanBusy=true;ui.scanMsg="";render();
+  if(shots.length<1)return toast("অন্তত ১টি স্ক্রিনশট আপলোড করুন স্যার");
+  ui.scanBusy=true;ui.scanMsg="";render();mexScanSndStart();
   try{
     const verified=await aptScanMatch(shots,t.teams,t.rules||DEFAULT_RULES);
     const merged=verified.rows;
@@ -3759,7 +3759,7 @@ async function runScan(){
     ui.scanAbsent=t.teams.slice();ui.scanCorrections=[];ui.aptOk=false;ui.aptManual=false;ui.scanWarnings=["❌ স্ক্যান পড়া যায়নি স্যার — আবার স্ক্যান করুন বস"];
     ui.scanMsg="স্ক্যান চালু হয়নি স্যার (ইন্টারনেট দেখুন) বা ফলাফল পড়া যায়নি। স্ক্রিনশট দেখে নিচে টিম + কিল নিজে বসিয়ে প্রয়োগ করুন — কাজ থেমে থাকবে না স্যার।";
   }
-  ui.scanBusy=false;render();
+  mexScanSndStop();ui.scanBusy=false;render();
 }
 function createUnmatchedTeams(){
   const t=calcTour();if(!t||!ui.scanRows)return;
@@ -4212,6 +4212,41 @@ function magicSpeak(text){
     speechSynthesis.speak(u);
   }catch(e){}
 }
+
+/* Premium scan sound, synced to 1.6s laser sweep. Sound always ON (no toggle),
+   starts with scan, stops the moment scan ends/closes. No voice overlap:
+   speech is cancelled first and step voice is already OFF. */
+var mexScanSndTimer=null,mexScanSndNodes=[];
+function mexScanSweep(){
+  try{
+    var a=ctx(),t=a.currentTime;
+    var o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();
+    o.type="sine";o.frequency.setValueAtTime(620,t);
+    o.frequency.exponentialRampToValueAtTime(1480,t+.75);
+    o.frequency.exponentialRampToValueAtTime(620,t+1.55);
+    f.type="bandpass";f.frequency.value=1100;f.Q.value=6;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.18);
+    g.gain.setValueAtTime(.045,t+1.25);g.gain.linearRampToValueAtTime(0,t+1.58);
+    o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);o.stop(t+1.6);
+    var o2=a.createOscillator(),g2=a.createGain();
+    o2.type="triangle";o2.frequency.setValueAtTime(1240,t);
+    o2.frequency.exponentialRampToValueAtTime(2960,t+.75);
+    o2.frequency.exponentialRampToValueAtTime(1240,t+1.55);
+    g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(.012,t+.2);
+    g2.gain.linearRampToValueAtTime(0,t+1.58);
+    o2.connect(g2);g2.connect(a.destination);o2.start(t);o2.stop(t+1.6);
+    mexScanSndNodes=[o,o2];
+  }catch(e){}
+}
+function mexScanSndStart(){
+  mexScanSndStop();
+  if("speechSynthesis" in window)try{speechSynthesis.cancel()}catch(e){}
+  setTimeout(function(){mexScanSweep();mexScanSndTimer=setInterval(mexScanSweep,1600)},90);
+}
+function mexScanSndStop(){
+  if(mexScanSndTimer){clearInterval(mexScanSndTimer);mexScanSndTimer=null}
+  mexScanSndNodes.forEach(function(n){try{n.stop()}catch(e){}});mexScanSndNodes=[];
+}
 function magicSay(text){
   if(!magic)return;
   magic.sayText=text;magic.typed="";
@@ -4342,8 +4377,8 @@ function magicStepDir(dir){
   if(dir<0&&magic.step==="review"){magic.step="shot2";renderMagic();return}
   if(dir>0&&magic.step==="shot2"){
     if(magic.rows){magic.step="review";renderMagic();return}
-    if(magic.shots[0]&&magic.shots[1]){magicRunScan();return}
-    return toast("আগে স্ক্রিনশট ২ দিন স্যার 📸");
+    if(magic.shots.filter(Boolean).length){magicRunScan();return}
+    return toast("আগে স্ক্রিনশট দিন স্যার 📸");
   }
   magicGoStep(magicSerialIdx()+(dir>0?1:-1));
 }
@@ -4404,7 +4439,7 @@ function magicStepHTML(){
     const idx=m.step==="shot1"?0:1;
     return '<div class="magic-step card">'
     +'<div class="row between"><b>📸 '+magicProgress()+" • "+esc(m.map)+'</b><span class="chip gold">স্ক্রিনশট '+(idx+1)+' / 2</span></div>'
-    +(m.shots[0]&&idx===1?'<div class="magic-scanbox" style="margin:12px 0"><img src="'+m.shots[0]+'" alt="স্ক্রিনশট ১"></div><p class="meta">স্ক্রিনশট ১ পেয়েছি ✓ এখন ২য়টি দিন স্যার।</p>':"")
+    +(m.shots[0]&&idx===1?'<div class="magic-scanbox" style="margin:12px 0"><img src="'+m.shots[0]+'" alt="স্ক্রিনশট ১"></div><p class="meta">স্ক্রিনশট ১ পেয়েছি ✓ ২য়টি দিলে অটো স্ক্যান — বা এখনই স্ক্যান করুন স্যার।</p>':"")
     +(m.shots[idx]?'<div class="magic-scanbox" style="margin:12px 0"><img src="'+m.shots[idx]+'" alt="স্ক্রিনশট '+(idx+1)+'"></div><p class="meta">স্ক্রিনশট '+(idx+1)+' আগেই দেওয়া আছে স্যার ✓ বদলাতে চাইলে আবার আপলোড করুন, না হলে পরের ধাপে যান।</p>':"")
     +'<label class="magic-drop" style="margin-top:12px"><span class="big">🖼️</span><b>স্ক্রিনশট '+(idx+1)+' আপলোড করুন</b>'
     +'<br><span class="meta">'+(idx===0?"র‍্যাংক ১–৫ ও ৭–১২ দেখা যায় এমন রেজাল্ট স্ক্রিনশট":"র‍্যাংক ১–১১ দেখা যায় এমন রেজাল্ট স্ক্রিনশট")+' — ট্যাপ করে গ্যালারি থেকে নিন স্যার</span>'
@@ -4412,15 +4447,17 @@ function magicStepHTML(){
     +'<div class="f" style="margin-top:12px"><label class="lbl">ম্যাপ</label><select class="inp" id="mg-map2">'
     +MAPS.map(x=>'<option'+(x===m.map?" selected":"")+">"+x+"</option>").join("")+"</select></div>"
     +(idx===1?'<button class="btn ghost" data-act="magic-back-shot1">← স্ক্রিনশট ১ আবার দিন</button>':"")
-    +(m.shots[idx]?'<button class="btn primary" data-act="magic-step-dir" data-dir="1" style="margin-top:10px">'+(idx===0?"স্ক্রিনশট ২-এ যান →":(m.rows?"রিভিউতে যান →":"স্ক্যান করুন →"))+'</button>':"")
+     +(m.shots.filter(Boolean).length?'<button class="btn primary" data-act="magic-scan-now" style="margin-top:10px">🔍 স্ক্যান করুন'+(m.shots.filter(Boolean).length===1?" — ১ স্ক্রিনশটেই হবে":"")+'</button>':"")
+    +(idx===0&&m.shots[0]&&!m.shots[1]?'<button class="btn ghost" data-act="magic-step-dir" data-dir="1" style="margin-top:8px">২য় স্ক্রিনশটও দিন →</button>':"")
+    +(idx===1&&m.rows?'<button class="btn ghost" data-act="magic-step-dir" data-dir="1" style="margin-top:8px">রিভিউতে যান →</button>':"")
     +"</div>";
   }
   if(m.step==="scanning"){
     return '<div class="magic-step card"><h3 style="margin-top:0">🔍 এআই স্ক্যান চলছে স্যার...</h3>'
     +'<div class="grid two">'
-    +m.shots.map((s,i)=>'<div class="magic-scanbox"><img src="'+s+'" alt="স্ক্রিনশট '+(i+1)+'"><div class="magic-laser"></div></div>').join("")
+    +m.shots.filter(Boolean).map((s,i)=>'<div class="magic-scanbox mex-scanning"><img src="'+s+'" alt="স্ক্রিনশট '+(i+1)+'"><div class="mex-scan-grid"></div><div class="magic-laser"></div><i class="mex-corner tl"></i><i class="mex-corner tr"></i><i class="mex-corner bl"></i><i class="mex-corner br"></i></div>').join("")
     +'</div>'+glassLoadHTML("এআই স্ক্যান হচ্ছে","magic-bar",null,18)
-    +'<p class="meta" id="magic-scan-msg">২ স্ক্রিনশট মিলিয়ে <mark>র‍্যাংক ১–১২</mark> সাজাচ্ছি স্যার ✨</p></div>';
+    +'<p class="meta" id="magic-scan-msg">'+m.shots.filter(Boolean).length+' স্ক্রিনশট থেকে <mark>র‍্যাংক ১–১২</mark> সাজাচ্ছি স্যার ✨</p></div>';
   }
   if(m.step==="review"){
     const rows=m.rows||[];
@@ -4529,6 +4566,7 @@ function magicOpen(tid){
   magicSay("স্যার, ফরম্যাট বাছুন ✨");
 }
 function magicClose(){
+  mexScanSndStop();
   if(magic)clearInterval(magic._typeT);
   if("speechSynthesis" in window)try{speechSynthesis.cancel()}catch(e){}
   magic=null;renderMagic();render();
@@ -4606,7 +4644,7 @@ function magicTeamNext(skip){
 async function magicRunScan(){
   const t=magicTour();if(!t)return;
   magicSyncSetup();
-  magic.step="scanning";magic.busy=true;renderMagic();
+  magic.step="scanning";magic.busy=true;renderMagic();mexScanSndStart();
   magicSay("পেয়েছি স্যার! ✨ স্ক্যান করে টিম যাচাই করছি…");
   try{
     const verified=await aptScanMatch(magic.shots.filter(Boolean),t.teams,t.rules||DEFAULT_RULES);
@@ -4620,7 +4658,7 @@ async function magicRunScan(){
     magic.corrections=verified.corrections||[];magic.warnings=verified.warnings||[];
     const matched=verified.rows.filter(r=>r.teamId).length;
     const unmatched=verified.rows.filter(r=>r.unmatched).length;
-    magic.msg="2 স্ক্রিনশট মিলিয়ে "+merged.length+" র‍্যাংক পাওয়া গেছে — "+matched+" টিম যাচাই হয়েছে"
+    magic.msg=magic.shots.filter(Boolean).length+" স্ক্রিনশট থেকে "+merged.length+" র‍্যাংক পাওয়া গেছে — "+matched+" টিম যাচাই হয়েছে"
       +(autoCreated.length?", "+autoCreated.length+"টি টিম খেলোয়াড়ের নামে তৈরি ("+autoCreated.map(x=>x.name).join(", ")+")":"")
       +(unmatched?", "+unmatched+"টি স্কোয়াড নিশ্চিত বাকি":"")+".";
   }catch(e){
@@ -4635,7 +4673,7 @@ async function magicRunScan(){
     magic.warnings=["ℹ️ স্ক্যান পড়া যায়নি স্যার — নিশ্চিত করলে সব টিম এই ম্যাচে ০০ ধরে পরের ম্যাচে যাবে বস, পরে পয়েন্ট ঠিক করা যাবে।"];
     magic.msg="❌ স্ক্যান হয়নি স্যার — আবার চেষ্টা করুন বস।";
   }
-  magic.busy=false;magic.step="review";renderMagic();
+  mexScanSndStop();magic.busy=false;magic.step="review";renderMagic();
   magicSay(magic.aptOk===false?"কিছু র‍্যাংক বাদ স্যার ℹ️ নিশ্চিত করলেই পরের ম্যাচ — বাদটা নিয়মে ০০ ধরা হবে বস।":"স্ক্যান শেষ স্যার ✅ দেখে নিশ্চিত করুন চাপ দিন।");
 }
 
@@ -5352,17 +5390,15 @@ function fixerStandingsHTML(t){
 async function fixerAutoSubmit(){
   const up=fixerSyncUp();
   if(up.busy)return;
-  const ready=up.matches.filter(m=>m.shots[0]&&m.shots[1]);
-  const partial=up.matches.filter(m=>(m.shots[0]||m.shots[1])&&!(m.shots[0]&&m.shots[1]));
-  if(partial.length){fixerUpStatus("স্যার, "+partial.map(m=>fixerMatchName(m)).join(", ")+" ম্যাচে ২টি স্ক্রিনশটই লাগবে বস — আরেকটা স্ক্রিনশট দিন।");return}
-  if(!ready.length){fixerUpStatus("স্যার, অন্তত একটা ম্যাচের ২টি স্ক্রিনশট দিন বস — তারপর আমি নিজেই সব করে দেব।");return}
+  const ready=up.matches.filter(m=>m.shots[0]||m.shots[1]);
+  if(!ready.length){fixerUpStatus("স্যার, অন্তত ১টি স্ক্রিনশট দিন বস — তারপর আমি নিজেই সব করে দেব।");return}
   if(!me()){
     fixerMsgs.push({who:"ai",html:"স্যার, স্ক্রিনশট আর টিম তালিকা ঠিকঠাক রেখে দিয়েছি ✅ পয়েন্ট টেবিল সেভ করতে আগে ফ্রি অ্যাকাউন্ট খুলুন/লগ ইন করুন বস — ফিরে এসে ফিক্সার খুললেই আপলোডগুলো এখানেই পাবেন, আবার দিতে হবে না।",
       acts:[["👤 অ্যাকাউন্ট খুলুন","signup"]]});
     up.open=false;fixerRerender();return;
   }
   if(!autoQuotaOK(null)){subscriptionModal();return}
-  up.busy=true;fixerRerender();
+  up.busy=true;fixerRerender();mexScanSndStart();
   const parsedTeams=parseTeamList(up.teamText||"");
   const t={id:uid(),ownerId:me().id,
     name:up.name||("ফিক্সার অটো পয়েন্ট টেবিল "+new Date().toLocaleDateString("bn-BD")),
@@ -5379,7 +5415,7 @@ async function fixerAutoSubmit(){
     for(let i=0;i<ready.length;i++){
       const m=ready[i],mapName=fixerMatchName(m);
       fixerUpStatus("ম্যাচ "+(i+1)+"/"+ready.length+" ("+mapName+") স্ক্যান করছি স্যার... একটু অপেক্ষা করুন বস ⏳");
-      const verified=await aptScanMatch(m.shots,t.teams,t.rules);
+      const verified=await aptScanMatch(m.shots.filter(Boolean),t.teams,t.rules);
       if(!verified.aptOk)notes.push(mapName+": অসম্পূর্ণ স্ক্যান — বাদ র‍্যাংক/টিম নিয়মে ০০ ধরা হয়েছে, পরে ঠিক করা যাবে");
       /* User does nothing else: blank-player suggested team auto-assigned
          when counts line up; unmatched squad -> player-named team. */
@@ -5411,14 +5447,14 @@ async function fixerAutoSubmit(){
       (verified.warnings||[]).forEach(w=>notes.push(mapName+": "+w));
     }
   }catch(err){
-    up.busy=false;
+    mexScanSndStop();up.busy=false;
     fixerUpStatus("দুঃখিত স্যার, "+(err&&err.message?err.message:"স্ক্যান হয়নি")+" — ইন্টারনেট দেখে আবার অটো পয়েন্ট টেবিল বানান চাপ দিন বস, আপলোডগুলো রয়ে গেছে।");
     fixerRerender();return;
   }
   db.tournaments.unshift(t);
   ui.currentTid=t.id;ui.calcTid=t.id;ui.tableTid=t.id;ui.genTid=t.id;
   saveDB();markAutoUsed(t);
-  up.busy=false;up.resultTid=t.id;up.open=false;up.status="";
+  mexScanSndStop();up.busy=false;up.resultTid=t.id;up.open=false;up.status="";
   const rows=computeStandings(t);
   const champ=rows.find(r=>r.champion);
   fixerMsgs.push({who:"ai",
@@ -6058,7 +6094,8 @@ case "google-login":case "google-info":googleLogin();break;
     case "magic-open":closeModal();magicOpen();break;
     case "magic-close":magicClose();break;
     
-    case "magic-format":magicSyncSetup();magic.format=el.dataset.value;magic.total=magic.format==="cr"?6:3;magic.match=1;magic.map=magicMapFor(1);renderMagic();magicSay(magic.format==="cr"?"👑 Champion Rush স্যার — ৬ ম্যাচ, ম্যাপ B/P/K/N/S/R, CR আনলক "+crScore(magic.cr)+" পয়েন্টে। আমি ম্যাচ ১/৬ থেকে ৬/৬ পর্যন্ত স্ক্রিনশট চেয়ে নেব বস।":"🏟️ Scrim স্যার — ৩ ম্যাচ, Bermuda/Purgatory/Kalahari। আমি ম্যাচ ১/৩ থেকে ৩/৩ পর্যন্ত স্ক্রিনশট চেয়ে নেব বস।");break;
+    case "magic-scan-now":if(magic&&magic.shots.filter(Boolean).length)magicRunScan();else toast("আগে স্ক্রিনশট দিন স্যার 📸");break;
+     case "magic-format":magicSyncSetup();magic.format=el.dataset.value;magic.total=magic.format==="cr"?6:3;magic.match=1;magic.map=magicMapFor(1);renderMagic();magicSay(magic.format==="cr"?"👑 Champion Rush স্যার — ৬ ম্যাচ, ম্যাপ B/P/K/N/S/R, CR আনলক "+crScore(magic.cr)+" পয়েন্টে। আমি ম্যাচ ১/৬ থেকে ৬/৬ পর্যন্ত স্ক্রিনশট চেয়ে নেব বস।":"🏟️ Scrim স্যার — ৩ ম্যাচ, Bermuda/Purgatory/Kalahari। আমি ম্যাচ ১/৩ থেকে ৩/৩ পর্যন্ত স্ক্রিনশট চেয়ে নেব বস।");break;
     case "magic-setup-next":magicSetupNext();break;
     case "magic-team-next":magicTeamNext(false);break;
     case "magic-team-skip":magicTeamNext(true);break;
@@ -6142,7 +6179,7 @@ document.addEventListener("change",async e=>{
     const idx=el.id==="mg-shot-1"?0:1;
     magicSyncSetup();
     magic.shots[idx]=await aptFileToDataURL(el.files[0]);
-    if(idx===0){magic.step="shot2";renderMagic();magicSay("স্ক্রিনশট ১ পেয়েছি স্যার ✓ এখন "+magicProgress()+"-এর স্ক্রিনশট ২ দিন বস 📸")}
+    if(idx===0){magic.step="shot2";renderMagic();magicSay("স্ক্রিনশট ১ পেয়েছি স্যার ✓ ২য়টি দিলে অটো স্ক্যান, বা ১টাতেই স্ক্যান করুন বস 📸")}
     else{magicRunScan()}
   }
   else if(el.id==="mg-tour"&&magic){magic.tid=el.value;const t=magicTour();if(t){magic.format=t.format||"normal";magic.cr=crScore(t.rules&&t.rules.cr);magic.total=Math.min(12,Math.max(1,Number(t.matchCount)||(t.format==="cr"?6:3)));magic.match=Math.min(magicTotal(),t.matches.length?Math.max(...t.matches.map(m=>m.number))+1:1)}renderMagic()}
@@ -8055,6 +8092,24 @@ button,.btn,.chip,.info-pill{overflow-wrap:anywhere}
  table th,table td,table.data-tbl th,table.data-tbl td{font-size:11px!important;padding:5px 3px!important}
  .auth-logo h1{font-size:23px!important}
 }
+</style>
+
+<style id="mex-scan-premium">
+/* Premium/joss scanning: laser sweep 1.6s synced with scan sound, grid + corners + glow.
+   Stops with scan (class only rendered while scanning). */
+.magic-scanbox.mex-scanning{position:relative;overflow:hidden;border:1.5px solid #8eb69b!important;border-radius:16px!important;box-shadow:0 14px 34px rgba(5,31,32,.22),0 0 0 3px rgba(142,182,155,.25),inset 0 0 0 1px #ffffff88!important;background:#051f20!important}
+.magic-scanbox.mex-scanning img{filter:saturate(1.08) contrast(1.04);animation:mexScanImg 1.6s ease-in-out infinite alternate}
+@keyframes mexScanImg{from{transform:scale(1)}to{transform:scale(1.025)}}
+.mex-scan-grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(142,182,155,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(142,182,155,.16) 1px,transparent 1px);background-size:26px 26px;mix-blend-mode:screen}
+.magic-scanbox.mex-scanning .magic-laser{position:absolute;left:0;right:0;height:34px;top:0;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(87,181,43,.20) 55%,rgba(163,230,53,.95) 82%,#ecfccb 88%,rgba(87,181,43,.0));box-shadow:0 10px 26px rgba(87,181,43,.55);animation:mexLaserPremium 1.6s ease-in-out infinite alternate}
+@keyframes mexLaserPremium{from{transform:translateY(-36px)}to{transform:translateY(calc(100% + 320px))}}
+.mex-corner{position:absolute;width:22px;height:22px;pointer-events:none;border-color:#a3e635;border-style:solid;filter:drop-shadow(0 0 6px rgba(163,230,53,.8));animation:mexCornerPulse 1.6s ease-in-out infinite alternate}
+.mex-corner.tl{top:7px;left:7px;border-width:3px 0 0 3px;border-radius:8px 0 0 0}
+.mex-corner.tr{top:7px;right:7px;border-width:3px 3px 0 0;border-radius:0 8px 0 0}
+.mex-corner.bl{bottom:7px;left:7px;border-width:0 0 3px 3px;border-radius:0 0 0 8px}
+.mex-corner.br{bottom:7px;right:7px;border-width:0 3px 3px 0;border-radius:0 0 8px 0}
+@keyframes mexCornerPulse{from{opacity:.55;transform:scale(.94)}to{opacity:1;transform:scale(1.05)}}
+@media(prefers-reduced-motion:reduce){.magic-scanbox.mex-scanning img,.magic-scanbox.mex-scanning .magic-laser,.mex-corner{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
 </body>
 </html>
