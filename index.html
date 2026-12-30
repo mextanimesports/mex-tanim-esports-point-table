@@ -3100,9 +3100,10 @@ function updateScoreTotals(){
 function saveMatch(next){
   const t=calcTour();if(!t)return;
   if(!canMakePT(t.id)){subscriptionModal();return}
-  if(!t.teams.length)return toast("আগে ২টি স্ক্রিনশট স্ক্যান করুন স্যার — খেলোয়াড়ের নাম দিয়ে টিম অটো তৈরি হবে");
+  if(!t.teams.length)t.teams.push({id:uid(),name:"নতুন টিম",logo:null,players:[],autoNamed:true});
   const results=readScorecard();
-  if(!Object.values(results).some(r=>r.played))return toast("কমপক্ষে একটি টিমের অবস্থান বা কিল বসান স্যার");
+  t.teams.forEach(team=>{if(!results[team.id])results[team.id]={placement:0,kills:0,playerKills:{},played:false,absent:true,win:false,placePts:0,killPts:0,total:0}});
+  /* all-00 match still saves and proceeds — never stuck; fix later */
   const numEl=document.getElementById("calc-match-num");if(numEl)ui.calcMatch=Math.max(1,Number(numEl.value)||ui.calcMatch);
   const mapEl=document.getElementById("calc-map");if(mapEl)ui.calcMap=mapEl.value;
   const ex=t.matches.find(m=>m.number===ui.calcMatch);
@@ -3628,8 +3629,8 @@ async function aptScanMatch(shots,teams,rules){
     cloudEntries:cloudEntries.length,
     passes:perShot.map(s=>s.passes.join(",")).join(" | ")
   };
-  if(comp.ranks<12)warnings.push("মাত্র "+comp.ranks+"/12 র‍্যাংক পড়া গেছে (বাদ: #"+comp.missing.join(", #")+") — আবার স্ক্যান করুন বা ম্যানুয়ালি ঠিক করুন স্যার");
-  if(comp.players<48)warnings.push("খেলোয়াড় "+comp.players+"/48 পড়া গেছে — কিল যাচাই করুন স্যার");
+  if(comp.ranks<12)warnings.push("মাত্র "+comp.ranks+"/12 র‍্যাংক পড়া গেছে (বাদ: #"+comp.missing.join(", #")+") — নিয়মে বাদ র‍্যাংক ০০ ধরা হবে স্যার, নিশ্চিত করলেই পরের ম্যাচ; পরে পয়েন্ট ঠিক করা যাবে বস");
+  if(comp.players<48)warnings.push("খেলোয়াড় "+comp.players+"/48 পড়া গেছে — পড়া কিলই বসবে স্যার, নিশ্চিত করলেই পরের ম্যাচ; পরে কিল ঠিক করা যাবে বস");
   if(merged.conflicts.length)warnings.push(merged.conflicts.length+" জায়গায় কিল মেলেনি — রিভিউতে যাচাই করুন স্যার");
   const ok=comp.ranks>=12&&comp.players>=48&&verified.rows.length>=12;
   verified.warnings=warnings;
@@ -3782,16 +3783,24 @@ function confirmSuggestedTeam(rank){
   toast(dn(team)+" নিশ্চিত হয়েছে স্যার — খেলোয়াড়ের নাম সেভ হয়ে গেছে, পরের ম্যাচে অটো মিলবে");
 }
 function applyScan(){
-  const t=calcTour();if(!t||!ui.scanRows)return;
-  if(ui.aptOk===false&&!ui.aptManual)return toast("⚠️ যাচাই পাস হয়নি স্যার — রিভিউতে টিম/কিল ঠিক করে তারপর প্রয়োগ করুন, ভুল PT সেভ হবে না বস");
+  const t=calcTour();if(!t)return;
+  if(!ui.scanRows)ui.scanRows=[];
+  ui.scanRows.forEach(row=>{
+    const sel=document.querySelector('.rv-team[data-rank="'+row.rank+'"]');
+    const killEl=document.querySelector('.rv-kill[data-rank="'+row.rank+'"]');
+    if(sel)row.teamId=sel.value||null;
+    if(killEl)row.kills=Math.max(0,Number(killEl.value)||0);
+    row.unmatched=!row.teamId;
+  });
+  const solvedScan=autoSolveConfirmRows(ui.scanRows,t);
+  ui.scanAbsent=t.teams.filter(team=>!ui.scanRows.some(r=>r.teamId===team.id));
+  if(solvedScan.created.length)render(); /* new teams need scorecard rows */
   const rules=t.rules||DEFAULT_RULES;
   let applied=0,skipped=0;const appliedTeams=new Set();
   ui.pendingPlayerKills={};
   ui.scanRows.forEach(row=>{
-    const teamSel=document.querySelector('.rv-team[data-rank="'+row.rank+'"]');
-    const killEl=document.querySelector('.rv-kill[data-rank="'+row.rank+'"]');
-    const teamId=teamSel?teamSel.value:row.teamId;
-    const kills=killEl?Math.max(0,Number(killEl.value)||0):row.kills;
+    const teamId=row.teamId; /* auto-solved above */
+    const kills=Math.max(0,Number(row.kills)||0);
     if(!teamId){skipped++;return}
     if(appliedTeams.has(teamId)){skipped++;return}appliedTeams.add(teamId);
     const plEl=document.querySelector('.sc-place[data-team="'+teamId+'"]');
@@ -3805,7 +3814,7 @@ function applyScan(){
     applied++;
   });
   saveDB();updateScoreTotals();
-  toast(applied+" টিম স্কোরকার্ডে বসেছে"+(skipped?", "+skipped+"টি মিলেনি":"")+" — দেখে ম্যাচ সেভ করুন চাপ দিন স্যার");
+  toast(applied+" টিম স্কোরকার্ডে বসেছে"+(solvedScan.missing.length?", বাদ র‍্যাংক "+solvedScan.missing.map(r=>"#"+r).join(", ")+" নিয়মে ০০":"")+" — ম্যাচ সেভ / পরের ম্যাচ চাপ দিন স্যার, পরে ঠিক করা যাবে বস");
   window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
 }
 /* ================= Poster canvas engine (original designs) ================= */
@@ -4309,12 +4318,13 @@ function magicGoStep(target){
   if(target===2){
     if(magic.teamText&&magic.teamText.trim()){
       const n=magicImportTeamList(magic.teamText.trim());
-      if(!n){magic.step="teamlist";renderMagic();return toast("টিম তালিকা বোঝা যায়নি স্যার — ফরম্যাট ঠিক করুন, বা লিস্ট মুছে এড়িয়ে যান বস");}
+      if(!n)toast("টিম তালিকা বোঝা যায়নি স্যার — খেলোয়াড়ের নামে টিম হবে বস, কাজ আটকাবে না");
     }
     magic.step=magic.rows?"review":(magic.shots[0]&&!magic.shots[1]?"shot2":magic.shots[0]&&magic.shots[1]?"shot2":"shot1");
     renderMagic();return;
   }
   if(target===3||target===4){
+    if(t&&magic.rows&&magic.step==="review"){magicConfirm(target===3?"table":"theme");return}
     if(!t||!t.matches.length)return toast("আগে স্ক্রিনশট স্ক্যান করে ম্যাচ নিশ্চিত করুন স্যার — তারপর পয়েন্ট টেবিল আসবে বস");
     ui.currentTid=t.id;ui.calcTid=t.id;ui.tableTid=t.id;ui.genTid=t.id;
     magic.step=target===3?"table":"theme";renderMagic();return;
@@ -4414,7 +4424,7 @@ function magicStepHTML(){
   }
   if(m.step==="review"){
     const rows=m.rows||[];
-    return '<div class="magic-step card"><h3 style="margin-top:0">'+(m.aptOk===false?"⚠️ যাচাইয়ে সমস্যা স্যার — ঠিক করে নিশ্চিত করুন":"✅ যাচাই হয়ে গেছে স্যার — রিভিউ করুন")+'</h3>'
+    return '<div class="magic-step card"><h3 style="margin-top:0">'+(m.aptOk===false?"ℹ️ কিছু র‍্যাংক বাদ স্যার — নিশ্চিত করলেই পরের ম্যাচ, বাদটা ০০ ধরা হবে":"✅ যাচাই হয়ে গেছে স্যার — রিভিউ করুন")+'</h3>'
     +(m.msg?'<p class="meta">'+esc(m.msg)+"</p>":"")
     +((m.corrections.length||m.warnings.length)?'<div class="flagbox">🤖 <b>এআই নিজে ভুল ঠিক করেছে:</b>'
       +m.corrections.map(c=>"<br>✓ "+esc(c)).join("")
@@ -4440,7 +4450,7 @@ function magicStepHTML(){
     }).join("")+"</table></div>"
     +(m.absent.length?'<div class="okbox">ℹ️ <b>এই ম্যাচ খেলেনি:</b> '+m.absent.map(team=>esc(dn(team))).join(", ")+"<br>নিয়ম অনুযায়ী এই ম্যাচে ০০ পয়েন্ট স্যার — সমস্যা নয়।</div>":"")
     +(()=>{const iss=reviewIssueInfo(rows,m.absent);return iss?'<div class="flagbox">🧠 <b>সমস্যা ধরা পড়েছে:</b> '+esc(iss.reason)+' — নিচে সমাধান দেখুন বা পয়েন্ট ঠিক করুন স্যার।</div>':""})()+magicProblemHTML()
-    +'<button class="btn primary" data-act="magic-review-confirm" style="margin-top:12px">✨ নিশ্চিত করুন — পয়েন্ট টেবিল বানান</button>'
+    +'<button class="btn primary" data-act="magic-review-confirm" style="margin-top:12px">'+(magicIsFinal()?"✨ নিশ্চিত করুন — ফাইনাল পয়েন্ট টেবিল বানান":"✨ নিশ্চিত করুন — পরের ম্যাচে যান")+'</button>'
     +'<button class="btn ghost" data-act="magic-rescan" style="margin-top:10px">↺ স্ক্রিনশট আবার দিন</button>'
     +(t?'<div style="margin-top:12px">'+manualBtnHTML(t.id)+'</div>':"")+'</div>';
   }
@@ -4585,7 +4595,7 @@ function magicTeamNext(skip){
     const text=el?el.value.trim():"";
     if(text){
       const n=magicImportTeamList(text);
-      if(!n)return toast("টিম তালিকা বোঝা যায়নি স্যার — ফরম্যাট দেখুন, বা এড়িয়ে যান চাপ দিন");
+      if(!n)toast("টিম তালিকা বোঝা যায়নি স্যার — খেলোয়াড়ের নামে টিম হবে বস, কাজ আটকাবে না");
       toast(n+"টি টিম আমদানি হয়েছে স্যার ✅");
     }else if(!(t&&t.teams.length)){
       return toast("টিম তালিকা পেস্ট করুন স্যার — বা এড়িয়ে যান চাপ দিন");
@@ -4622,11 +4632,46 @@ async function magicRunScan(){
         kills:0,placePts,killPts:0,total:placePts,win:rank===1,confidence:0,corrections:[]};
     });
     magic.absent=t.teams.slice();magic.corrections=[];magic.aptOk=false;magic.aptManual=false;
-    magic.warnings=["❌ স্ক্যান পড়া যায়নি স্যার — আবার স্ক্যান করুন বস। নিজে টিম/কিল বসালে তবেই নিশ্চিত করা যাবে, ভুল PT সেভ হবে না।"];
+    magic.warnings=["ℹ️ স্ক্যান পড়া যায়নি স্যার — নিশ্চিত করলে সব টিম এই ম্যাচে ০০ ধরে পরের ম্যাচে যাবে বস, পরে পয়েন্ট ঠিক করা যাবে।"];
     magic.msg="❌ স্ক্যান হয়নি স্যার — আবার চেষ্টা করুন বস।";
   }
   magic.busy=false;magic.step="review";renderMagic();
-  magicSay(magic.aptOk===false?"স্ক্যানে সমস্যা স্যার ⚠️ রিভিউ দেখে ঠিক করুন বা আবার স্ক্যান করুন বস।":"স্ক্যান শেষ স্যার ✅ দেখে নিশ্চিত করুন চাপ দিন।");
+  magicSay(magic.aptOk===false?"কিছু র‍্যাংক বাদ স্যার ℹ️ নিশ্চিত করলেই পরের ম্যাচ — বাদটা নিয়মে ০০ ধরা হবে বস।":"স্ক্যান শেষ স্যার ✅ দেখে নিশ্চিত করুন চাপ দিন।");
+}
+
+/* Confirm NEVER gets stuck (Forhad 2026-12-30): an incomplete scan
+   (e.g. 11/12 ranks, 42/48 players) auto-solves by rule and proceeds
+   to the next match. Missing rank = no invented squad; every team not
+   in the rows (REDFOX/BiD/SNAKE-style absent + the missing-rank slot)
+   gets explicit 00 for this match, played count unchanged. Unmatched
+   squads become player-name teams, duplicates become their own
+   player-name team, suggested blank teams are accepted. Everything
+   stays editable later (manual point fix / re-scan / rename). */
+function autoSolveConfirmRows(rows,t){
+  rows=rows||[];t.teams=t.teams||[];
+  const used=new Set();
+  rows.slice().sort((a,b)=>a.rank-b.rank).forEach(row=>{
+    if(row.teamId&&used.has(row.teamId)){
+      row.teamId=null;row.unmatched=true;
+      row.suggestedName=randomSquadName(row.players||[])||("নতুন টিম #"+row.rank);
+    }
+    if(row.teamId)used.add(row.teamId);
+  });
+  rows.forEach(row=>{
+    if(!row.teamId&&row.suggestedTeamId&&!used.has(row.suggestedTeamId)
+       &&t.teams.some(x=>x.id===row.suggestedTeamId)){
+      row.teamId=row.suggestedTeamId;row.unmatched=false;row.confirmedSuggested=true;
+      used.add(row.teamId);
+    }
+  });
+  rows.forEach(row=>{if(!row.teamId){row.unmatched=true;row.suggestedTeamId=null}});
+  const created=autoFallbackTeams(rows,uid);
+  created.forEach(team=>{if(!t.teams.some(x=>x.id===team.id))t.teams.push(team)});
+  if(!t.teams.length)
+    t.teams.push({id:uid(),name:"নতুন টিম",logo:null,players:[],autoNamed:true});
+  const present=new Set(rows.map(r=>r.rank));
+  const missing=[];for(let r=1;r<=12;r++)if(!present.has(r))missing.push(r);
+  return {missing,created};
 }
 function magicConfirmSuggested(rank){
   const t=magicTour();if(!t||!magic.rows)return;
@@ -4639,16 +4684,18 @@ function magicConfirmSuggested(rank){
   saveDB();renderMagic();
   magicSay(dn(team)+" নিশ্চিত হয়েছে স্যার ✅ খেলোয়াড়ের নাম সেভ করে রেখেছি — পরের ম্যাচ থেকে অটো মিলবে বস।");
 }
-function magicConfirm(){
-  const t=magicTour();if(!t||!magic.rows)return;
-  if(magic.aptOk===false&&!magic.aptManual)return toast("⚠️ যাচাই পাস হয়নি স্যার — রিভিউতে টিম/কিল ঠিক করে তারপর নিশ্চিত করুন, ভুল PT সেভ হবে না বস");
+function magicConfirm(goTo){
+  const t=magicTour();
+  if(!t)return toast("টুর্নামেন্ট পাওয়া যায়নি স্যার — ১ নাম ধাপে ফিরে আবার বাছুন বস");
+  if(!magic.rows)magic.rows=[];
+  magicSyncCurrent();
+  const solved=autoSolveConfirmRows(magic.rows,t);
+  magic.absent=t.teams.filter(team=>!magic.rows.some(r=>r.teamId===team.id));
   const rules=t.rules||DEFAULT_RULES;
   const results={};const used=new Set();let applied=0;
   magic.rows.forEach(row=>{
-    const sel=document.querySelector('.mg-team[data-rank="'+row.rank+'"]');
-    const killEl=document.querySelector('.mg-kill[data-rank="'+row.rank+'"]');
-    const teamId=sel?sel.value:row.teamId;
-    const kills=killEl?Math.max(0,Number(killEl.value)||0):row.kills;
+    const teamId=row.teamId; /* auto-solved above; stale DOM select must not undo it */
+    const kills=Math.max(0,Number(row.kills)||0);
     if(!teamId||used.has(teamId))return;
     used.add(teamId);
     const placePts=row.rank>=1&&row.rank<=12?(Number(rules.placement[row.rank-1])||0):0;
@@ -4667,7 +4714,9 @@ function magicConfirm(){
   // Listed team that did not play this match: explicit 00 (not played,
   // so played-match count does not increase).
   t.teams.forEach(team=>{if(!results[team.id])results[team.id]={placement:0,kills:0,playerKills:{},played:false,absent:true,win:false,placePts:0,killPts:0,total:0}});
-  if(!applied)return toast("কমপক্ষে একটি টিম নির্বাচন করুন স্যার");
+  /* applied may be 0 on a totally unreadable scan: every team is
+     already explicit absent 00 above, so save and proceed anyway —
+     never a stuck/no-op confirm. Fix later via manual point fix. */
   const ex=t.matches.find(m=>m.number===magic.match);
   if(ex){ex.results=results;ex.map=magic.map;ex.format=t.format||"normal"}
   else t.matches.push({id:uid(),number:magic.match,map:magic.map,format:t.format||"normal",results});
@@ -4682,16 +4731,36 @@ function magicConfirm(){
   magic.lastWin=winTeam?dn(winTeam):"";
   magic.lastCR=rows.filter(r=>r.crEligible).map(r=>dn(r.team));
   const champ=rows.find(r=>r.champion);
-  magic.step="table";renderMagic();magicConfetti();
-  if(magicIsFinal())setTimeout(magicConfetti,900);
-  magicSay("হয়ে গেছে স্যার! 🎉 ম্যাচ "+magic.match+" পয়েন্ট টেবিল তৈরি বস"
+  const finalNow=magicIsFinal();
+  const solvedNote=solved.missing.length
+    ?" বাদ র‍্যাংক "+solved.missing.map(r=>"#"+r).join(", ")+" — নিয়মে ০০ ধরা হয়েছে স্যার, পরে পয়েন্ট ঠিক করা যাবে বস।":"";
+  if(goTo==="table"||goTo==="theme"){
+    magic.step=goTo;renderMagic();magicConfetti();
+  }else if(!finalNow){
+    /* Confirm = save + straight to next match screenshot (Forhad:
+       "নিশ্চিত করুন e click korle next match e jayna"). Point table
+       stays one tap away on step pill ৪. */
+    magic.shotsByMatch=magic.shotsByMatch||{};
+    magic.shotsByMatch[magic.match]={shots:magic.shots,rows:magic.rows,absent:magic.absent};
+    magic.match=magic.match+1;
+    const cached=magic.shotsByMatch[magic.match];
+    magic.shots=cached?cached.shots:[null,null];
+    magic.rows=cached?cached.rows:null;
+    magic.absent=cached?cached.absent:[];
+    magic.aptOk=true;magic.warnings=[];magic.corrections=[];magic.msg="";
+    magicAskShot();
+  }else{
+    magic.step="table";renderMagic();magicConfetti();
+    setTimeout(magicConfetti,900);
+  }
+  magicSay("হয়ে গেছে স্যার! 🎉 পয়েন্ট টেবিল আপডেট বস"+solvedNote
     +(magic.lastWin?" — Booyah: "+magic.lastWin+" 🏆":"")
     +(leader?" লিডার: "+dn(leader.team)+" "+leader.total+" পয়েন্ট (জয় "+leader.wins+").":"")
     +(champ?" 👑 চ্যাম্পিয়ন: "+dn(champ.team)+"!":"")
     +(!champ&&magic.lastCR.length?" 🔥 CR চালু হয়েছে: "+magic.lastCR.join(", ")+".":"")
-    +(magicIsFinal()
+    +(finalNow
       ?" 🎉 "+magicFormatName()+"-er "+magicTotal()+" ম্যাচ শেষ স্যার — ফাইনাল পোস্টার বানাতে নিচের বোতাম চাপ দিন বস 👑"
-      :" পরের ম্যাচ "+(magic.match+1)+"/"+magicTotal()+"-এর স্ক্রিনশট দিতে তৈরি হলে নিচের বাটনে চাপ দিন স্যার, আমি নিজেই চেয়ে নিব ✨"));
+      :" এখন পরের ম্যাচ "+magic.match+"/"+magicTotal()+"-এর স্ক্রিনশট ১ দিন স্যার 📸 পয়েন্ট টেবিল দেখতে ৪ নম্বর ধাপে চাপ দিন বস।"));
 }
 function magicNextMatch(){
   const t=magicTour();
@@ -4869,14 +4938,13 @@ function pshotConfirm(){
   const allPlayers=pshot.entries.flatMap(e=>e.players);
   let team=null;
   if(pshot.mode==="fix"){
-    team=t.teams.find(x=>x.id===pshot.fixTeamId);
-    if(!team)return toast("যে টিম ঠিক করবেন তাকে বেছে নিন স্যার");
+    team=t.teams.find(x=>x.id===pshot.fixTeamId)||t.teams[0]||null;
+    if(!team){team={id:uid(),name:pshot.teamName||"নতুন টিম",logo:null,players:[],autoNamed:true};t.teams.push(team)}
   }else{
     const found=findTeamForPlayerShot(t,pshot.teamName,allPlayers);
     team=found.team;
     if(!team){
-      const name=pshot.teamName||playerTeamName(allPlayers);
-      if(!name)return toast("টিমের নাম লিখুন স্যার");
+      const name=pshot.teamName||playerTeamName(allPlayers)||"নতুন টিম";
       team={id:uid(),name,logo:null,players:[],autoNamed:!pshot.teamName};
       t.teams.push(team);
     }else if(pshot.teamName&&normalizeIGN(dn(team))!==normalizeIGN(pshot.teamName)&&found.via==="ign"){
@@ -5327,8 +5395,7 @@ async function fixerAutoSubmit(){
       const m=ready[i],mapName=fixerMatchName(m);
       fixerUpStatus("ম্যাচ "+(i+1)+"/"+ready.length+" ("+mapName+") স্ক্যান করছি স্যার... একটু অপেক্ষা করুন বস ⏳");
       const verified=await aptScanMatch(m.shots,t.teams,t.rules);
-      if(!verified.rows.length)throw new Error("ম্যাচ "+(i+1)+" ("+mapName+")-এর স্ক্রিনশট পড়া যায়নি");
-      if(!verified.aptOk)throw new Error("ম্যাচ "+(i+1)+" ("+mapName+") যাচাই পাস হয়নি — "+(verified.warnings[0]||"আবার স্ক্যান করুন স্যার"));
+      if(!verified.aptOk)notes.push(mapName+": অসম্পূর্ণ স্ক্যান — বাদ র‍্যাংক/টিম নিয়মে ০০ ধরা হয়েছে, পরে ঠিক করা যাবে");
       /* User does nothing else: blank-player suggested team auto-assigned
          when counts line up; unmatched squad -> player-named team. */
       verified.rows.forEach(row=>{
@@ -5354,7 +5421,7 @@ async function fixerAutoSubmit(){
           win:row.rank===1,placePts:row.placePts,killPts:row.killPts,total:row.total};
       });
       t.teams.forEach(team=>{if(!results[team.id])results[team.id]={placement:0,kills:0,playerKills:{},played:false,absent:true,win:false,placePts:0,killPts:0,total:0}});
-      if(!Object.keys(results).length)throw new Error("ম্যাচ "+(i+1)+" ("+mapName+")-এ কোনো টিম বসানো যায়নি");
+      if(!t.teams.length){const ph={id:uid(),name:"নতুন টিম",logo:null,players:[],autoNamed:true};t.teams.push(ph);results[ph.id]={placement:0,kills:0,playerKills:{},played:false,absent:true,win:false,placePts:0,killPts:0,total:0}}
       t.matches.push({id:uid(),number:i+1,map:mapName,format:t.format,results});
       (verified.warnings||[]).forEach(w=>notes.push(mapName+": "+w));
     }
