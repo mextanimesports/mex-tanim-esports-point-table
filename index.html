@@ -1915,7 +1915,7 @@ function matchSquadsToTeams(squads,teams){
   const rows=(squads||[]).map((sq,si)=>{
     const a=assign[si]||null;
     return {rank:Number(sq.rank)||si+1,players:sq.players||[],
-      teamId:a?a.teamId:null,score:a?a.score:0,evidence:a?(a.evidence||0):0,matchedListed:a?a.listed:"",matchedShot:a?a.shot:"",
+      teamId:a?a.teamId:null,score:a?a.score:0,evidence:a?(a.evidence||0):0,eliminated:!!(a&&a.eliminated),matchedListed:a?a.listed:"",matchedShot:a?a.shot:"",
       suggestedName:a?"":suggestTeamName(sq.players||[]),suggestedTeamId:null,suggestedTeamName:"",
       unmatched:!a};
   });
@@ -1992,6 +1992,13 @@ function verifyMatch(squads,teams,rules){
     const completeness=(row.players||[]).length>=4?100:(row.players||[]).length*22;
     row.confidence=row.teamId?Math.round(Math.min(100,(row.score||0)*0.8+completeness*0.2))
       :Math.round(completeness*0.7);
+    // Single leftover squad -> single leftover team on a complete board is
+    // certain by elimination, not low confidence (see aptAssign).
+    if(row.eliminated&&matched.rows.length===12&&(teams||[]).length===12
+      &&matched.rows.every(x=>x.teamId&&(x.players||[]).length===4)
+      &&new Set(matched.rows.map(x=>x.teamId)).size===12
+      &&matched.rows.filter(x=>x.eliminated).length===1)
+      row.confidence=100;
     if(row.teamId&&seenTeam[row.teamId]){matched.warnings.push("একই টিম দুইবার বসানো আটকানো হয়েছে: "+dn(teamById[row.teamId])+" (#"+seenTeam[row.teamId]+" ও #"+row.rank+")");
       row.teamId=null;row.unmatched=true;row.suggestedName=playerTeamName(row.players)}
     else if(row.teamId)seenTeam[row.teamId]=row.rank;
@@ -3483,6 +3490,30 @@ function aptAssign(squads,teams,rules){
       assign[c.sq.rank]={team:c.team,score:c.score,via:"elimination"};
     });
   }
+  /* Confidence for elimination: the raw IGN score (e.g. 25) understates a
+     forced assignment. On a complete board (12 ranks x 4 players, 12 listed
+     teams, every team assigned exactly once) a single leftover squad can
+     only belong to the single leftover team, so it is certain, not low
+     confidence. With several leftovers, only a pairing that clearly beats
+     every alternative (>=20 margin) is raised; a close/tied pairing stays
+     low so the review warning still fires for a truly ambiguous match. */
+  const boardRanks=new Set(squads.map(sq=>sq.rank));
+  const completeBoard=squads.length===12&&boardRanks.size===12
+    &&[...boardRanks].every(rk=>rk>=1&&rk<=12)
+    &&squads.every(sq=>(sq.players||[]).length===4)
+    &&(teams||[]).length===12;
+  const assignedIds=Object.values(assign).map(a=>a.team.id);
+  if(completeBoard&&assignedIds.length===12&&new Set(assignedIds).size===12){
+    squads.forEach(sq=>{
+      const a=assign[sq.rank];
+      if(!a||a.via!=="elimination")return;
+      if(remSq.length===1){a.confidence=100;return}
+      const altForSquad=Math.max(0,...remTeam.filter(t=>t.id!==a.team.id).map(t=>aptTeamScore(sq,t)));
+      const altForTeam=Math.max(0,...remSq.filter(x=>x.rank!==sq.rank).map(x=>aptTeamScore(x,a.team)));
+      if(a.score-Math.max(altForSquad,altForTeam)>=20)
+        a.confidence=Math.max(Math.min(100,a.score),90);
+    });
+  }
   const rows=squads.map(sq=>{
     const a=assign[sq.rank];
     const kills=sq.players.slice(0,4).reduce((s,p)=>s+(Number(p.kills)||0),0);
@@ -3492,7 +3523,7 @@ function aptAssign(squads,teams,rules){
       suggestedName:a?"":playerTeamName(sq.players),suggestedTeamId:null,suggestedTeamName:"",
       matchedListed:"",matchedShot:"",kills,placePts,killPts:kills*(Number(r.kill)||0),
       total:placePts+kills*(Number(r.kill)||0),win:sq.rank===1,
-      confidence:a?Math.min(100,a.score):30,corrections:[],confirmedSuggested:false};
+      confidence:a?(a.confidence!=null?a.confidence:Math.min(100,a.score)):30,corrections:[],confirmedSuggested:false};
   });
   const absent=(teams||[]).filter(t=>!rows.some(row=>row.teamId===t.id));
   return {rows,absent,corrections:[],warnings:[]};
