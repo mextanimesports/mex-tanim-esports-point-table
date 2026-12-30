@@ -2827,7 +2827,7 @@ function landingHTML(signedIn){
   +'<section class="lp-sec lp-rev">'+head("গাইড","ধাপে ধাপে গাইড","অটো পয়েন্ট টেবিল খুললেই এআই নিজে সিরিয়ালি চেয়ে নেবে স্যার।")
   +'<div class="lp-steps">'
   +[["ফরম্যাট বেছে নিন","Champion Rush হলে ৬ ম্যাচ, Scrim হলে ৩ ম্যাচ — এআই প্রথমেই জিজ্ঞেস করবে।"],
-     ["টুর্নামেন্টের নাম দিন","নতুন নাম লিখুন বা আগের টুর্নামেন্ট বেছে নিন, মাইকেও বলা যায়।"],
+     ["টুর্নামেন্টের নাম দিন","নতুন নাম লিখুন বা আগের টুর্নামেন্ট বেছে নিন।"],
      ["টিম তালিকা দিন","প্রতি টিমের ২ খেলোয়াড়ের ইন-গেম নামসহ তালিকা পেস্ট করুন — না দিলেও চলবে।"],
      ["প্রতি ম্যাচে ২টি স্ক্রিনশট","এআই সিরিয়ালি চাইবে — প্রথম স্ক্রিনশট, তারপর দ্বিতীয় স্ক্রিনশট।"],
      ["রিভিউ দেখে নিশ্চিত করুন","টিম, পজিশন, কিল ও জয় দেখে এক ট্যাপে নিশ্চিত — ভুল থাকলে ওখানেই ঠিক করা যায়।"],
@@ -4374,7 +4374,7 @@ function magicStepHTML(){
     +'<div class="f"><label class="lbl">১ · <mark>ফরম্যাট</mark></label><div class="seg">'
     +[["normal","🏟️ Scrim · ৩"],["cr","👑 Champion Rush · ৬"]].map(x=>'<button data-act="magic-format" data-value="'+x[0]+'" class="'+(m.format===x[0]?"on":"")+'">'+x[1]+"</button>").join("")
     +"</div>"+"</div>"
-    +'<div class="grid two"><div class="f"><label class="lbl">২ · <mark>নতুন টুর্নামেন্টের নাম</mark></label><div class="row" style="gap:6px"><input class="inp" id="mg-name" placeholder="নতুন নাম লিখুন" value="'+esc(m.tid?"":m.name)+'"'+(m.tid?" disabled":"")+'><button class="iconbtn" data-act="magic-mic" data-target="mg-name" title="ভয়েসে বলুন"'+(m.tid?" disabled":"")+'>🎤</button></div></div>'
+    +'<div class="grid two"><div class="f"><label class="lbl">২ · <mark>নতুন টুর্নামেন্টের নাম</mark></label><div class="row" style="gap:6px"><input class="inp" id="mg-name" placeholder="নতুন নাম লিখুন" value="'+esc(m.tid?"":m.name)+'"'+(m.tid?" disabled":"")+'></div></div>'
     +'<div class="f"><label class="lbl">All Tournament</label><div class="mg-tour-wrap"><input type="hidden" id="mg-tour" value="'+esc(m.tid||"")+'">'
     +'<button type="button" class="inp mg-tour-btn" data-act="magic-tour-toggle" aria-expanded="'+(m.tourListOpen?"true":"false")+'"><span>'+(t?esc(t.name)+" ("+t.matches.length+" ম্যাচ)":"✨ নতুন টুর্নামেন্ট")+'</span><span aria-hidden="true">▾</span></button>'
     +(m.tourListOpen?'<div class="mg-tour-list" role="listbox">'
@@ -4549,7 +4549,7 @@ function magicSetupNext(){
   let t=magicTour();
   if(!autoQuotaOK(t?t.id:null)){subscriptionModal();return}
   if(!t){
-    if(magic.name.length<2)return toast("টুর্নামেন্টের নাম দিন স্যার — বা ভয়েসে বলুন 🎤");
+    if(magic.name.length<2)return toast("টুর্নামেন্টের নাম দিন স্যার");
     t={id:uid(),ownerId:me().id,name:magic.name,game:"Free Fire",
       organiser:"MEX Tanim Esports",event:"",week:"",day:"",logo:null,teams:[],matches:[],
       format:magic.format,matchCount:magicTotal(),mapRotation:magic.format==="cr"?"B/P/K/N/S/R":"B/P/K",
@@ -4778,22 +4778,7 @@ function magicFinishEarly(){
     +(rows.length&&rows[0].total>0?": 🥇 "+dn(rows[0].team)+" "+rows[0].total+" point":"")
     +"। ফাইনাল পোস্টার বানাতে নিচের বোতাম চাপ দিন স্যার 👑");
 }
-function magicMic(targetId){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR)return toast("এই ব্রাউজারে মাইক নেই স্যার — লিখে দিন, কাজ আটকাবে না বস");
-  try{
-    const rec=new SR();rec.lang="bn-BD";rec.interimResults=false;
-    toast("🎤 বলুন স্যার, শুনছি...");
-    rec.onresult=e=>{
-      const text=e.results[0][0].transcript;
-      const el=document.getElementById(targetId);
-      if(el){el.value=(el.value?el.value+"\n":"")+text;el.focus()}
-      toast("শুনেছি স্যার: "+text);
-    };
-    rec.onerror=()=>toast("মাইকে শোনা যায়নি স্যার — লিখে দিন বস");
-    rec.start();
-  }catch(e){toast("মাইক চালু হয়নি স্যার — লিখে দিন বস")}
-}
+
 /* ================= Player-screenshot point table =================
    Host forgot the match screenshot: each team gives its OWN result
    screenshots (one per match) + team name, point table auto-creates.
@@ -6072,7 +6057,7 @@ case "google-login":case "google-info":googleLogin();break;
       db=blankDB();sbSave(null);mexManualAuthDone=false;mexAuthDone=false;mexAuthChecking=false;sessionStorage.removeItem("mexpt_session");saveDB();closeModal();ui.view="home";ui.authMode="signup";render();toast("সব তথ্য রিসেট হয়েছে")});break;
     case "magic-open":closeModal();magicOpen();break;
     case "magic-close":magicClose();break;
-    case "magic-mic":magicMic(el.dataset.target);break;
+    
     case "magic-format":magicSyncSetup();magic.format=el.dataset.value;magic.total=magic.format==="cr"?6:3;magic.match=1;magic.map=magicMapFor(1);renderMagic();magicSay(magic.format==="cr"?"👑 Champion Rush স্যার — ৬ ম্যাচ, ম্যাপ B/P/K/N/S/R, CR আনলক "+crScore(magic.cr)+" পয়েন্টে। আমি ম্যাচ ১/৬ থেকে ৬/৬ পর্যন্ত স্ক্রিনশট চেয়ে নেব বস।":"🏟️ Scrim স্যার — ৩ ম্যাচ, Bermuda/Purgatory/Kalahari। আমি ম্যাচ ১/৩ থেকে ৩/৩ পর্যন্ত স্ক্রিনশট চেয়ে নেব বস।");break;
     case "magic-setup-next":magicSetupNext();break;
     case "magic-team-next":magicTeamNext(false);break;
@@ -7912,6 +7897,164 @@ body.guide-open .mg-zoom-target{transform-origin:center center!important}
 .mg-step-arrows button:disabled{opacity:.38;cursor:default}
 .mg-step-arrows button:not(:disabled):active{transform:scale(.96)}
 @media(max-width:380px){.serial-pills.mg-step-nav button{font-size:11px;padding:8px 1px}}
+</style>
+
+<style id="mex-typography-mini">
+/* Premium short/mini typography — phone first. Slightly bigger ONLY main heading/CTA.
+   Dense/long/listing text small. Touch targets kept >=44px where tappable. */
+html{font-size:14px}
+body{font-size:13.5px!important;line-height:1.5!important;font-family:'UnBanglaGuide',"Un Bangla","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif!important;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,h4,.cat-title,.lp-head h2,.magic-head h3,.step-head b,.cat-tx b,.tour-tx b,.auto-tx b{font-family:'UnBanglaGuide',"Un Bangla","Hind Siliguri","Noto Sans Bengali",sans-serif!important;letter-spacing:0!important}
+p,li,.meta,.mut,small{line-height:1.5!important}
+p,.card p,.lp-card p{font-size:12.5px!important}
+.meta,.mut{font-size:11.5px!important}
+small{font-size:11.5px!important}
+.eyebrow{font-size:10.5px!important;letter-spacing:.08em!important}
+/* headings: main slightly bigger, rest mini */
+h2.page{font-size:19px!important;line-height:1.3!important;margin:14px 0 3px!important}
+h2.sec,.cat-title,.lp-head h2{font-size:17px!important;line-height:1.3!important}
+h3,.card h3,.tcard h3,.magic-card h3,.ps-rev h4{font-size:15px!important;line-height:1.35!important}
+.modal h3,.sup-head h3,.fixer-head h3,.fixer-pop .fixer-head h3{font-size:16.5px!important;line-height:1.35!important}
+.banner h2{font-size:17px!important;line-height:1.35!important}
+.banner.welcome-compact h2{font-size:16px!important}
+.banner p,.banner.welcome-compact p{font-size:12px!important}
+.promo-slide h3{font-size:15px!important}.promo-slide p{font-size:12px!important}
+.nextgen h2{font-size:20px!important}.nextgen p{font-size:12.5px!important}
+.marquee-in span{font-size:21px!important}
+.lp-offer .lp-big{font-size:20px!important}.lp-cta h2{font-size:19px!important}
+.lp-feat b,.lp-step b{font-size:13.5px!important}
+.lp-feat small,.lp-step small,.lp-check li{font-size:12px!important}
+.ps-hero h2{font-size:17px!important}.ps-hero p{font-size:12.5px!important}
+.open-text b{font-size:22px!important}.open-text span{font-size:12.5px!important}
+/* listing rows everywhere */
+.cat-row{min-height:54px!important;padding:8px 11px!important;gap:9px!important}
+.cat-tx b,.sb-tx b{font-size:13.5px!important;line-height:1.3!important}
+.cat-tx small,.sb-tx small{font-size:11px!important;line-height:1.35!important}
+.cat-num{font-size:12px!important;min-width:24px!important}
+.cat-ic{font-size:17px!important}.cat-arrow{font-size:15px!important}
+.mex-side-head b{font-size:16px!important}
+.tour-row{min-height:48px!important;padding:6px 8px 6px 10px!important}
+.tour-tx b{font-size:13.5px!important}.tour-tx small{font-size:11px!important}
+.tour-num{font-size:11.5px!important}.tour-acts button{font-size:11.5px!important;min-height:40px;padding:6px 10px!important}
+.mg-tour-pick{font-size:13px!important;padding:10px 8px!important;min-height:44px}
+.mg-tour-del{font-size:11.5px!important;padding:7px 9px!important}
+.sup-tool b,.fixer-cat-item b{font-size:13.5px!important;line-height:1.3!important}
+.sup-tool small,.fixer-cat-item small{font-size:11px!important;line-height:1.4!important}
+.sup-row .sup-tx,.fixer-msg{font-size:12.5px!important;line-height:1.55!important}
+.qa-item,.sup-tool,.fixer-cat-item{font-size:12.5px!important}
+.kv,.stat-tx b{font-size:12.5px!important}.stat-tx small{font-size:11px!important}
+.stat-num{font-size:23px!important}
+.info-pill,.chip{font-size:11px!important;padding:4px 8px!important;line-height:1.35!important}
+.flagbox,.okbox,.note,.auth-note,.auth-code-sent{font-size:12px!important;line-height:1.55!important;padding:9px 11px!important}
+.empty{font-size:12.5px!important;padding:20px 12px!important}.empty .big{font-size:32px!important}
+/* buttons / CTA: main slightly bigger, others mini, touch kept */
+.btn{font-size:13.5px!important;line-height:1.35!important;min-height:46px;padding:10px 14px!important}
+.btn.primary,.magic-step .btn.primary{font-size:14.5px!important;min-height:48px!important}
+.btn.small,.btn.ghost,.linkbtn,.manual-btn,.fixer-act,.sup-btn,.dev-btn{font-size:12.5px!important;min-height:44px}
+.create-cta{font-size:15px!important;min-height:52px!important;padding:12px 14px!important}
+.auto-pt{padding:12px 14px!important;margin:12px 0 14px!important}
+.auto-tx b{font-size:15.5px!important;line-height:1.3!important}
+.auto-tx small{font-size:11.5px!important}
+.auto-ic{width:44px!important;height:44px!important;flex-basis:44px!important;font-size:22px!important}
+.auto-arrow{font-size:16px!important}
+.seg button,.magic-step .seg button{font-size:13px!important;min-height:46px!important;padding:8px 5px!important;line-height:1.3!important}
+.amt-chips button,.designs button{font-size:12.5px!important;min-height:44px!important;padding:8px 10px!important;line-height:1.3!important}
+.actions button{font-size:11px!important;line-height:1.3!important;min-height:48px}
+.actions button i{font-size:16px!important}
+.filebtn{font-size:12.5px!important;min-height:46px}
+.iconbtn{font-size:15px!important;width:42px!important;height:42px!important;flex-basis:42px!important}
+nav.main button{font-size:12px!important}
+.balance-pill{font-size:12px!important}
+.brand b{font-size:13px!important}
+.toast{font-size:12.5px!important;line-height:1.45!important}
+.gl-label{font-size:13px!important}.gl-sub{font-size:11.5px!important}
+/* labels + inputs */
+.lbl,.field label,.magic-step .lbl{font-size:12px!important;line-height:1.4!important;margin:0 0 6px!important}
+.inp,select.inp,textarea.inp,.magic-step .inp,.search{font-size:14px!important;line-height:1.4!important;min-height:46px!important;padding:10px 12px!important}
+textarea.inp{font-size:13px!important;line-height:1.55!important}
+input::placeholder,textarea::placeholder{font-size:12.5px!important}
+.cr-score input{font-size:15px!important}.cr-score button{font-size:18px!important;width:40px!important;height:40px!important;flex-basis:40px!important}
+/* tables / review / standings dense = small */
+table th,table td,table.data-tbl th,table.data-tbl td,.lp-tbl th,.lp-tbl td{font-size:11.5px!important;line-height:1.4!important;padding:6px 4px!important}
+table.data-tbl .chip{font-size:10.5px!important;padding:2px 6px!important}
+.magic-table,.magic-review-tbl,.review-tbl,.standings-tbl{font-size:11.5px!important}
+.magic-table td,.magic-review-tbl td,.review-tbl td,.standings-tbl td{font-size:11.5px!important;line-height:1.4!important;padding:6px 4px!important;overflow-wrap:anywhere}
+.magic-total{font-size:14px!important}
+.mg-row{font-size:12.5px!important;padding:8px 10px!important}.mg-row .mg-pts{font-size:14px!important}
+/* Auto PT: every text short + mini */
+.magic-wrap{padding:12px 12px 36px!important}
+.magic-head h3{font-size:17px!important}
+.magic-head .meta{font-size:11px!important}
+.magic-say{font-size:13px!important;line-height:1.55!important;padding:10px 12px!important}
+.magic-step{padding:12px!important}
+.magic-step h3,.step-head b{font-size:14.5px!important;line-height:1.35!important}
+.step-head small{font-size:11.5px!important}
+.step-no{font-size:14px!important;width:34px!important;height:34px!important;flex-basis:34px!important}
+.serial-pills span,.serial-pills.mg-step-nav button{font-size:11.5px!important;padding:8px 2px!important;min-height:40px}
+.mg-step-arrows button{font-size:12.5px!important;min-height:44px;padding:8px!important}
+.magic-drop{font-size:12.5px!important}.magic-drop .big{font-size:32px!important}
+.magic-scanbox,.mg-scanbox{font-size:12.5px!important}
+.magic-problem{font-size:12px!important;line-height:1.55!important}
+.fxup-match b,.fxup-team,.fxup-mapname,.fxup-status,.fxup-intro{font-size:12.5px!important;line-height:1.5!important}
+.fxup-shotbtn,.fxup-custom,.fxup-actions button{font-size:12px!important;min-height:44px}
+/* manual customize after PT create: shrink big texts */
+.manual-team{padding:10px!important;margin:8px 0!important;border-radius:14px!important}
+.manual-team-head .inp,.manual-team .inp,.manual-team select,.manual-team input{font-size:13px!important;min-height:44px!important;padding:8px 10px!important}
+.manual-team .lbl,.manual-team label{font-size:11px!important;margin:0 0 4px!important}
+.manual-match{gap:6px!important;padding:8px 0!important;margin-top:6px!important}
+.manual-match .mnum{font-size:12.5px!important;padding-bottom:10px!important}
+.manual-match .mpts{font-size:11.5px!important;line-height:1.45!important;padding-bottom:8px!important}
+.manual-total{font-size:12px!important;padding:5px 10px!important}
+.manual-del{font-size:12px!important;min-height:44px;padding:8px 10px!important}
+.manual-preview-row{font-size:12px!important;padding:8px 10px!important;margin:6px 0!important}
+.manual-preview-row .chg{font-size:12.5px!important}
+.mn-in{font-size:13px!important;min-height:44px!important}
+.calc-step,.calc-flow,.calc-actions{font-size:12.5px!important}
+.calc-actions button{font-size:12.5px!important;min-height:44px}
+.ps-total{font-size:15px!important}.ps-vs b{font-size:16px!important}
+.ps-grid .f,.ps-slots{font-size:12px!important}
+/* poster controls (poster image itself untouched) */
+.poster-carousel{padding:10px!important;border-radius:24px!important}
+.poster-carousel .iconbtn{width:40px!important;height:40px!important;flex-basis:40px!important;font-size:18px!important}
+.poster-stage{font-size:12px!important}
+.swatches button,.designs button{font-size:12px!important}
+/* wallet / profile / footer / landing listing */
+.big-balance{font-size:30px!important}
+.wallet-card,.add-balance{font-size:12.5px!important}
+.mex-foot{font-size:12px!important;line-height:1.55!important}
+.mex-foot h4{font-size:13.5px!important}
+.mex-foot p,.mex-foot li,.mex-foot li button,.mex-foot li a{font-size:12px!important;line-height:1.55!important}
+.dev-band p{font-size:12px!important}
+.fixer-mini b{font-size:13.5px!important}
+.fix-banner .fb-tx{font-size:12.5px!important;line-height:1.5!important}
+.fix-banner .fb-tx b{font-size:13.5px!important}
+/* auth: main title slightly bigger only */
+.auth-logo h1{font-size:25px!important}
+.auth h2{font-size:19px!important}
+.auth .sub,.auth-logo p{font-size:12px!important}
+.auth .pill-in input{font-size:14.5px!important;height:54px!important}
+.auth .btn.auth-primary,.auth .btn.alt.auth-secondary,.auth .btn.auth-google{font-size:14.5px!important;min-height:54px!important}
+.auth-steps span{font-size:10.5px!important}
+.auth .or{font-size:12px!important}
+/* guide caption readable but mini; success main */
+.mex-guide .mg-cap{font-size:14px!important;line-height:1.45!important}
+.mg-h{font-size:15px!important}.mg-sb-title{font-size:14px!important}.mg-sb-sub{font-size:11.5px!important}
+.mg-shot{font-size:12px!important}.mg-shot b{font-size:17px!important}
+.mg-end{font-size:12.5px!important}
+.mex-succ-pill{font-size:16px!important}
+/* no overlap/cut guards */
+.card,.magic-step,.manual-team,.modal,.cat-row,.tour-row,.sup-tool,.fixer-cat-item{min-width:0!important;overflow-wrap:anywhere}
+.cat-tx,.tour-tx,.auto-tx,.sup-tool .st-tx,.sb-tx{min-width:0!important}
+button,.btn,.chip,.info-pill{overflow-wrap:anywhere}
+@media(max-width:380px){
+ body{font-size:13px!important}
+ h2.page{font-size:18px!important}.cat-title,.lp-head h2,h2.sec{font-size:16px!important}
+ .magic-head h3{font-size:16px!important}.auto-tx b{font-size:14.5px!important}
+ .cat-tx b,.tour-tx b{font-size:13px!important}
+ .btn.primary,.magic-step .btn.primary{font-size:14px!important}
+ table th,table td,table.data-tbl th,table.data-tbl td{font-size:11px!important;padding:5px 3px!important}
+ .auth-logo h1{font-size:23px!important}
+}
 </style>
 </body>
 </html>
