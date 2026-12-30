@@ -1773,7 +1773,10 @@ function parseTeamList(text){
     let m=line.match(/^\.?(\d{1,2})\.?\s*TEAM(?:\s*NAME)?\s*[:\-–—]*\s*(.*)$/i);
     if(m){cur={slot:Number(m[1]),name:clean(m[2]),players:[]};teams.push(cur);return}
     m=line.match(/^TEAM(?:\s*NAME)?\s*[:\-–—]+\s*(.*)$/i);
-    if(m&&!cur){cur={slot:teams.length+1,name:clean(m[1]),players:[]};teams.push(cur);return}
+    if(m){ // every TEAM NAME line starts a new team, even when name is blank
+      if(cur&&!cur.name&&!cur.players.length){cur.name=clean(m[1])}
+      else{cur={slot:teams.length+1,name:clean(m[1]),players:[]};teams.push(cur)}
+      return}
     m=line.match(/^(?:1ST|2ND|3RD|4TH|1|2|3|4)?\s*(?:PLAYER(?:\s*\/\s*LEADER)?|LEADER)(?:\s*NAME)?\s*(?:1ST|2ND|3RD|4TH|1|2|3|4)?\s*[:\-–—]*\s*(.*)$/i);
     if(m){if(!cur){cur={slot:teams.length+1,name:"",players:[]};teams.push(cur)}
       const name=clean(m[1]).replace(/^https?:\/\//i,"").replace(/^(?:1|2|3|4)\s*[:\-–—]\s*/,"");
@@ -1897,21 +1900,18 @@ function matchSquadsToTeams(squads,teams){
     if(usedSquad.has(c.si)||usedTeam.has(c.teamId))return;
     usedSquad.add(c.si);usedTeam.add(c.teamId);assign[c.si]=c;
   });
-  // Elimination logic (like a human PT maker): 12 squads + 12 listed teams,
-  // leftover squads must belong to leftover teams. Assign by elimination
-  // when counts match exactly, instead of creating duplicate fake teams.
-  const leftoverSquads=(squads||[]).map((sq,si)=>si).filter(si=>!assign[si]);
-  const leftoverTeams=(teams||[]).filter(t=>!usedTeam.has(t.id));
-  if(leftoverSquads.length&&leftoverSquads.length===leftoverTeams.length&&(squads||[]).length>=(teams||[]).length){
-    // Pair by best remaining composite evidence, weakest last.
-    const pairs=[];
-    leftoverSquads.forEach(si=>{leftoverTeams.forEach(team=>{
-      let best=0; (team.players||[]).forEach(lp=>{(squads[si].players||[]).forEach(sp=>{best=Math.max(best,ignScore(lp.name,sp.name))})});
-      pairs.push({si,teamId:team.id,score:Math.max(best,60),composite:best,evidence:0,listed:"",shot:"",eliminated:true});
-    })});
-    pairs.sort((a,b)=>b.composite-a.composite);
-    pairs.forEach(c=>{if(assign[c.si]||usedTeam.has(c.teamId))return;assign[c.si]=c;usedTeam.add(c.teamId);usedSquad.add(c.si)});
-  }
+  // Forhad system: NO elimination assignment. A squad that does not
+  // confidently match a listed team stays unmatched -> it becomes a team
+  // named by its player IGN (autoFallbackTeams), and the listed team that
+  // did not play this match gets 00 for the match.
+  (teams||[]).forEach(team=>{
+    if(team.name&&String(team.name).trim())return;
+    const si=Object.keys(assign).find(k=>assign[k].teamId===team.id);
+    if(si==null)return;
+    const lp=(team.players||[]).map(x=>String(x.name||"").trim()).find(Boolean)||"";
+    const pre=lp.match(/^([A-Za-z]{2,5})[\s.\-_]/);
+    team.name=pre?pre[1].toUpperCase():playerTeamName((squads[si]||{}).players||[]);
+  });
   const rows=(squads||[]).map((sq,si)=>{
     const a=assign[si]||null;
     return {rank:Number(sq.rank)||si+1,players:sq.players||[],
@@ -1992,13 +1992,6 @@ function verifyMatch(squads,teams,rules){
     const completeness=(row.players||[]).length>=4?100:(row.players||[]).length*22;
     row.confidence=row.teamId?Math.round(Math.min(100,(row.score||0)*0.8+completeness*0.2))
       :Math.round(completeness*0.7);
-    // Single leftover squad -> single leftover team on a complete board is
-    // certain by elimination, not low confidence (see aptAssign).
-    if(row.eliminated&&matched.rows.length===12&&(teams||[]).length===12
-      &&matched.rows.every(x=>x.teamId&&(x.players||[]).length===4)
-      &&new Set(matched.rows.map(x=>x.teamId)).size===12
-      &&matched.rows.filter(x=>x.eliminated).length===1)
-      row.confidence=100;
     if(row.teamId&&seenTeam[row.teamId]){matched.warnings.push("একই টিম দুইবার বসানো আটকানো হয়েছে: "+dn(teamById[row.teamId])+" (#"+seenTeam[row.teamId]+" ও #"+row.rank+")");
       row.teamId=null;row.unmatched=true;row.suggestedName=playerTeamName(row.players)}
     else if(row.teamId)seenTeam[row.teamId]=row.rank;
@@ -3211,7 +3204,7 @@ async function tesseractOcrImage(img){
 /* Muse PT-making method (encoded): read BOTH screenshots rank-by-rank
    1-12, left column ranks 1-5, right column 6-12 (scrolled), 4 players +
    squad eliminations per rank; match listed IGNs / clan prefixes to teams;
-   leftover squad -> leftover team; placement 12/9/8/7/6/5/4/3/2/1/0/0 +
+   unmatched squad -> team named by player IGN, absent listed team gets 00; placement 12/9/8/7/6/5/4/3/2/1/0/0 +
    kills (1 kill = 1); win = rank 1 only; sum all matches; cross-check
    12 ranks / 48 players / all teams / kill agreement / match count;
    re-read with another method on any mismatch; never silently save wrong. */
@@ -3488,6 +3481,10 @@ function aptTeamScore(squad,team){
   let bonus=0;
   const tn=normalizeIGN(team.name||"");
   if(tn.length>=2&&(squad.players||[]).some(sp=>normalizeIGN(sp.name).startsWith(tn)))bonus+=25;
+  const tnTok=String(team.name||"").trim().split(/[\s.\-_]+/).filter(Boolean)[0]||"";
+  const tnPre=normalizeIGN(tnTok);
+  if(tnPre.length>=3){const n=(squad.players||[]).filter(sp=>normalizeIGN(sp.name).startsWith(tnPre)).length;
+    if(n>=2)bonus+=30;else if(n===1)bonus+=12}
   const prefixes=new Set();
   (team.players||[]).forEach(lp=>{const m=String(lp.name||"").trim().match(/^([A-Za-z]{2,5})[\s.\-_]/);if(m)prefixes.add(m[1].toLowerCase())});
   prefixes.forEach(pre=>{
@@ -3507,44 +3504,16 @@ function aptAssign(squads,teams,rules){
     if(usedSq.has(c.sq.rank)||usedTeam.has(c.team.id))return;
     usedSq.add(c.sq.rank);usedTeam.add(c.team.id);assign[c.sq.rank]={team:c.team,score:c.score,via:"match"};
   });
-  // Elimination: remaining squads <-> remaining teams, best score first.
-  const remSq=squads.filter(sq=>!usedSq.has(sq.rank));
-  const remTeam=(teams||[]).filter(t=>!usedTeam.has(t.id));
-  if(remSq.length&&remSq.length===remTeam.length){
-    const rc=[];
-    remSq.forEach(sq=>remTeam.forEach(team=>rc.push({sq,team,score:aptTeamScore(sq,team)})));
-    rc.sort((a,b)=>b.score-a.score);
-    const u1=new Set(),u2=new Set();
-    rc.forEach(c=>{
-      if(u1.has(c.sq.rank)||u2.has(c.team.id))return;
-      u1.add(c.sq.rank);u2.add(c.team.id);
-      assign[c.sq.rank]={team:c.team,score:c.score,via:"elimination"};
-    });
-  }
-  /* Confidence for elimination: the raw IGN score (e.g. 25) understates a
-     forced assignment. On a complete board (12 ranks x 4 players, 12 listed
-     teams, every team assigned exactly once) a single leftover squad can
-     only belong to the single leftover team, so it is certain, not low
-     confidence. With several leftovers, only a pairing that clearly beats
-     every alternative (>=20 margin) is raised; a close/tied pairing stays
-     low so the review warning still fires for a truly ambiguous match. */
-  const boardRanks=new Set(squads.map(sq=>sq.rank));
-  const completeBoard=squads.length===12&&boardRanks.size===12
-    &&[...boardRanks].every(rk=>rk>=1&&rk<=12)
-    &&squads.every(sq=>(sq.players||[]).length===4)
-    &&(teams||[]).length===12;
-  const assignedIds=Object.values(assign).map(a=>a.team.id);
-  if(completeBoard&&assignedIds.length===12&&new Set(assignedIds).size===12){
-    squads.forEach(sq=>{
-      const a=assign[sq.rank];
-      if(!a||a.via!=="elimination")return;
-      if(remSq.length===1){a.confidence=100;return}
-      const altForSquad=Math.max(0,...remTeam.filter(t=>t.id!==a.team.id).map(t=>aptTeamScore(sq,t)));
-      const altForTeam=Math.max(0,...remSq.filter(x=>x.rank!==sq.rank).map(x=>aptTeamScore(x,a.team)));
-      if(a.score-Math.max(altForSquad,altForTeam)>=20)
-        a.confidence=Math.max(Math.min(100,a.score),90);
-    });
-  }
+  // Forhad system: NO elimination assignment (see matchSquadsToTeams).
+  // Unmatched squad -> player-named team; absent listed team -> 00.
+  (teams||[]).forEach(team=>{
+    if(team.name&&String(team.name).trim())return;
+    const sq=squads.find(x=>assign[x.rank]&&assign[x.rank].team.id===team.id);
+    if(!sq)return;
+    const lp=(team.players||[]).map(x=>String(x.name||"").trim()).find(Boolean)||"";
+    const pre=lp.match(/^([A-Za-z]{2,5})[\s.\-_]/);
+    team.name=pre?pre[1].toUpperCase():playerTeamName(sq.players||[]);
+  });
   const rows=squads.map(sq=>{
     const a=assign[sq.rank];
     const kills=sq.players.slice(0,4).reduce((s,p)=>s+(Number(p.kills)||0),0);
@@ -3554,7 +3523,7 @@ function aptAssign(squads,teams,rules){
       suggestedName:a?"":playerTeamName(sq.players),suggestedTeamId:null,suggestedTeamName:"",
       matchedListed:"",matchedShot:"",kills,placePts,killPts:kills*(Number(r.kill)||0),
       total:placePts+kills*(Number(r.kill)||0),win:sq.rank===1,
-      confidence:a?(a.confidence!=null?a.confidence:Math.min(100,a.score)):30,corrections:[],confirmedSuggested:false};
+      confidence:a?Math.min(100,a.score):30,corrections:[],confirmedSuggested:false};
   });
   const absent=(teams||[]).filter(t=>!rows.some(row=>row.teamId===t.id));
   return {rows,absent,corrections:[],warnings:[]};
@@ -3619,7 +3588,7 @@ async function aptScanMatch(shots,teams,rules){
   if(comp.ranks<12)warnings.push("মাত্র "+comp.ranks+"/12 র‍্যাংক পড়া গেছে (বাদ: #"+comp.missing.join(", #")+") — আবার স্ক্যান করুন বা ম্যানুয়ালি ঠিক করুন স্যার");
   if(comp.players<48)warnings.push("খেলোয়াড় "+comp.players+"/48 পড়া গেছে — কিল যাচাই করুন স্যার");
   if(merged.conflicts.length)warnings.push(merged.conflicts.length+" জায়গায় কিল মেলেনি — রিভিউতে যাচাই করুন স্যার");
-  const ok=comp.ranks>=12&&comp.players>=48&&checks.matchedTeams>=Math.min(12,checks.totalTeams||12);
+  const ok=comp.ranks>=12&&comp.players>=48&&verified.rows.length>=12;
   verified.warnings=warnings;
   verified.aptOk=ok;verified.aptChecks=checks;
   verified.absent=verified.absent||[];
@@ -4324,7 +4293,7 @@ function magicStepHTML(){
       +'<td><input class="num mg-kill" data-rank="'+row.rank+'" type="number" min="0" value="'+row.kills+'"></td>'
       +'<td><b id="mg-total-'+row.rank+'">'+row.total+"</b></td></tr>";
     }).join("")+"</table></div>"
-    +(m.absent.length?'<div class="flagbox">⚠️ <b>এই ম্যাচে পাওয়া যায়নি:</b> '+m.absent.map(team=>esc(dn(team))).join(", ")+"<br>এরা এই ম্যাচে পয়েন্ট পাবে না স্যার।</div>":"")
+    +(m.absent.length?'<div class="flagbox">⚠️ <b>এই ম্যাচে পাওয়া যায়নি:</b> '+m.absent.map(team=>esc(dn(team))).join(", ")+"<br>এরা এই ম্যাচ খেলেনি — এই ম্যাচে ০০ পয়েন্ট স্যার।</div>":"")
     +(()=>{const iss=reviewIssueInfo(rows,m.absent);return iss?'<div class="flagbox">🧠 <b>সমস্যা ধরা পড়েছে:</b> '+esc(iss.reason)+' — নিচে সমাধান দেখুন বা পয়েন্ট ঠিক করুন স্যার।</div>':""})()+magicProblemHTML()
     +'<button class="btn primary" data-act="magic-review-confirm" style="margin-top:12px">✨ নিশ্চিত করুন — পয়েন্ট টেবিল বানান</button>'
     +'<button class="btn ghost" data-act="magic-rescan" style="margin-top:10px">↺ স্ক্রিনশট আবার দিন</button>'
@@ -4537,6 +4506,9 @@ function magicConfirm(){
       total:placePts+kills*(Number(rules.kill)||0)};
     applied++;
   });
+  // Listed team that did not play this match: explicit 00 (not played,
+  // so played-match count does not increase).
+  t.teams.forEach(team=>{if(!results[team.id])results[team.id]={placement:0,kills:0,playerKills:{},played:false,absent:true,win:false,placePts:0,killPts:0,total:0}});
   if(!applied)return toast("কমপক্ষে একটি টিম নির্বাচন করুন স্যার");
   const ex=t.matches.find(m=>m.number===magic.match);
   if(ex){ex.results=results;ex.map=magic.map;ex.format=t.format||"normal"}
@@ -5219,6 +5191,7 @@ async function fixerAutoSubmit(){
         results[row.teamId]={placement:row.rank,kills:row.kills,playerKills,played:true,
           win:row.rank===1,placePts:row.placePts,killPts:row.killPts,total:row.total};
       });
+      t.teams.forEach(team=>{if(!results[team.id])results[team.id]={placement:0,kills:0,playerKills:{},played:false,absent:true,win:false,placePts:0,killPts:0,total:0}});
       if(!Object.keys(results).length)throw new Error("ম্যাচ "+(i+1)+" ("+mapName+")-এ কোনো টিম বসানো যায়নি");
       t.matches.push({id:uid(),number:i+1,map:mapName,format:t.format,results});
       (verified.warnings||[]).forEach(w=>notes.push(mapName+": "+w));
@@ -5362,12 +5335,11 @@ function reviewIssueInfo(rows,absent){
   rows=rows||[];absent=absent||[];
   const unmatched=rows.filter(r=>r.unmatched);
   const low=rows.filter(r=>!r.unmatched&&(Number(r.confidence)||0)<65);
-  if(!unmatched.length&&!low.length&&!absent.length)return null;
+  if(!unmatched.length&&!low.length)return null;
   const parts=[];
   if(unmatched.length)parts.push(unmatched.length+"টি স্কোয়াড টিম তালিকার সাথে মেলেনি");
   if(low.length)parts.push(low.length+"টি টিমের নিশ্চয়তা কম ("+low.map(r=>"#"+r.rank+" "+(r.confidence||0)+"%").join(", ")+")");
-  if(absent.length)parts.push(absent.length+"টি টিম এই ম্যাচে পাওয়া যায়নি ("+absent.map(x=>dn(x)).join(", ")+")");
-  const teamId=(absent[0]&&absent[0].id)||(low[0]&&low[0].teamId)||(unmatched[0]&&unmatched[0].suggestedTeamId)||"";
+  const teamId=(low[0]&&low[0].teamId)||(unmatched[0]&&unmatched[0].suggestedTeamId)||"";
   return {reason:parts.join(" • "),teamId};
 }
 function pshotFixBannerHTML(tid,teamId,reason){
@@ -5425,7 +5397,7 @@ function manualOpen(tid,focusTeamId){
       const results={};
       (t.matches||[]).forEach(m=>{const r=m.results&&m.results[team.id];
         if(r)results[m.number]={placement:Number(r.placement)||0,kills:Number(r.kills)||0}});
-      return {id:team.id,name:dn(team),isNew:false,results};
+      return {id:team.id,name:team.name||"",isNew:false,results};
     })};
   openModal(manualHTML());
   if(focusTeamId){const el=document.getElementById("manual-team-"+focusTeamId);
@@ -5515,9 +5487,9 @@ function manualApply(){
   if(!canMakePT(t.id)){subscriptionModal();return}
   manualUndo={tid:t.id,snapshot:JSON.stringify({teams:t.teams,matches:t.matches})};
   const oldTeams={};(t.teams||[]).forEach(x=>oldTeams[x.id]=x);
-  t.teams=manualDraft.teams.filter(x=>x.name.trim()).map(x=>{
+  t.teams=manualDraft.teams.filter(x=>x.name.trim()||oldTeams[x.id]).map(x=>{
     const old=oldTeams[x.id];
-    if(old){old.name=x.name.trim();old.autoNamed=false;return old}
+    if(old){old.name=x.name.trim();if(old.name)old.autoNamed=false;return old}
     return {id:x.id,name:x.name.trim(),logo:null,players:[],autoNamed:false};
   });
   const keepIds=new Set(t.teams.map(x=>x.id));
