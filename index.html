@@ -3210,7 +3210,7 @@ async function tesseractOcrImage(img){
    re-read with another method on any mismatch; never silently save wrong. */
 /* ================= NEW Auto PT system (2026-12-30, from scratch) =================
    One method only. Pipeline:
-   original image bytes -> OCR.space geometry (full, then left/right crops
+   original image bytes -> OCR.space geometry via server proxy (full, then left/right crops
    upscaled if any rank/player missing) -> rank+slot entries -> kill voting
    across both screenshots -> global team assignment -> SELF-VERIFY gate
    (12 ranks, 4 players each, all teams matched, kill agreement).
@@ -3282,32 +3282,31 @@ function aptCrop(img,side){
   });
 }
 async function aptOcrSpace(img){
+  /* Geometry OCR via Supabase ocr-verify proxy: registered OCR.space key
+     lives only in Edge Function secrets, never in this public file.
+     Server returns overlay words; rank/slot reconstruction stays here. */
   if(!navigator.onLine||typeof img!=="string"||img.indexOf("data:image/")!==0)return null;
   const prepared=await aptPrepareForOcr(img);
   const key=aptHash(prepared);
   if(aptOcrCache.has(key))return aptOcrCache.get(key);
+  const token=(sbSession&&sbSession.access_token)||await anonOcrToken();
+  if(!token){aptLastOcrError="no session for OCR proxy";return null}
   const attempts=[["2",0],["2",2500],["1",4000]];
   for(const [engine,delay] of attempts){
     if(delay)await new Promise(r=>setTimeout(r,delay));
     const ctl=("AbortController" in window)?new AbortController():null;
-    const timer=ctl?setTimeout(()=>ctl.abort(),60000):null;
+    const timer=ctl?setTimeout(()=>ctl.abort(),70000):null;
     try{
-      const fd=new FormData();
-      fd.append("apikey","helloworld");fd.append("base64Image",prepared);
-      fd.append("OCREngine",engine);fd.append("scale","true");
-      fd.append("isTable","true");fd.append("isOverlayRequired","true");
-      const r=await fetch("https://api.ocr.space/parse/image",{method:"POST",body:fd,signal:ctl?ctl.signal:undefined});
+      const r=await fetch(SB_URL+"/functions/v1/ocr-verify",{method:"POST",
+        headers:{"apikey":SB_KEY,"Authorization":"Bearer "+token,"Content-Type":"application/json"},
+        body:JSON.stringify({image:prepared,mode:"geometry",engine}),
+        signal:ctl?ctl.signal:undefined});
       const d=await r.json().catch(()=>null);
-      if(!r.ok||!d||d.IsErroredOnProcessing){
-        aptLastOcrError=String((d&&(d.ErrorMessage||d.error))||("HTTP "+r.status)).slice(0,200);
+      if(!r.ok||!d||!Array.isArray(d.words)||!d.words.length){
+        aptLastOcrError=String((d&&(d.detail||d.error))||("HTTP "+r.status)).slice(0,200);
         continue;
       }
-      const pr=d.ParsedResults&&d.ParsedResults[0];
-      const lines=pr&&pr.TextOverlay&&pr.TextOverlay.Lines;
-      if(!lines){aptLastOcrError="no overlay";continue}
-      const words=[];lines.forEach(l=>(l.Words||[]).forEach(w=>words.push(w)));
-      if(words.length){aptOcrCache.set(key,words);return words}
-      aptLastOcrError="empty OCR";
+      aptOcrCache.set(key,d.words);return d.words;
     }catch(e){aptLastOcrError=String(e&&e.message||e).slice(0,200)}
     finally{if(timer)clearTimeout(timer)}
   }
@@ -3549,12 +3548,9 @@ async function aptScanMatch(shots,teams,rules){
   verified.absent=verified.absent||[];
   return verified;
 }
-function ocrSpaceGeometryText(d,W,H){
+function ocrSpaceGeometryText(words,W,H){
   try{
-    const pr=d&&d.ParsedResults&&d.ParsedResults[0];
-    const lines=pr&&pr.TextOverlay&&pr.TextOverlay.Lines;
-    if(!lines||!W||!H)return "";
-    const words=[];lines.forEach(l=>(l.Words||[]).forEach(w=>words.push(w)));
+    if(!Array.isArray(words)||!words.length||!W||!H)return "";
     const cy=w=>w.Top+w.Height/2;
     const numerals=[];
     words.forEach(w=>{
@@ -3609,27 +3605,13 @@ function ocrSpaceGeometryText(d,W,H){
   }catch(e){return ""}
 }
 async function ocrSpaceOcrImage(img){
-  /* Free fallback when cloud AI providers are down: OCR.space demo key +
-     word-coordinate geometry reconstruction (rank numerals anchor rows,
-     slot markers dedupe the same player across the 2 screenshots). */
+  /* Geometry fallback via server proxy (registered key server-side):
+     overlay words -> word-coordinate reconstruction. */
   if(!navigator.onLine||typeof img!=="string"||img.indexOf("data:image/")!==0)return "";
-  const dims=await new Promise(res=>{const im=new Image();im.onload=()=>res([im.naturalWidth,im.naturalHeight]);im.onerror=()=>res([0,0]);im.src=img});
-  if(!dims[0]||dims[0]<=dims[1])return ""; // geometry is for landscape result screens
-  const ctl=("AbortController" in window)?new AbortController():null;
-  const timer=ctl?setTimeout(()=>ctl.abort(),45000):null;
-  try{
-    const fd=new FormData();
-    fd.append("apikey","helloworld");fd.append("base64Image",img);
-    fd.append("OCREngine","2");fd.append("scale","true");
-    fd.append("isTable","true");fd.append("isOverlayRequired","true");
-    const r=await fetch("https://api.ocr.space/parse/image",{method:"POST",body:fd,signal:ctl?ctl.signal:undefined});
-    if(!r.ok)return "";
-    const d=await r.json();
-    const geo=ocrSpaceGeometryText(d,dims[0],dims[1]);
-    if(geo)return geo;
-    const pr=d&&d.ParsedResults&&d.ParsedResults[0];
-    return String((pr&&pr.ParsedText)||"").trim();
-  }catch(e){return ""}finally{if(timer)clearTimeout(timer)}
+  const dims=await aptDims(img);
+  if(!dims[0]||dims[0]<=dims[1])return "";
+  const words=await aptOcrSpace(img);
+  return ocrSpaceGeometryText(words,dims[0],dims[1]);
 }
 async function ocrImage(img,teams){
   const cloud=await cloudOcrImage(img,teams);
