@@ -3384,10 +3384,11 @@ function aptEntries(words,W,H,mode){
 function aptMergeEntries(lists){
   const byKey={};
   lists.forEach(list=>(list||[]).forEach(e=>{
+    if(!(e.rank>=1&&e.rank<=12)||!(e.slot>=0&&e.slot<=3))return;
     const k=e.rank+"_"+e.slot;
     if(!byKey[k])byKey[k]={rank:e.rank,slot:e.slot,names:[],killVotes:{},sources:[]};
     const g=byKey[k];
-    if(e.name&&e.name.length>=2)g.names.push(e.name);
+    if(e.name&&e.name.length>=2)g.names.push({n:String(e.name).replace(/eliminations?/ig,"").trim(),cloud:e.src==="cloud"});
     g.killVotes[e.kills]=(g.killVotes[e.kills]||0)+1;
     g.sources.push(e.src);
   }));
@@ -3395,11 +3396,16 @@ function aptMergeEntries(lists){
   Object.values(byKey).forEach(g=>{
     const votes=Object.entries(g.killVotes).map(([k,v])=>[Number(k),v]).sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
     if(votes.length>1&&votes[0][1]===votes[1][1])conflicts.push({rank:g.rank,slot:g.slot,options:votes.map(v=>v[0])});
-    const name=g.names.slice().sort((a,b)=>b.length-a.length)[0]||("UNKNOWN"+g.rank+"_"+g.slot);
+    const clean=g.names.filter(x=>x.n.length>=2);
+    const name=(clean.filter(x=>!x.cloud)[0]||clean[0]||{}).n||("UNKNOWN"+g.rank+"_"+g.slot);
     if(!squads[g.rank])squads[g.rank]={rank:g.rank,players:[]};
     squads[g.rank].players.push({name,kills:votes[0][0],slot:g.slot});
   });
-  Object.values(squads).forEach(sq=>sq.players.sort((a,b)=>a.slot-b.slot));
+  Object.values(squads).forEach(sq=>{
+    sq.players.sort((a,b)=>a.slot-b.slot);
+    const seen=new Set();
+    sq.players=sq.players.filter(pl=>{const key=normalizeIGN(pl.name);if(key&&seen.has(key))return false;seen.add(key);return true}).slice(0,4);
+  });
   return {squads:Object.values(squads).sort((a,b)=>a.rank-b.rank),conflicts};
 }
 function aptCompleteness(squads){
@@ -3479,7 +3485,7 @@ function aptAssign(squads,teams,rules){
   }
   const rows=squads.map(sq=>{
     const a=assign[sq.rank];
-    const kills=sq.players.reduce((s,p)=>s+(Number(p.kills)||0),0);
+    const kills=sq.players.slice(0,4).reduce((s,p)=>s+(Number(p.kills)||0),0);
     const placePts=sq.rank>=1&&sq.rank<=12?(Number(r.placement[sq.rank-1])||0):0;
     return {rank:sq.rank,players:sq.players,teamId:a?a.team.id:null,
       score:a?a.score:0,via:a?a.via:"",unmatched:!a,
@@ -3516,8 +3522,16 @@ async function aptScanMatch(shots,teams,rules){
   for(const img of shots)perShot.push(await aptScanShot(img));
   const cloudLists=await cloudPromise;
   const cloudEntries=cloudLists.flat();
-  let merged=aptMergeEntries(perShot.map(s=>s.entries).concat([cloudEntries]));
+  const geoLists=perShot.map(s=>s.entries);
+  let merged=aptMergeEntries(geoLists);
   let comp=aptCompleteness(merged.squads);
+  const geoComplete=comp.ranks>=12&&comp.players>=48&&merged.squads.every(sq=>sq.players.length===4);
+  if(!geoComplete){
+    const geoKeys=new Set(geoLists.flat().map(e=>e.rank+"_"+e.slot));
+    const fill=cloudEntries.filter(e=>!geoKeys.has(e.rank+"_"+e.slot));
+    merged=aptMergeEntries(geoLists.concat([fill]));
+    comp=aptCompleteness(merged.squads);
+  }
   if(comp.ranks<12||comp.players<48){
     const extra=[];
     for(const img of shots){
@@ -3527,7 +3541,8 @@ async function aptScanMatch(shots,teams,rules){
         extra.push(aptEntries(await aptOcrSpace(crop),cd[0],cd[1],side));
       }
     }
-    merged=aptMergeEntries(perShot.map(s=>s.entries).concat([cloudEntries],extra));
+    const geoKeys2=new Set(geoLists.concat(extra).flat().map(e=>e.rank+"_"+e.slot));
+    merged=aptMergeEntries(geoLists.concat(extra,[cloudEntries.filter(e=>!geoKeys2.has(e.rank+"_"+e.slot))]));
     comp=aptCompleteness(merged.squads);
   }
   const verified=aptAssign(merged.squads,teams,rules);
