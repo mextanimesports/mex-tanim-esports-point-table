@@ -517,6 +517,7 @@ nav.main button.on{color:#2f6b16}
 .tlogo img.mex-default{background:#fff}
 .chip{background:#f8fafc;border:1px solid #e2e8f0;color:#475569;text-transform:none;letter-spacing:0}
 .chip.gold{background:#eef6e9;border-color:#bcd8a8;color:#2f6b16}
+.chip.green{background:#eef6e9;border-color:#22c55e88;color:#2f6b16}
 .chip.green{background:#eef6e9;border-color:#66af4488;color:#2f6b16}
 .chip.red{background:#fef2f2;border-color:#fecaca;color:#dc2626}
 .actions button{background:#fff;border:1.5px solid #e2e8f0;color:#111827;border-radius:12px}
@@ -1853,48 +1854,105 @@ function buildTeamsFromSquads(rows,makeId,existing){
     const team={id:makeId(),name,logo:null,
       players:(row.players||[]).map(p=>({name:p.name,kills:0})),
       fromScreenshot:true};
-    row.teamId=team.id;row.unmatched=false;row.createdTeam=true;
+    row.teamId=team.id;row.unmatched=false;row.createdTeam=true;row.autoCreated=true;row.ruleSolved=true;row.confidence=100;
     created.push(team);
   });
   return created;
+}
+
+/* Squad-evidence threshold (player movement rule):
+   Points go to the squad actually played. A listed/learned player who
+   moved into a random squad must not steal that squad's points for his
+   original team, and the original team gets 00 if it has no squad.
+   - 2+ listed players in the squad = that team (subs are fine).
+   - Clan support (2+ squad players sharing the team's clan prefix) =
+     that team even if listed players are absent.
+   - 1 listed player + a foreign clan pair (2+ other players sharing a
+     different clan) = random squad IF the team listed 2 players (the
+     other listed player is missing -> he moved). A team that listed
+     only ONE player is defined by that player wherever he plays
+     (X BOT / Gravlords fixtures), so he still assigns.
+   - Learned-only evidence (no listed player present) + foreign clan
+     pair = random squad; learned players never steal. Auto-created
+     (player-named) teams keep continuity only with their own squad
+     (2+ of its players); one player moving to a foreign clan squad
+     is a new random team, the old random team gets 00.
+   - Listed teams outrank auto-created teams, so a later match that
+     matches a listed team goes to the listed team; random points are
+     never retro-merged. */
+function squadEvidence(sq,team){
+  const players=team.players||[];
+  const auto=!!(team.autoNamed||team.fromScreenshot);
+  const listed=auto?players:players.slice(0,2);
+  const learned=auto?[]:players.slice(2);
+  let best=0,bestListed="",bestShot="",listedEvidence=0,learnedEvidence=0;
+  const scoreOf=lp=>{let m=0,shot="";(sq.players||[]).forEach(sp=>{const sc=ignScore(lp.name,sp.name);if(sc>m){m=sc;shot=sp.name}});return {m,shot}};
+  listed.forEach(lp=>{const {m,shot}=scoreOf(lp);if(m>best){best=m;bestListed=lp.name;bestShot=shot}if(m>=80)listedEvidence++});
+  learned.forEach(lp=>{const {m,shot}=scoreOf(lp);if(m>best){best=m;bestListed=lp.name;bestShot=shot}if(m>=80)learnedEvidence++});
+  const evidence=listedEvidence+learnedEvidence;
+  const prefixes=new Set();
+  listed.forEach(lp=>{const m=String(lp.name||"").trim().match(/^([A-Za-z]{2,5})[\s.\-_]/);if(m)prefixes.add(m[1].toLowerCase())});
+  String(team.name||"").trim().split(/[\s.\-_]+/).filter(Boolean).forEach(tok=>{
+    const n=normalizeIGN(tok);
+    if(n.length>=2&&!/^(team|esports|esport|official|core|elite|force|crew|order)$/.test(n))prefixes.add(n);
+  });
+  let clanSupport=0;
+  prefixes.forEach(pre=>{
+    const n=(sq.players||[]).filter(sp=>normalizeIGN(sp.name).startsWith(pre)).length;
+    clanSupport=Math.max(clanSupport,n);
+  });
+  const foreign={};let foreignClan=0,foreignPrefix="";
+  (sq.players||[]).forEach(sp=>{
+    const m=String(sp.name||"").trim().match(/^([A-Za-z]{2,5})[\s.\-_]/);
+    if(!m)return;const pre=m[1].toLowerCase();
+    if(prefixes.has(pre))return;
+    foreign[pre]=(foreign[pre]||0)+1;
+    if(foreign[pre]>foreignClan){foreignClan=foreign[pre];foreignPrefix=pre}
+  });
+  const composite=best+evidence*18+listedEvidence*10+(clanSupport>=2?30:clanSupport===1?12:0);
+  const movedRandom=foreignClan>=2&&clanSupport<2&&
+    (listedEvidence===0||(listedEvidence<2&&listed.length>=2));
+  let qualifies=false;
+  if(!movedRandom){
+    if(evidence>=2)qualifies=true;
+    else if(clanSupport>=2)qualifies=true;
+    else if(best>=65)qualifies=true;
+    else if(composite>=65&&clanSupport>=1)qualifies=true;
+  }
+  return {best,evidence,listedEvidence,learnedEvidence,listedCount:listed.length,
+    clanSupport,foreignClan,foreignPrefix,movedRandom,qualifies,composite,
+    tier:auto?0:1,listed:bestListed,shot:bestShot,
+    score:Math.max(best,clanSupport>=2?82:0)};
+}
+function randomSquadName(players){
+  /* Name a random squad by its majority-clan player when one exists
+     (the moved listed player should not become the team name). */
+  const counts={};let bestPre="",bestN=0;
+  (players||[]).forEach(sp=>{
+    const m=String(sp.name||"").trim().match(/^([A-Za-z]{2,5})[\s.\-_]/);
+    if(!m)return;const pre=m[1].toLowerCase();
+    counts[pre]=(counts[pre]||0)+1;
+    if(counts[pre]>bestN){bestN=counts[pre];bestPre=pre}
+  });
+  if(bestN>=2){
+    const first=(players||[]).find(sp=>{
+      const m=String(sp.name||"").trim().match(/^([A-Za-z]{2,5})[\s.\-_]/);
+      return m&&m[1].toLowerCase()===bestPre;
+    });
+    if(first)return playerTeamName([first]);
+  }
+  return playerTeamName(players);
 }
 function matchSquadsToTeams(squads,teams){
   const candidates=[];
   (squads||[]).forEach((sq,si)=>{
     (teams||[]).forEach(team=>{
-      let best=0,bestListed="",bestShot="";
-      (team.players||[]).forEach(lp=>{
-        (sq.players||[]).forEach(sp=>{
-          const sc=ignScore(lp.name,sp.name);
-          if(sc>best){best=sc;bestListed=lp.name;bestShot=sp.name}
-        });
-      });
-      let evidence=0;
-      (team.players||[]).forEach(lp=>{if((sq.players||[]).some(sp=>ignScore(lp.name,sp.name)>=80))evidence++});
-      // Team-name evidence: IGN clan prefix == team name (IFR-..., EC-..., TLC-...)
-      let nameEvidence=0;
-      const tn=normalizeIGN(team.name||"");
-      if(tn.length>=2&&(sq.players||[]).some(sp=>{const n=normalizeIGN(sp.name);return n.startsWith(tn)&&n.length>tn.length}))nameEvidence=1;
-      // Clan-prefix evidence: listed "SPT SAMPOD" identifies SPT.* squad
-      // even when neither listed player is in the screenshot.
-      let prefixEvidence=0;
-      const prefixes=new Set();
-      (team.players||[]).forEach(lp=>{
-        const m=String(lp.name||"").trim().match(/^([A-Za-z]{2,5})[\s.\-_]/);
-        if(m)prefixes.add(m[1].toLowerCase());
-      });
-      prefixes.forEach(pre=>{
-        const n=(sq.players||[]).filter(sp=>normalizeIGN(sp.name).startsWith(pre)).length;
-        if(n>=2)prefixEvidence=Math.max(prefixEvidence,n);
-      });
-      const composite=best+evidence*18+nameEvidence*12+prefixEvidence*14;
-      // One weak fuzzy hit must not steal a team; two listed players or a
-      // strong hit or clan-prefix evidence is required.
-      if(best>=80||evidence>=2||(best>=65&&nameEvidence)||prefixEvidence>=2)
-        candidates.push({si,teamId:team.id,score:Math.max(best,prefixEvidence>=2?82:0),composite,evidence:evidence+(prefixEvidence>=2?1:0),listed:bestListed,shot:bestShot});
+      const ev=squadEvidence(sq,team);
+      if(ev.qualifies)
+        candidates.push({si,teamId:team.id,score:ev.score,composite:ev.composite,tier:ev.tier,evidence:ev.evidence,listed:ev.listed,shot:ev.shot});
     });
   });
-  candidates.sort((a,b)=>b.composite-a.composite||b.evidence-a.evidence||b.score-a.score);
+  candidates.sort((a,b)=>b.tier-a.tier||b.composite-a.composite||b.evidence-a.evidence||b.score-a.score);
   const usedSquad=new Set(),usedTeam=new Set(),assign={};
   candidates.forEach(c=>{
     if(usedSquad.has(c.si)||usedTeam.has(c.teamId))return;
@@ -1916,7 +1974,7 @@ function matchSquadsToTeams(squads,teams){
     const a=assign[si]||null;
     return {rank:Number(sq.rank)||si+1,players:sq.players||[],
       teamId:a?a.teamId:null,score:a?a.score:0,evidence:a?(a.evidence||0):0,eliminated:!!(a&&a.eliminated),matchedListed:a?a.listed:"",matchedShot:a?a.shot:"",
-      suggestedName:a?"":suggestTeamName(sq.players||[]),suggestedTeamId:null,suggestedTeamName:"",
+      suggestedName:a?"":randomSquadName(sq.players||[]),suggestedTeamId:null,suggestedTeamName:"",
       unmatched:!a};
   });
   const absent=(teams||[]).filter(t=>!usedTeam.has(t.id));
@@ -1965,9 +2023,9 @@ function autoFallbackTeams(rows,makeId){
     const team={id:makeId(),name,logo:null,
       players:(row.players||[]).map(pl=>({name:pl.name,kills:0})),
       fromScreenshot:true,autoNamed:true};
-    row.teamId=team.id;row.unmatched=false;row.createdTeam=true;row.autoCreated=true;
-    row.confidence=Math.min(row.confidence||70,75);
-    (row.corrections=row.corrections||[]).push("টিম তালিকা মেলেনি — খেলোয়াড়ের নাম দিয়ে টিম তৈরি: "+name+" (পরে নাম বদলানো যাবে, পয়েন্ট থাকবে)");
+    row.teamId=team.id;row.unmatched=false;row.createdTeam=true;row.autoCreated=true;row.ruleSolved=true;
+    row.confidence=100;
+    (row.corrections=row.corrections||[]).push("✅ নিয়ম অনুযায়ী খেলোয়াড়ের নামে টিম তৈরি: "+name+" — পরে নাম বদলানো যাবে, পয়েন্ট থাকবে স্যার।");
     created.push(team);
   });
   return created;
@@ -1991,7 +2049,7 @@ function verifyMatch(squads,teams,rules){
     // confidence: match score + player completeness
     const completeness=(row.players||[]).length>=4?100:(row.players||[]).length*22;
     row.confidence=row.teamId?Math.round(Math.min(100,(row.score||0)*0.8+completeness*0.2))
-      :Math.round(completeness*0.7);
+      :100;
     if(row.teamId&&seenTeam[row.teamId]){matched.warnings.push("একই টিম দুইবার বসানো আটকানো হয়েছে: "+dn(teamById[row.teamId])+" (#"+seenTeam[row.teamId]+" ও #"+row.rank+")");
       row.teamId=null;row.unmatched=true;row.suggestedName=playerTeamName(row.players)}
     else if(row.teamId)seenTeam[row.teamId]=row.rank;
@@ -3087,12 +3145,15 @@ function scanHTML(t){
       const opts='<option value="">⚠️ মেলেনি — টিম নির্বাচন করুন</option>'
         +t.teams.map(team=>'<option value="'+team.id+'"'+(row.teamId===team.id?" selected":"")+">"+esc(dn(team))+"</option>").join("");
       return '<tr><td><b>#'+row.rank+'</b></td>'
-      +'<td class="l"><select class="inp rv-team" data-rank="'+row.rank+'">'+opts+"</select>"
+      +'<td class="l">'+(row.autoCreated&&row.teamId
+        ?'<input class="inp rv-rename" data-teamid="'+row.teamId+'" value="'+esc(dn(t.teams.find(x=>x.id===row.teamId)||{name:row.suggestedName}))+'" placeholder="আসল টিমের নাম (নাম বদলান)" title="নাম বদলালেও পয়েন্ট থাকবে">'
+        :'<select class="inp rv-team" data-rank="'+row.rank+'">'+opts+"</select>")
       +'<div class="meta">'+(row.players.length?row.players.map(p=>esc(p.name)+" ("+(Number(p.kills)||0)+")").join(", "):"খেলোয়াড় পড়া যায়নি — কিল নিজে বসান")
       +(row.teamId&&row.matchedListed?'<br>✓ মিলেছে: '+esc(row.matchedListed)+" ~ "+esc(row.matchedShot)+" ("+row.score+"%)":"")
-      +'<br><span class="chip '+(row.confidence>=85?"gold":row.confidence>=65?"":"red")+'">নিশ্চয়তা '+(row.confidence||0)+'%</span>'
-      +((row.corrections||[]).length?row.corrections.map(c=>'<br>🤖 '+esc(c)).join(""):"")
-      +(row.autoCreated?'<div class="row" style="margin-top:6px"><input class="inp rv-rename" data-teamid="'+row.teamId+'" value="'+esc(dn(t.teams.find(x=>x.id===row.teamId)||{name:row.suggestedName}))+'" placeholder="আসল টিমের নাম (নাম বদলান)"><span class="meta">নাম বদলালেও পয়েন্ট থাকবে</span></div>':"")
+      +(row.autoCreated
+        ?'<br><span class="chip green">✅ নিয়মে সমাধান — নিশ্চয়তা 100%</span>'
+        :'<br><span class="chip '+(row.confidence>=85?"gold":row.confidence>=65?"":"red")+'">নিশ্চয়তা '+(row.confidence||0)+'%</span>')
+      +((row.corrections||[]).length?row.corrections.map(c=>'<br>'+(row.autoCreated?"":"🤖 ")+esc(c)).join(""):"")
       +(row.unmatched?'<br><span class="chip red">⚠️ মেলেনি এমন স্কোয়াড — টিম তালিকায় নেই</span>'
         +'<div class="row" style="margin-top:6px"><input class="inp rv-newteam" data-rank="'+row.rank+'" value="'+esc(row.suggestedName||"")+'" placeholder="নতুন টিমের নাম"></div>'
         +(row.suggestedTeamId?'<div class="meta" style="margin-top:6px">💡 Team list-e <b>'+esc(row.suggestedTeamName)+'</b>-এর খেলোয়াড় ফাঁকা আছে — এই স্কোয়াডই কি '+esc(row.suggestedTeamName)+'? '
@@ -3104,7 +3165,7 @@ function scanHTML(t){
       +'<td><b id="rv-total-'+row.rank+'">'+row.total+"</b></td>"
       +'<td>'+(row.win?'<span class="chip gold">🏆 জয়</span>':"—")+"</td></tr>";
     }).join("")+"</table></div>"
-    +(ui.scanAbsent.length?'<div class="flagbox">⚠️ <b>এই ম্যাচে পাওয়া যায়নি:</b> '+ui.scanAbsent.map(team=>esc(dn(team))).join(", ")+"<br>এই টিমগুলো এই ম্যাচে পয়েন্ট পাবে না স্যার — স্ক্রিনশটে থাকলে উপরের তালিকা থেকে বসিয়ে দিন।</div>":"")
+    +(ui.scanAbsent.length?'<div class="okbox">ℹ️ <b>এই ম্যাচ খেলেনি:</b> '+ui.scanAbsent.map(team=>esc(dn(team))).join(", ")+"<br>নিয়ম অনুযায়ী এই ম্যাচে ০০ পয়েন্ট স্যার — সমস্যা নয়। স্ক্রিনশটে থাকলে উপরের তালিকা থেকে বসিয়ে দিন।</div>":"")
     +(()=>{const iss=reviewIssueInfo(ui.scanRows,ui.scanAbsent);return iss?pshotFixBannerHTML(t.id,iss.teamId,iss.reason):""})()
     +'<button class="btn primary" data-act="apply-scan" style="margin-top:12px">✓ Apply to Scorecard</button>'
     +'<div style="margin-top:12px">'+manualBtnHTML(t.id)+'</div>';
@@ -3472,40 +3533,22 @@ async function aptScanShot(img){
   }
   return {entries,squads:merged.squads,conflicts:merged.conflicts,comp,passes};
 }
-function aptTeamScore(squad,team){
-  let best=0,evidence=0;
-  (team.players||[]).forEach(lp=>{
-    let m=0;(squad.players||[]).forEach(sp=>{m=Math.max(m,ignScore(lp.name,sp.name))});
-    best=Math.max(best,m);if(m>=80)evidence++;
-  });
-  let bonus=0;
-  const tn=normalizeIGN(team.name||"");
-  if(tn.length>=2&&(squad.players||[]).some(sp=>normalizeIGN(sp.name).startsWith(tn)))bonus+=25;
-  const tnTok=String(team.name||"").trim().split(/[\s.\-_]+/).filter(Boolean)[0]||"";
-  const tnPre=normalizeIGN(tnTok);
-  if(tnPre.length>=3){const n=(squad.players||[]).filter(sp=>normalizeIGN(sp.name).startsWith(tnPre)).length;
-    if(n>=2)bonus+=30;else if(n===1)bonus+=12}
-  const prefixes=new Set();
-  (team.players||[]).forEach(lp=>{const m=String(lp.name||"").trim().match(/^([A-Za-z]{2,5})[\s.\-_]/);if(m)prefixes.add(m[1].toLowerCase())});
-  prefixes.forEach(pre=>{
-    const n=(squad.players||[]).filter(sp=>normalizeIGN(sp.name).startsWith(pre)).length;
-    if(n>=2)bonus+=30;else if(n===1)bonus+=12;
-  });
-  return best+evidence*15+bonus;
-}
+function aptTeamScore(squad,team){return squadEvidence(squad,team).composite}
 function aptAssign(squads,teams,rules){
   const r=rules||DEFAULT_RULES;
   const cands=[];
-  squads.forEach(sq=>(teams||[]).forEach(team=>cands.push({sq,team,score:aptTeamScore(sq,team)})));
-  cands.sort((a,b)=>b.score-a.score);
+  squads.forEach(sq=>(teams||[]).forEach(team=>{
+    const ev=squadEvidence(sq,team);
+    if(ev.qualifies)cands.push({sq,team,score:ev.composite,tier:ev.tier,evidence:ev.evidence});
+  }));
+  cands.sort((a,b)=>b.tier-a.tier||b.score-a.score||b.evidence-a.evidence);
   const usedSq=new Set(),usedTeam=new Set(),assign={};
   cands.forEach(c=>{
-    if(c.score<65)return;
     if(usedSq.has(c.sq.rank)||usedTeam.has(c.team.id))return;
     usedSq.add(c.sq.rank);usedTeam.add(c.team.id);assign[c.sq.rank]={team:c.team,score:c.score,via:"match"};
   });
   // Forhad system: NO elimination assignment (see matchSquadsToTeams).
-  // Unmatched squad -> player-named team; absent listed team -> 00.
+  // Unmatched/random squad -> player-named team; absent listed team -> 00.
   (teams||[]).forEach(team=>{
     if(team.name&&String(team.name).trim())return;
     const sq=squads.find(x=>assign[x.rank]&&assign[x.rank].team.id===team.id);
@@ -3520,10 +3563,10 @@ function aptAssign(squads,teams,rules){
     const placePts=sq.rank>=1&&sq.rank<=12?(Number(r.placement[sq.rank-1])||0):0;
     return {rank:sq.rank,players:sq.players,teamId:a?a.team.id:null,
       score:a?a.score:0,via:a?a.via:"",unmatched:!a,
-      suggestedName:a?"":playerTeamName(sq.players),suggestedTeamId:null,suggestedTeamName:"",
+      suggestedName:a?"":randomSquadName(sq.players),suggestedTeamId:null,suggestedTeamName:"",
       matchedListed:"",matchedShot:"",kills,placePts,killPts:kills*(Number(r.kill)||0),
       total:placePts+kills*(Number(r.kill)||0),win:sq.rank===1,
-      confidence:a?Math.min(100,a.score):30,corrections:[],confirmedSuggested:false};
+      confidence:a?Math.min(100,a.score):100,corrections:[],confirmedSuggested:false};
   });
   const absent=(teams||[]).filter(t=>!rows.some(row=>row.teamId===t.id));
   return {rows,absent,corrections:[],warnings:[]};
@@ -4282,18 +4325,21 @@ function magicStepHTML(){
       const opts='<option value="">⚠️ টিম নির্বাচন করুন</option>'
         +(t?t.teams.map(team=>'<option value="'+team.id+'"'+(row.teamId===team.id?" selected":"")+">"+esc(dn(team))+"</option>").join(""):"");
       return '<tr class="magic-row" style="animation-delay:'+(i*70)+'ms"><td><b>#'+row.rank+"</b>"+(row.win?'<br>🏆':"")+"</td>"
-      +'<td class="l"><select class="inp mg-team" data-rank="'+row.rank+'">'+opts+"</select>"
+      +'<td class="l">'+(row.autoCreated&&row.teamId
+        ?'<input class="inp mg-rename" data-teamid="'+row.teamId+'" value="'+esc(dn((t?t.teams:[]).find(x=>x.id===row.teamId)||{name:row.suggestedName}))+'" placeholder="আসল টিমের নাম" title="নাম বদলালেও পয়েন্ট থাকবে">'
+        :'<select class="inp mg-team" data-rank="'+row.rank+'">'+opts+"</select>")
       +'<div class="meta">'+(row.players.length?row.players.map(p=>esc(p.name)+" ("+(Number(p.kills)||0)+")").join(", "):"খেলোয়াড় পড়া যায়নি — কিল বসান")
       +(row.teamId&&row.matchedListed?'<br>✓ '+esc(row.matchedListed)+" ~ "+esc(row.matchedShot)+" ("+row.score+"%)":"")
-      +'<br><span class="chip '+(row.confidence>=85?"gold":row.confidence>=65?"":"red")+'">নিশ্চয়তা '+(row.confidence||0)+"%</span>"
-      +((row.corrections||[]).length?row.corrections.map(c=>"<br>🤖 "+esc(c)).join(""):"")
-      +(row.autoCreated&&row.teamId?'<div class="row" style="margin-top:6px"><input class="inp mg-rename" data-teamid="'+row.teamId+'" value="'+esc(dn((t?t.teams:[]).find(x=>x.id===row.teamId)||{name:row.suggestedName}))+'" placeholder="আসল টিমের নাম"><span class="meta">নাম বদলালেও পয়েন্ট থাকবে</span></div>':"")
+      +(row.autoCreated
+        ?'<br><span class="chip green">✅ নিয়মে সমাধান — নিশ্চয়তা 100%</span>'
+        :'<br><span class="chip '+(row.confidence>=85?"gold":row.confidence>=65?"":"red")+'">নিশ্চয়তা '+(row.confidence||0)+"%</span>")
+      +((row.corrections||[]).length?row.corrections.map(c=>'<br>'+(row.autoCreated?"":"🤖 ")+esc(c)).join(""):"")
       +(row.unmatched&&row.suggestedTeamId?'<div class="meta" style="margin-top:6px">💡 <b>'+esc(row.suggestedTeamName)+'</b>-এর খেলোয়াড় ফাঁকা — এই স্কোয়াডই কি '+esc(row.suggestedTeamName)+'? <button class="btn primary small" data-act="magic-confirm-suggested" data-rank="'+row.rank+'">✓ হ্যাঁ, নিশ্চিত করুন</button></div>':"")
       +'</div></td><td>'+row.placePts+'</td>'
       +'<td><input class="num mg-kill" data-rank="'+row.rank+'" type="number" min="0" value="'+row.kills+'"></td>'
       +'<td><b id="mg-total-'+row.rank+'">'+row.total+"</b></td></tr>";
     }).join("")+"</table></div>"
-    +(m.absent.length?'<div class="flagbox">⚠️ <b>এই ম্যাচে পাওয়া যায়নি:</b> '+m.absent.map(team=>esc(dn(team))).join(", ")+"<br>এরা এই ম্যাচ খেলেনি — এই ম্যাচে ০০ পয়েন্ট স্যার।</div>":"")
+    +(m.absent.length?'<div class="okbox">ℹ️ <b>এই ম্যাচ খেলেনি:</b> '+m.absent.map(team=>esc(dn(team))).join(", ")+"<br>নিয়ম অনুযায়ী এই ম্যাচে ০০ পয়েন্ট স্যার — সমস্যা নয়।</div>":"")
     +(()=>{const iss=reviewIssueInfo(rows,m.absent);return iss?'<div class="flagbox">🧠 <b>সমস্যা ধরা পড়েছে:</b> '+esc(iss.reason)+' — নিচে সমাধান দেখুন বা পয়েন্ট ঠিক করুন স্যার।</div>':""})()+magicProblemHTML()
     +'<button class="btn primary" data-act="magic-review-confirm" style="margin-top:12px">✨ নিশ্চিত করুন — পয়েন্ট টেবিল বানান</button>'
     +'<button class="btn ghost" data-act="magic-rescan" style="margin-top:10px">↺ স্ক্রিনশট আবার দিন</button>'
@@ -5334,7 +5380,7 @@ async function fixerMic(){
 function reviewIssueInfo(rows,absent){
   rows=rows||[];absent=absent||[];
   const unmatched=rows.filter(r=>r.unmatched);
-  const low=rows.filter(r=>!r.unmatched&&(Number(r.confidence)||0)<65);
+  const low=rows.filter(r=>!r.unmatched&&!r.autoCreated&&!r.ruleSolved&&(Number(r.confidence)||0)<65);
   if(!unmatched.length&&!low.length)return null;
   const parts=[];
   if(unmatched.length)parts.push(unmatched.length+"টি স্কোয়াড টিম তালিকার সাথে মেলেনি");
