@@ -4177,7 +4177,7 @@ function magicFresh(){
   return {step:"setup",tid:"",name:"",format:"normal",total:3,cr:crScore(60),
     map:"Bermuda",match:1,
     shots:[null,null],rows:null,absent:[],corrections:[],warnings:[],msg:"",
-    voice:false,typed:"",sayText:"",busy:false,lastWin:"",lastCR:[],finished:false,problemQ:"",problemA:"",problemActs:[]};
+    voice:false,typed:"",sayText:"",busy:false,lastWin:"",lastCR:[],finished:false,problemQ:"",problemA:"",problemActs:[],tourListOpen:false};
 }
 function magicTour(){return magic&&magic.tid?tourById(magic.tid):null}
 /* Format rule: Champion Rush = 6 match (B/P/K/N/S/R, CR 60), Scrim = 3 match */
@@ -4271,10 +4271,13 @@ function magicStepHTML(){
     +[["normal","🏟️ Scrim · ৩"],["cr","👑 Champion Rush · ৬"]].map(x=>'<button data-act="magic-format" data-value="'+x[0]+'" class="'+(m.format===x[0]?"on":"")+'">'+x[1]+"</button>").join("")
     +"</div>"+"</div>"
     +'<div class="grid two"><div class="f"><label class="lbl">২ · <mark>নতুন টুর্নামেন্টের নাম</mark></label><div class="row" style="gap:6px"><input class="inp" id="mg-name" placeholder="নতুন নাম লিখুন" value="'+esc(m.tid?"":m.name)+'"'+(m.tid?" disabled":"")+'><button class="iconbtn" data-act="magic-mic" data-target="mg-name" title="ভয়েসে বলুন"'+(m.tid?" disabled":"")+'>🎤</button></div></div>'
-    +'<div class="f"><label class="lbl">All Tournament</label><select class="inp" id="mg-tour">'
-    +'<option value=""'+(m.tid?"":" selected")+'>✨ নতুন টুর্নামেন্ট</option>'
-    +tours.map(x=>'<option value="'+x.id+'"'+(x.id===m.tid?" selected":"")+">"+esc(x.name)+" ("+x.matches.length+" ম্যাচ)</option>").join("")
-    +"</select></div></div>"
+    +'<div class="f"><label class="lbl">All Tournament</label><div class="mg-tour-wrap"><input type="hidden" id="mg-tour" value="'+esc(m.tid||"")+'">'
+    +'<button type="button" class="inp mg-tour-btn" data-act="magic-tour-toggle" aria-expanded="'+(m.tourListOpen?"true":"false")+'"><span>'+(t?esc(t.name)+" ("+t.matches.length+" ম্যাচ)":"✨ নতুন টুর্নামেন্ট")+'</span><span aria-hidden="true">▾</span></button>'
+    +(m.tourListOpen?'<div class="mg-tour-list" role="listbox">'
+      +'<div class="mg-tour-row'+(m.tid?"":" on")+'"><button type="button" class="mg-tour-pick" data-act="magic-tour-pick" data-id="">✨ নতুন টুর্নামেন্ট</button><span class="mg-tour-check">'+(m.tid?"":"✓")+'</span></div>'
+      +tours.map(x=>'<div class="mg-tour-row'+(x.id===m.tid?" on":"")+'"><button type="button" class="mg-tour-pick" data-act="magic-tour-pick" data-id="'+x.id+'">'+esc(x.name)+' ('+x.matches.length+' ম্যাচ)</button><span class="mg-tour-check">'+(x.id===m.tid?"✓":"")+'</span><button type="button" class="mg-tour-del" data-act="magic-tour-delete" data-id="'+x.id+'" aria-label="'+esc(x.name)+' মুছুন" title="এই টুর্নামেন্ট মুছুন">🗑️ মুছুন</button></div>').join("")
+      +'</div>':"")
+    +'</div></div></div>'
     +(m.format==="cr"?'<div class="f"><label class="lbl">👑 চ্যাম্পিয়ন আনলক স্কোর</label>'+crControlHTML("mg-cr",m.cr)+'</div>':"")
     +'<div class="grid two"><div class="f"><label class="lbl">ম্যাচ নম্বর ('+magicProgress()+')</label><input class="inp" id="mg-match" type="number" min="1" max="'+magicTotal()+'" value="'+m.match+'"></div>'
     +'<div class="f"><label class="lbl">ম্যাপ</label><select class="inp" id="mg-map">'
@@ -4424,7 +4427,7 @@ function magicSyncSetup(){
   if(g("mg-cr"))magic.cr=crScore(g("mg-cr").value);
 }
 function magicSetupNext(){
-  magicSyncSetup();
+  magicSyncSetup();magic.tourListOpen=false;
   let t=magicTour();
   if(!autoQuotaOK(t?t.id:null)){subscriptionModal();return}
   if(!t){
@@ -5724,6 +5727,7 @@ function render(){
 document.addEventListener("click",async e=>{
   const el=e.target.closest("[data-act]");if(!el)return;
   const act=el.dataset.act,id=el.dataset.id;
+  if(magic&&magic.tourListOpen&&act!=="magic-tour-delete"&&!(e.target.closest&&e.target.closest(".mg-tour-wrap")))magic.tourListOpen=false;
   if(act==="sidebar-open"){document.body.classList.add("mex-side-open");return}
   if(act==="sidebar-close"){document.body.classList.remove("mex-side-open");return}
   document.body.classList.remove("mex-side-open");
@@ -5762,6 +5766,14 @@ case "google-login":case "google-info":googleLogin();break;
     case "expand-tour":ui.expanded=ui.expanded===id?null:id;render();break;
     case "reset-tour":{const t=tourById(id);if(!t)break;confirmBox("সব রিসেট করবেন?","\""+t.name+"\"-এর সব টিম, ম্যাচ, পয়েন্ট ও লোগো মুছে যাবে স্যার। টুর্নামেন্টের নামটা থাকবে, বাকি সব নতুনের মতো হবে। ফেরত আনা যাবে না।",()=>{
       t.teams=[];t.matches=[];t.logo=null;t.event="";t.week="";t.day="";t.format="normal";t.matchCount=3;t.mapRotation="B/P/K";t.rules=JSON.parse(JSON.stringify(DEFAULT_RULES));t.settings={sort:"total",autoSort:true,autoFit:true};saveDB();closeModal();render();toast("টুর্নামেন্ট রিসেট হয়েছে স্যার ↺")});break}
+    case "magic-tour-toggle":{if(!magic)break;magicSyncSetup();magic.tourListOpen=!magic.tourListOpen;renderMagic();break}
+    case "magic-tour-pick":{if(!magic)break;magicSyncSetup();magic.tid=id||"";magic.tourListOpen=false;const t=magicTour();if(t){magic.format=t.format||"normal";magic.cr=crScore(t.rules&&t.rules.cr);magic.total=Math.min(12,Math.max(1,Number(t.matchCount)||(t.format==="cr"?6:3)));magic.match=Math.min(magicTotal(),t.matches.length?Math.max(...t.matches.map(m=>m.number))+1:1)}renderMagic();break}
+    case "magic-tour-delete":{if(!magic)break;magicSyncSetup();const t=tourById(id);if(!t)break;confirmBox("টুর্নামেন্ট মুছে ফেলবেন?","\""+t.name+"\" আর তার সব টিম/ম্যাচের তথ্য মুছে যাবে স্যার। ফেরত আনা যাবে না।",()=>{
+      db.tournaments=db.tournaments.filter(x=>x.id!==id);
+      if(magic&&magic.tid===id)magic.tid="";
+      ["currentTid","calcTid","tableTid","genTid"].forEach(k=>{if(ui[k]===id)ui[k]=null});
+      if(ui.expanded===id)ui.expanded=null;
+      saveDB();closeModal();render();if(magic){magic.tourListOpen=true;renderMagic()}toast("টুর্নামেন্ট মুছে ফেলা হয়েছে স্যার")});break}
     case "magic-total-step":{if(!magic)break;magicSyncSetup();magic.total=Math.min(12,Math.max(1,magicTotal()+Number(el.dataset.delta||0)));if(magic.match>magicTotal())magic.match=magicTotal();renderMagic();break}
     case "magic-remove-match":{const t=magicTour();if(!t)break;const num=Number(el.dataset.match);confirmBox("ম্যাচ "+num+" মুছবেন?","\""+t.name+"\"-এর ম্যাচ "+num+"-এর সব পয়েন্ট মুছে যাবে স্যার। বাকি ম্যাচ আবার সিরিয়ালে সাজবে।",()=>{
       t.matches=(t.matches||[]).filter(x=>x.number!==num).sort((a,b)=>a.number-b.number);t.matches.forEach((x,i)=>{x.number=i+1});saveDB();if(magic){magic.match=Math.min(magicTotal(),t.matches.length+1);magic.map=magicMapFor(magic.match)}renderMagic();render();toast("ম্যাচ "+num+" মুছে গেছে স্যার")});break}
@@ -6190,10 +6202,11 @@ document.addEventListener('gesturechange',function(e){e.preventDefault();},{pass
  var playing=false,hiddenAt=0,lastReturn=0,gen=0;
  var music=null,musicPlaying=false,musicBlocked=false,musicStopped=false,musicStartedAt=0,musicFadeTimer=null,musicHint=null,musicGen=0;
  var OPEN_VOL=0.35,FORM_VOL=0.22,musicBtn=null,musicMuted=false;try{musicMuted=localStorage.getItem('mexMusicMuted')==='1';}catch(e){}
- var authState=window.__mexAuthState||'needed',openingEndsAt=0,savedFadeTimer=null,guideActive=false,manualFlow=false;
+ var authState=window.__mexAuthState||'needed',openingEndsAt=0,savedFadeTimer=null,guideActive=false,manualFlow=false,homeSilent=false;
+ function atHome(){return !document.querySelector('.auth-card')&&!document.querySelector('.mex-auth-checking')&&!document.querySelector('.mex-success');}
  function savedLike(){return authState==='saved'||authState==='checking'||(authState==='manual'&&!document.querySelector('.auth-card')&&!document.querySelector('.mex-success'));}
  function clearSavedFade(){if(savedFadeTimer){clearTimeout(savedFadeTimer);savedFadeTimer=null;}}
- function musicPhase(){if(guideActive||document.querySelector('.mex-guide'))return false;if(playing)return true;
+ function musicPhase(){if(homeSilent)return false;if(guideActive||document.querySelector('.mex-guide'))return false;if(playing)return true;
   if(savedLike()&&!manualFlow)return false;
   return !!document.querySelector('.auth-card'); /* home/success/guide: never music or button */}
  function updateMusicBtn(){if(!musicBtn)return;var show=musicPhase();musicBtn.style.display=show?'flex':'none';
@@ -6212,7 +6225,7 @@ document.addEventListener('gesturechange',function(e){e.preventDefault();},{pass
     if(musicPlaying)fadeMusic(playing?OPEN_VOL:FORM_VOL,400,false);else startMusic(document.querySelector('.open-overlay'));}
    updateMusicBtn();});
   document.body.appendChild(musicBtn);updateMusicBtn();return musicBtn;}
- setInterval(function(){if(musicBtn)updateMusicBtn();},300);
+ setInterval(function(){if(!playing&&musicPlaying&&atHome()&&Date.now()-openingEndsAt>800){homeSilent=true;hardStopSaved();}if(musicBtn)updateMusicBtn();},300);
  function fadeMusic(target,ms,pauseAfter){if(!music)return;if(musicMuted)target=0;target=Math.min(OPEN_VOL,Math.max(0,target));try{music.muted=musicMuted;}catch(e){}if(musicFadeTimer)clearInterval(musicFadeTimer);var from=music.volume,t0=Date.now(),fg=musicGen;
   if(ms<=0){music.volume=target;if(pauseAfter){try{music.pause()}catch(e){}musicPlaying=false;}return;}
   musicFadeTimer=setInterval(function(){if(fg!==musicGen){clearInterval(musicFadeTimer);musicFadeTimer=null;return;}var k=Math.min(1,(Date.now()-t0)/ms);try{music.volume=Math.max(0,Math.min(1,from+(target-from)*k));}catch(e){}
@@ -6229,14 +6242,14 @@ document.addEventListener('gesturechange',function(e){e.preventDefault();},{pass
  function showMusicHint(ov){if(musicHint||musicStopped||!ov)return;musicHint=document.createElement('div');musicHint.textContent='🔊 সাউন্ডের জন্য ট্যাপ করুন স্যার';
   musicHint.style.cssText='position:absolute;left:50%;bottom:13%;transform:translateX(-50%);z-index:6;background:#051f20;color:#daf1de;padding:9px 18px;border-radius:999px;font:700 13px inherit;white-space:nowrap;box-shadow:0 10px 28px rgba(5,31,32,.35)';
   ov.appendChild(musicHint);}
- function startMusic(ov){ensureMusicBtn();if(musicMuted){if(music){try{music.muted=true;music.volume=0;music.pause();}catch(e){}}musicPlaying=false;updateMusicBtn();return;}if(musicStopped||musicPlaying||guideActive){updateMusicBtn();return;}if(savedLike()&&!playing&&!manualFlow){hardStopSaved();return;}var sg=musicGen;
+ function startMusic(ov){ensureMusicBtn();if(homeSilent){hardStopSaved();updateMusicBtn();return;}if(musicMuted){if(music){try{music.muted=true;music.volume=0;music.pause();}catch(e){}}musicPlaying=false;updateMusicBtn();return;}if(musicStopped||musicPlaying||guideActive){updateMusicBtn();return;}if(savedLike()&&!playing&&!manualFlow){hardStopSaved();return;}var sg=musicGen;
   if(!music){try{music=new Audio(OPEN_SOUND);music.preload='auto';music.loop=true;music.volume=0;music.muted=musicMuted;}catch(e){music=null;return;}}
   music.loop=true;
   if(!musicStartedAt)musicStartedAt=Date.now();
   var elapsed=(Date.now()-musicStartedAt)/1000;
   if(elapsed>0.25&&music.paused){try{music.currentTime=elapsed%60.048;}catch(e){}}
   var pr;try{pr=music.play();}catch(e){pr=null;}
-  function ok(){if(musicMuted||sg!==musicGen||musicStopped||guideActive||(savedLike()&&!playing&&!manualFlow)){try{music.volume=0;music.pause();}catch(e){}musicPlaying=false;return;}
+  function ok(){if(homeSilent||musicMuted||sg!==musicGen||musicStopped||guideActive||(savedLike()&&!playing&&!manualFlow)){try{music.volume=0;music.pause();}catch(e){}musicPlaying=false;return;}
    musicPlaying=true;musicBlocked=false;if(musicHint){musicHint.remove();musicHint=null;}
    if(playing&&savedLike()){var rem=openingEndsAt-Date.now();
     if(rem<=80){hardStopSaved();return;}
@@ -6245,29 +6258,32 @@ document.addEventListener('gesturechange',function(e){e.preventDefault();},{pass
     scheduleSavedFade();}
    else fadeMusic(playing?OPEN_VOL:FORM_VOL,600,false);}
   if(pr&&pr.then)pr.then(ok).catch(function(){if(sg===musicGen&&!musicStopped&&!(savedLike()&&!playing&&!manualFlow)){musicBlocked=true;showMusicHint(ov);}});else ok();}
- function resumeFormMusic(){ensureMusicBtn();if(!document.querySelector('.mex-guide'))guideActive=false;if(guideActive){updateMusicBtn();return;}if(musicMuted){updateMusicBtn();return;}musicStopped=false;clearSavedFade();
+ function resumeFormMusic(){ensureMusicBtn();if(homeSilent){hardStopSaved();updateMusicBtn();return;}if(!document.querySelector('.mex-guide'))guideActive=false;if(guideActive){updateMusicBtn();return;}if(musicMuted){updateMusicBtn();return;}musicStopped=false;clearSavedFade();
   if(musicPlaying){fadeMusic(playing?OPEN_VOL:FORM_VOL,600,false);return;}
   startMusic(document.querySelector('.open-overlay'));}
  try{new MutationObserver(function(){if(document.querySelector('.mex-guide'))stopMusicForGuide();}).observe(document.body,{childList:true,subtree:false});}catch(e){}
  window.addEventListener('mex-guide-start',stopMusicForGuide);
  document.addEventListener('pointerdown',function(e){if(e.target&&e.target.closest&&e.target.closest('.mex-music-mute'))return;
-  if(savedLike()&&!playing&&!manualFlow){if(musicPlaying||musicBlocked)hardStopSaved();return;}
+  if(homeSilent||(savedLike()&&!playing&&!manualFlow)){if(musicPlaying||musicBlocked)hardStopSaved();return;}
   if(musicBlocked&&!musicPlaying&&!musicStopped&&!document.querySelector('.open-overlay')&&document.querySelector('.auth-card')&&!document.querySelector('.mex-auth-checking'))startMusic(null);},true);
- window.addEventListener('mex-auth-success',function(){authState='manual';manualFlow=true;guideActive=false;ensureMusicBtn();endMusic(650);updateMusicBtn();}); /* fade/end BEFORE success completes, gap, then guide */
+ window.addEventListener('mex-auth-success',function(){authState='manual';manualFlow=true;guideActive=false;homeSilent=true;ensureMusicBtn();endMusic(650);updateMusicBtn();}); /* fade/end BEFORE success completes, gap, then guide */
  var autoHome=(authState==='saved'||authState==='checking');
  function onAuthState(st){authState=st||authState;window.__mexAuthState=authState;
   if(st==='saved'||st==='checking'){autoHome=true;manualFlow=false;
-   if(playing)scheduleSavedFade();else hardStopSaved();}
-  else if(st==='needed'){autoHome=false;manualFlow=false;if(!document.querySelector('.mex-guide'))guideActive=false;resumeFormMusic();}
-  else if(st==='manual'){autoHome=false;manualFlow=true;if(!guideActive&&document.querySelector('.auth-card')){musicStopped=false;
+   if(playing)scheduleSavedFade();else{homeSilent=true;hardStopSaved();}}
+  else if(st==='needed'){autoHome=false;manualFlow=false;homeSilent=false;if(!document.querySelector('.mex-guide'))guideActive=false;resumeFormMusic();}
+  else if(st==='manual'){autoHome=false;manualFlow=true;if(!guideActive&&document.querySelector('.auth-card')){homeSilent=false;musicStopped=false;
    if(musicPlaying)fadeMusic(playing?OPEN_VOL:FORM_VOL,500,false);else if(playing||document.querySelector('.auth-card'))startMusic(document.querySelector('.open-overlay'));}}}
  window.addEventListener('mex-auth-state',function(e){onAuthState(e&&e.detail);ensureMusicBtn();updateMusicBtn();});
  window.addEventListener('mex-auto-login',function(){onAuthState('saved');});
  window.__mexMusicState=function(){return{authState:authState,playing:musicPlaying,stopped:musicStopped,blocked:musicBlocked,volume:music?music.volume:null,loop:music?!!music.loop:null,paused:music?!!music.paused:null,opening:playing,guide:guideActive,muted:musicMuted,phase:musicPhase(),muteBtnVisible:!!(musicBtn&&musicBtn.style.display!=='none'),openVol:OPEN_VOL,formVol:FORM_VOL};};
- function playOpening(){
+ function playOpening(replay){
   var myGen=++gen;playing=true;ensureMusicBtn();openingEndsAt=Date.now()+3950;
   authState=window.__mexAuthState||authState;guideActive=!!document.querySelector('.mex-guide');
-  musicGen++;if(!guideActive)musicStopped=false;else hardStopSaved();clearSavedFade();
+  /* minimize-return replay while already home/saved: opening shows, music NEVER restarts */
+  var silentReplay=!!(replay&&(savedLike()||atHome()||guideActive));
+  if(silentReplay){homeSilent=true;manualFlow=false;hardStopSaved();}
+  musicGen++;if(!guideActive&&!silentReplay)musicStopped=false;else hardStopSaved();clearSavedFade();
   document.querySelectorAll('.open-overlay').forEach(function(o){o.remove();});
   /* preserve exact place + work: DOM is never re-rendered, only an overlay is added */
   var sx=window.scrollX||0,sy=window.scrollY||0;
@@ -6297,12 +6313,12 @@ document.addEventListener('gesturechange',function(e){e.preventDefault();},{pass
   }
   function finish(){if(done||myGen!==gen)return;done=true;playing=false;clearSavedFade();if(musicHint){musicHint.remove();musicHint=null;}
    if(guideActive){endMusic(0);}
-   else if(savedLike()){manualFlow=false;hardStopSaved();} /* exact end/skip: pause+volume0 BEFORE home reveal, zero tail */
+   else if(savedLike()||homeSilent||!document.querySelector('.auth-card')){manualFlow=false;homeSilent=true;hardStopSaved();} /* exact end/skip: pause+volume0 BEFORE home reveal, zero tail; stale auth state can never loop music on home */
    else if(musicPlaying&&!musicStopped)fadeMusic(FORM_VOL,900,false); /* new form: duck + keep looping */
    ov.classList.add('done');document.body.classList.remove('opening');document.body.classList.add('ui-in');
    restore();requestAnimationFrame(restore);
    setTimeout(function(){ov.remove();restore();updateMusicBtn();},600);updateMusicBtn();try{window.dispatchEvent(new CustomEvent('mex-opening-done'));}catch(e){}updateMusicBtn();}
-  ov.addEventListener('pointerdown',function(){if(musicBlocked&&!musicPlaying&&!musicStopped){musicBlocked=false;startMusic(ov);return;}setTimeout(finish,60);});
+  ov.addEventListener('pointerdown',function(){if(!homeSilent&&musicBlocked&&!musicPlaying&&!musicStopped){musicBlocked=false;startMusic(ov);return;}setTimeout(finish,60);});
   ov.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
   ov.addEventListener('wheel',function(e){e.preventDefault();},{passive:false});
   setTimeout(finish,3950);
@@ -6310,10 +6326,10 @@ document.addEventListener('gesturechange',function(e){e.preventDefault();},{pass
  playOpening(); /* every refresh/reload */
  /* Minimize/background >=2s then return: opening plays again new,
     but scroll, inputs, selected files, modal/magic state all stay exactly as left */
- function markHidden(){if(!hiddenAt)hiddenAt=Date.now();}
+ function markHidden(){if(!hiddenAt)hiddenAt=Date.now();if(atHome()&&!document.querySelector('.mex-guide')){homeSilent=true;hardStopSaved();}}
  function onReturn(){
   var now=Date.now(),away=hiddenAt?now-hiddenAt:0;hiddenAt=0;
-  if(away>=2000&&now-lastReturn>1000){lastReturn=now;playOpening();}
+  if(away>=2000&&now-lastReturn>1000){lastReturn=now;playOpening(true);}
  }
  document.addEventListener('visibilitychange',function(){
   if(document.visibilityState==='hidden'||document.hidden)markHidden();else onReturn();
@@ -7707,5 +7723,17 @@ body.guide-open .mg-zoom-target{transform-origin:center center!important}
 @media(max-height:700px){.mex-guide .mg-ai-fallback.on{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}.mex-guide .mg-ai-card{height:100%}}
 </style>
 <!-- mex-guide-final-audit logo-rotate exact-centre-click mobile-fallback-restored no-guide-sfx -->
+<style id="mex-all-tournament-delete">
+.mg-tour-wrap{position:relative;min-width:0}
+.mg-tour-btn{display:flex!important;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer;font-family:inherit}
+.mg-tour-btn span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mg-tour-list{position:absolute;top:calc(100% + 6px);right:0;z-index:40;width:min(86vw,400px);max-height:330px;overflow:auto;background:#fff;border:1.5px solid #cfe6ba;border-radius:16px;box-shadow:0 18px 44px rgba(5,31,32,.28);padding:6px;box-sizing:border-box}
+.mg-tour-row{display:flex;align-items:center;gap:6px;border-radius:11px;padding:2px}
+.mg-tour-row.on{background:#eef6e9}
+.mg-tour-pick{flex:1;min-width:0;text-align:left;background:none;border:0;padding:11px 9px;font:inherit;font-size:15px;font-weight:700;color:#17301d;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mg-tour-check{flex:0 0 18px;text-align:center;color:#2f7d12;font-weight:900}
+.mg-tour-del{flex:0 0 auto;border:1.5px solid #fecaca;background:#fff5f5;color:#b91c1c;border-radius:999px;padding:8px 11px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.mg-tour-del:active{transform:scale(.94)}
+</style>
 </body>
 </html>
