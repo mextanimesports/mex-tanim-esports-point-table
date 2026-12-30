@@ -2309,7 +2309,7 @@ function blankDB(){return {users:[],session:null,tournaments:[],transactions:[],
 function normalizeDB(d){if(!d._xteDefault){d._xteDefault=1;if(d.ui){if(!(d.ui.tableColor>=0&&d.ui.tableColor<5))d.ui.tableColor=0;if(!(d.ui.genColor>=0&&d.ui.genColor<5))d.ui.genColor=0}}(d.tournaments||[]).forEach(t=>{t.game="Free Fire";(t.teams||[]).forEach(team=>{delete team.bonus;delete team.penalty;delete team.bonusReason;delete team.penaltyReason});(t.matches||[]).forEach(m=>Object.values(m.results||{}).forEach(r=>{delete r.penalty;delete r.penaltyReason}));if(!t.rules)t.rules=JSON.parse(JSON.stringify(DEFAULT_RULES));if(JSON.stringify(t.rules.placement)==="[12,9,7,5,4,3,2,1,0,0,0,0]")t.rules.placement=DEFAULT_RULES.placement.slice();if(!t.rules.preset)t.rules.preset="Garena/Free Fire Esports";t.rules.cr=crScore(t.rules.cr);if(!t.format)t.format="normal";if(!t.matchCount)t.matchCount=6;if(!t.mapRotation)t.mapRotation="B/P/K/N/S/R";if(t.event==null)t.event="";if(t.week==null)t.week="";if(t.day==null)t.day="";});return d}
 function loadDB(){try{const raw=localStorage.getItem(DB_KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.users))return normalizeDB(Object.assign(blankDB(),d));}}catch(e){}return blankDB()}
 function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){toast("স্টোরেজ পূর্ণ — বড় ছবি কমান বা ব্যাকআপ নিয়ে রিসেট করুন")}}
-let ui={view:"home",authMode:"signup",authStep:1,pendingUser:null,showPass:false,search:"",expanded:null,showTours:false,currentTid:null,calcTid:null,calcMatch:1,calcMode:"manual",scanImg:null,scanReview:null,scanShots:[null,null],scanRows:null,scanAbsent:[],scanCorrections:[],scanWarnings:[],pendingPlayerKills:{},setup:null,calcMap:"Bermuda",scanBusy:false,scanMsg:"",promoIdx:0,tableTid:null,tableTemplate:0,tableMode:"free",tableSearch:"",genType:"warheads",genDesign:0,genTid:null,genTeamId:null,certRank:1,genColor:0,genBg:null,tableColor:0,tableBg:null,customFooter:"",ownerAuthed:false,brandTaps:0,editTid:null};
+let ui={view:"home",authMode:"signup",authStep:1,pendingUser:null,showPass:false,search:"",expanded:null,showTours:false,currentTid:null,calcTid:null,calcMatch:1,calcMode:"manual",scanImg:null,scanReview:null,scanShots:[null,null],scanRows:null,scanAbsent:[],scanCorrections:[],scanWarnings:[],pendingPlayerKills:{},setup:null,calcMap:"Bermuda",scanBusy:false,scanMsg:"",promoIdx:0,tableTid:null,tableTemplate:0,tableMode:"free",tableSearch:"",genType:"warheads",genDesign:0,genTid:null,genTeamId:null,certRank:1,genColor:0,genBg:null,tableColor:0,tableBg:null,customFooter:"",posterColA:null,posterColB:null,ownerAuthed:false,brandTaps:0,editTid:null};
 let deferredInstall=null;
 /* mex-saved-gmail-auto-login: previously logged-in Gmail/Google/Supabase
    (or remembered local) session auto-logs in after opening, no login ask.
@@ -3827,79 +3827,103 @@ const THEMES=[
  {name:"ডার্ক মেরুন PT",a:"#2b0510",b:"#571126",acc:"#ffffff",row:"#141824",head:"#ff5a76",pt:1,titleCol:"#ffffff",subCol:"#ffffff",headTeam:"#ff7a92",topA:"#ffb3c1",topB:"#ff416c",rowBg:"#141824",rowText:"#ffffff",dateCol:"#ffb3c1"},
  {name:"অরেঞ্জ পিংক PT",a:"#ffc46b",b:"#ff5da2",acc:"#111111",row:"#ffffff",head:"#ffb3c8",pt:1,titleCol:"#111111",subCol:"#111111",headTeam:"#ffd1a8",topA:"#ffe0b2",topB:"#ff8fb8",rowBg:"#ffffff",rowText:"#111111",dateCol:"#5b21b6"},
  {name:"পার্পল ব্লু PT",a:"#d8a7ff",b:"#2f5bff",acc:"#111111",row:"#ffffff",head:"#e879f9",pt:1,titleCol:"#111111",subCol:"#111111",headTeam:"#f0abfc",topA:"#e9d5ff",topB:"#818cf8",rowBg:"#ffffff",rowText:"#111111",dateCol:"#111111"},
- {name:"ডার্ক গ্রিন নিয়ন PT",a:"#02150d",b:"#063d24",acc:"#39ff5a",row:"#0b1220",head:"#39ff5a",pt:1,titleCol:"#ffffff",subCol:"#ffffff",headTeam:"#39ff5a",topA:"#7CFC6b",topB:"#16a34a",rowBg:"#0b1220",rowText:"#ffffff",dateCol:"#39ff5a"}
+ {name:"ডার্ক গ্রিন নিয়ন PT",a:"#02150d",b:"#063d24",acc:"#39ff5a",row:"#0b1220",head:"#39ff5a",pt:1,titleCol:"#ffffff",subCol:"#ffffff",headTeam:"#39ff5a",topA:"#7CFC6b",topB:"#16a34a",rowBg:"#0b1220",rowText:"#ffffff",dateCol:"#39ff5a"},
+ {name:"পার্পল ব্লু Exact PT",a:"#f0a6ff",b:"#2f4bff",acc:"#111111",row:"#ffffff",head:"#ef8cff",pt:1,exact:1,dateStyle:"line",titleCol:"#111111",subCol:"#111111",headTeam:"#ef8cff",topA:"#f0a6ff",topB:"#7c7cf4",rowBg:"#ffffff",rowText:"#111111",dateCol:"#111111"},
+ {name:"অরেঞ্জ রেড Exact PT",a:"#ff9a1f",b:"#f43f3f",acc:"#111111",row:"#ffffff",head:"#ff9a7a",pt:1,exact:1,dateStyle:"pill",titleCol:"#111111",subCol:"#111111",headTeam:"#ff9a7a",topA:"#ffb15e",topB:"#ff6b6b",rowBg:"#ffffff",rowText:"#111111",dateCol:"#111111"}
 ];
+function posterColourHTML(){
+  const th=THEMES[ui.tableColor]||THEMES[0];
+  return '<label class="lbl" style="margin-top:12px">🎨 পোস্টারের রঙ বদলান</label><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">'
+  +'<label class="meta">শুরুর রঙ <input type="color" id="poster-col-a" value="'+(ui.posterColA||th.a)+'" style="width:52px;height:38px;border:0;background:none;vertical-align:middle"></label>'
+  +'<label class="meta">শেষের রঙ <input type="color" id="poster-col-b" value="'+(ui.posterColB||th.b)+'" style="width:52px;height:38px;border:0;background:none;vertical-align:middle"></label>'
+  +((ui.posterColA||ui.posterColB)?'<button class="btn ghost small" data-act="poster-col-reset">আসল রঙ</button>':"")
+  +'</div>';
+}
 function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function fitFont(ctx,text,maxW,base,weight){let s=base;ctx.font=(weight||800)+" "+s+"px Arial";while(ctx.measureText(text).width>maxW&&s>13){s-=2;ctx.font=(weight||800)+" "+s+"px Arial"}return s}
 
 function drawPTPoster(ctx,W,H,o,th,teamImgs){
-  const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,th.a);grad.addColorStop(1,th.b);
+  const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,th.a);grad.addColorStop(.55,th.topB||th.b);grad.addColorStop(1,th.b);
   ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
-  ctx.save();ctx.globalAlpha=.18;ctx.fillStyle="#ffffff";
-  for(let x=18;x<W;x+=28)for(let y=18;y<H;y+=28){ctx.beginPath();ctx.arc(x,y,2.2,0,7);ctx.fill()}
+  ctx.save();ctx.globalAlpha=.14;ctx.fillStyle="#ffffff";
+  for(let x=14;x<W;x+=24)for(let y=14;y<H;y+=24){ctx.beginPath();ctx.arc(x,y,2,0,7);ctx.fill()}
   ctx.restore();
   ctx.textAlign="center";
   const date=o.ptDate||new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase();
-  ctx.strokeStyle=th.dateCol;ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(W/2-210,62);ctx.lineTo(W/2-130,62);ctx.moveTo(W/2+130,62);ctx.lineTo(W/2+210,62);ctx.stroke();
-  ctx.fillStyle=th.dateCol;ctx.font="700 30px Arial";ctx.fillText(date,W/2,72);
-  ctx.fillStyle=th.titleCol;fitFont(ctx,o.ptTitle||o.title,W-90,72,900);
-  ctx.fillText((o.ptTitle||o.title||"").toUpperCase(),W/2,152);
-  ctx.fillStyle=th.subCol;ctx.font="italic 700 62px Georgia, 'Segoe Script', cursive";
-  ctx.fillText(o.ptSub||"Point Table",W/2,232);
-  const x0=54,tableW=W-108;let y=272;
+  if(th.dateStyle==="pill"){
+    ctx.strokeStyle=th.dateCol;ctx.lineWidth=2.5;rr(ctx,W/2-112,22,224,42,21);ctx.stroke();
+    ctx.fillStyle=th.dateCol;ctx.font="700 26px 'Arial Narrow',Arial";ctx.fillText(date,W/2,51);
+  }else{
+    ctx.strokeStyle=th.dateCol;ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(W/2-215,48);ctx.lineTo(W/2-125,48);ctx.moveTo(W/2+125,48);ctx.lineTo(W/2+215,48);ctx.stroke();
+    ctx.fillStyle=th.dateCol;ctx.font="700 28px 'Arial Narrow',Arial";ctx.fillText(date,W/2,58);
+  }
+  // title + trophy, same group as reference
+  const title=(o.ptTitle||o.title||"").toUpperCase();
+  let ts=74;ctx.font="800 "+ts+"px 'Arial Narrow',Arial";
+  while(ctx.measureText(title).width>W-190&&ts>30){ts-=3;ctx.font="800 "+ts+"px 'Arial Narrow',Arial"}
+  const tw=ctx.measureText(title).width;
+  ctx.fillStyle=th.titleCol;ctx.textAlign="left";ctx.fillText(title,(W-tw-78)/2,138);
+  ctx.font="58px Arial";ctx.fillText("🏆",(W-tw-78)/2+tw+12,140);
+  ctx.textAlign="center";ctx.fillStyle=th.subCol;ctx.font="italic 700 60px Georgia,'Segoe Script',cursive";
+  ctx.fillText(o.ptSub||"Point Table",W/2,212);
+  const x0=54,tableW=W-108;let y=238;
   const cols=o.cols||[];const colW=cols.map(c=>c.w*tableW);
-  // header segments
   let cx=x0;
   cols.forEach((c,i)=>{
     ctx.fillStyle=i===0?"#ffffff":i===1?th.headTeam:"#111318";
-    rr(ctx,cx,y,colW[i]+2,62,10);ctx.fill();
+    rr(ctx,cx,y,colW[i]+2,56,9);ctx.fill();
     ctx.fillStyle=i<2?"#111111":"#ffffff";ctx.textAlign=c.left?"left":"center";
-    const lab=c.label;let fs=24;ctx.font="900 "+fs+"px Arial";
+    const lab=c.label;let fs=23;ctx.font="900 "+fs+"px Arial";
     while(ctx.measureText(lab).width>colW[i]-14&&fs>13){fs-=2;ctx.font="900 "+fs+"px Arial"}
-    // two-line for PLACEMENT POINT
-    if(lab.includes(" " )&&colW[i]<170){const parts=lab.split(" ");ctx.font="900 19px Arial";ctx.fillText(parts[0],cx+colW[i]/2,y+26);ctx.fillText(parts.slice(1).join(" "),cx+colW[i]/2,y+50);}
-    else ctx.fillText(lab,c.left?cx+18:cx+colW[i]/2,y+40);
+    if(lab.includes(" ")&&colW[i]<170){const parts=lab.split(" ");ctx.font="900 18px Arial";ctx.fillText(parts[0],cx+colW[i]/2,y+24);ctx.fillText(parts.slice(1).join(" "),cx+colW[i]/2,y+46);}
+    else ctx.fillText(lab,c.left?cx+18:cx+colW[i]/2,y+37);
     cx+=colW[i];
   });
-  y+=74;
-  const rows=o.rows||[];const avail=H-y-84;const rh=rows.length?Math.min(78,avail/rows.length):78;
+  y+=64;
+  const rows=o.rows||[];const avail=H-y-58;const rh=rows.length?Math.min(62,avail/rows.length):62;
   rows.forEach((row,ri)=>{
     const top=ri<4;
     if(top){const g=ctx.createLinearGradient(x0,y,x0+tableW,y);g.addColorStop(0,th.topA);g.addColorStop(1,th.topB);ctx.fillStyle=g;}
     else ctx.fillStyle=th.rowBg;
-    rr(ctx,x0,y,tableW,rh-8,12);ctx.fill();
-    // rank cell
+    rr(ctx,x0,y,tableW,rh-7,11);ctx.fill();
     ctx.fillStyle=top?"#0b0b10":(th.rowText==="#ffffff"?"#0b1220":"#f1f5f9");
-    rr(ctx,x0,y,colW[0],rh-8,12);ctx.fill();
+    rr(ctx,x0,y,colW[0],rh-7,11);ctx.fill();
     let px=x0;
     row.forEach((cell,ci)=>{
-      const txt=String(cell);
+      let txt=String(cell);
       ctx.fillStyle=ci===0?(top?"#ffffff":th.rowText):(top?"#111111":th.rowText);
       ctx.textAlign=cols[ci].left?"left":"center";
       let tx=cols[ci].left?px+18:px+colW[ci]/2;
       let maxW=colW[ci]-22;
       if(ci===1&&teamImgs&&teamImgs[ri]){
-        const img=teamImgs[ri],ls=Math.min(46,rh-18);
-        ctx.save();rr(ctx,px+14,y+(rh-8-ls)/2,ls,ls,10);ctx.clip();
-        ctx.drawImage(img,px+14,y+(rh-8-ls)/2,ls,ls);ctx.restore();
-        tx=px+14+ls+12;maxW=colW[ci]-ls-38;
+        const img=teamImgs[ri],ls=Math.min(42,rh-16);
+        ctx.save();rr(ctx,px+13,y+(rh-7-ls)/2,ls,ls,9);ctx.clip();
+        ctx.drawImage(img,px+13,y+(rh-7-ls)/2,ls,ls);ctx.restore();
+        tx=px+13+ls+11;maxW=colW[ci]-ls-36;
       }
       const crown=ci===1&&o.crowns&&o.crowns[ri];
-      const fs=fitFont(ctx,txt,maxW-(crown?46:0),30,ci===1||ci===row.length-1?900:800);
+      const champ=ci===1&&o.champions&&o.champions[ri];
+      const reserve=(crown?42:0)+(champ?42:0);
+      const fs=fitFont(ctx,txt,maxW-reserve,29,ci===1||ci===row.length-1?900:800);
       ctx.font=(ci===1||ci===row.length-1?900:800)+" "+fs+"px Arial";
-      ctx.fillText(txt,tx,y+rh/2+3);
-      if(crown&&CROWN_IMG.complete&&CROWN_IMG.naturalWidth){const cw=40,chh=30;ctx.drawImage(CROWN_IMG,tx+ctx.measureText(txt).width+8,y+(rh-8-chh)/2,cw,chh)}
+      if(ci===1){while(ctx.measureText(txt).width>maxW-reserve&&txt.length>4)txt=txt.slice(0,-1);if(txt!==String(cell))txt=txt.replace(/\.*$/,"")+"..."}
+      ctx.fillText(txt,tx,y+rh/2+2);
+      let ix=tx+ctx.measureText(txt).width+7;
+      if(crown){ctx.fillStyle="#111111";ctx.font="900 34px Arial";ctx.fillText("♛",ix,y+rh/2+4);ix+=40}
+      if(champ){ctx.font="30px Arial";ctx.fillText("🏆",ix,y+rh/2+4)}
       px+=colW[ci];
     });
     y+=rh;
   });
-  ctx.textAlign="center";ctx.fillStyle=th.titleCol;ctx.globalAlpha=.92;ctx.font="700 25px Arial";
-  ctx.fillText(o.footer||"MEX TANIM ESPORTS — Point Table",W/2,H-34);ctx.globalAlpha=1;
+  ctx.textAlign="center";ctx.fillStyle=th.titleCol;ctx.globalAlpha=.95;ctx.font="700 24px 'Arial Narrow',Arial";
+  ctx.fillText("Developed By Mex Tanim Esports",W/2,H-26);ctx.globalAlpha=1;
 }
 function drawPoster(canvas,o){
-  const W=1080,H=o.height||1350;canvas.width=W;canvas.height=H;
-  const ctx=canvas.getContext("2d");const th=THEMES[Math.min(Math.max(0,o.theme||0),THEMES.length-1)];const d=o.design||0;
+  const baseTh=THEMES[Math.min(Math.max(0,o.theme||0),THEMES.length-1)];
+  const W=1080,H=o.height||(o.pt&&baseTh.pt?1080:1350);canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext("2d");const th=Object.assign({},baseTh);const d=o.design||0;
+  if(o.customA||o.customB){th.a=o.customA||th.a;th.b=o.customB||th.b;th.headTeam=th.a;th.topA=th.a;th.topB=th.b;th.head=th.a}
   const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,th.a);grad.addColorStop(1,th.b);
   ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
   const finish=()=>{
@@ -3984,8 +4008,8 @@ function tablesHTML(){
   +'</div>'
   +(t&&t.matches.length?
     '<div class="poster-carousel"><div class="row between"><button class="iconbtn" data-act="tpl-prev">‹</button><b>টেমপ্লেট '+(ui.tableTemplate+1)+" / "+TABLE_TEMPLATES+'</b><button class="iconbtn" data-act="tpl-next">›</button></div>'
-    +'<div class="poster-stage"><canvas class="poster" id="table-canvas" width="1080" height="1350"></canvas></div></div>'
-    +'<div class="card table-tools"><label class="lbl">🎨 রঙ</label><div class="swatches">'+THEMES.map((th,i)=>'<button class="sw'+(ui.tableColor===i?" on":"")+'" data-act="table-color" data-i="'+i+'" title="'+th.name+'" style="background:linear-gradient(145deg,'+th.a+","+th.b+')"></button>').join("")+'</div>'
+    +'<div class="poster-stage"><canvas class="poster" id="table-canvas" width="1080" height="1080"></canvas></div></div>'
+    +'<div class="card table-tools"><label class="lbl">🎨 রঙ</label><div class="swatches">'+THEMES.map((th,i)=>'<button class="sw'+(ui.tableColor===i?" on":"")+'" data-act="table-color" data-i="'+i+'" title="'+th.name+'" style="background:linear-gradient(145deg,'+th.a+","+th.b+')"></button>').join("")+'</div>'+posterColourHTML()
     +'<div class="row" style="margin-top:14px;flex-wrap:wrap"><label class="filebtn pill-file">🖼️ পটভূমি<input type="file" accept="image/*" class="hidden" id="table-bg-file"></label>'
     +(ui.tableBg?'<button class="btn ghost small" data-act="table-bg-clear">পটভূমি সরান</button>':"")
     +'<button class="btn ghost small" data-act="more-toggle">⋯ আরও</button></div>'
@@ -4010,9 +4034,9 @@ function moreHTML(t){
 }
 function tablePosterOpts(t){
   const rows=computeStandings(t);
-  const footer=ui.tableMode==="free"?"MEX Tanim Esports পয়েন্ট টেবিল":ui.tableMode==="custom"?(ui.customFooter||"MEX Tanim Esports"):"";
+  const footer=(THEMES[ui.tableColor]&&THEMES[ui.tableColor].pt)?"Developed By Mex Tanim Esports":ui.tableMode==="free"?"MEX Tanim Esports পয়েন্ট টেবিল":ui.tableMode==="custom"?(ui.customFooter||"MEX Tanim Esports"):"";
   const isPT=THEMES[ui.tableColor]&&THEMES[ui.tableColor].pt;
-  return {title:"সার্বিক স্ট্যান্ডিং",pt:!!isPT,ptTitle:t.name,ptSub:(t.format==="cr"?"Champion Rush":t.format==="scrim"?"Daily Scrim":"Point Table"),ptDate:new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase(),teamLogos:rows.map(r=>r.team.logo||null),crowns:rows.map(r=>!!r.crEligible),subtitle:t.name+" • "+t.game+(t.event?" • "+t.event:"")+(t.week?" • "+t.week:"")+(t.day?" • "+t.day:""),
+  return {title:"সার্বিক স্ট্যান্ডিং",pt:!!isPT,ptTitle:t.name,ptSub:(t.format==="cr"?"Champion Rush":t.format==="scrim"?"Daily Scrim":"Point Table"),ptDate:new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase(),teamLogos:rows.map(r=>r.team.logo||null),crowns:rows.map(r=>!!r.crEligible),champions:rows.map(r=>!!r.champion),customA:ui.posterColA,customB:ui.posterColB,subtitle:t.name+" • "+t.game+(t.event?" • "+t.event:"")+(t.week?" • "+t.week:"")+(t.day?" • "+t.day:""),
     cols:isPT?[{label:"RANK",w:.1},{label:"TEAM NAME",w:.36,left:true},{label:"WIN",w:.09},{label:"PLACEMENT POINT",w:.17},{label:"FINISH POINT",w:.15},{label:"TOTAL POINT",w:.13}]:[{label:"র‍্যাংক",w:.11},{label:"টিমের নাম",w:.37,left:true},{label:"জয়",w:.1},{label:"ম্যাচ",w:.11},{label:"প্লেসমেন্ট",w:.11},{label:"কিল",w:.09},{label:"মোট",w:.11}],
     rows:isPT?rows.map(r=>[String(r.rank).padStart(2,"0"),dn(r.team),r.wins,r.placePts,r.kills,r.total]):rows.map(r=>[r.rank,dn(r.team),r.wins,r.matches,r.placePts,r.kills,r.total]),
     theme:ui.tableColor,design:ui.tableTemplate,bg:ui.tableBg,logo:t.logo||MEX_LOGO,footer,autoFit:t.settings.autoFit,
@@ -4531,10 +4555,10 @@ function magicStepHTML(){
     if(!(ui.tableColor>=0&&ui.tableColor<THEMES.length))ui.tableColor=0;
     return '<div class="magic-step card"><h3 style="margin-top:0">🎨 ফাইনাল থিম — '+esc(t.name)+'</h3>'
     +'<div class="poster-carousel"><div class="row between"><button class="iconbtn" data-act="magic-template" data-dir="-1">‹</button><b>টেমপ্লেট '+(ui.tableTemplate+1)+' / '+TABLE_TEMPLATES+'</b><button class="iconbtn" data-act="magic-template" data-dir="1">›</button></div>'
-    +'<div class="poster-stage"><canvas class="poster" id="table-canvas" width="1080" height="1350"></canvas></div></div>'
+    +'<div class="poster-stage"><canvas class="poster" id="table-canvas" width="1080" height="1080"></canvas></div></div>'
     +'<label class="lbl" style="margin-top:14px">🎨 থিম বাছুন স্যার</label><div class="swatches">'
     +THEMES.map((th,i)=>'<button class="sw'+(ui.tableColor===i?" on":"")+'" data-act="magic-theme" data-i="'+i+'" title="'+th.name+'" style="background:linear-gradient(145deg,'+th.a+','+th.b+')"></button>').join("")
-    +'</div><p class="meta">'+esc(THEMES[ui.tableColor].name)+' — শুধু আপনার দেওয়া ৫ থিমই আছে স্যার।</p>'
+    +'</div><p class="meta">'+esc(THEMES[ui.tableColor].name)+' — আপনার দেওয়া থিমই আছে স্যার।</p>'+posterColourHTML()
     +'<div class="grid two" style="margin-top:12px"><button class="btn primary" data-act="download-table">⬇ PNG ডাউনলোড</button><button class="btn alt" data-act="share-table">↗ শেয়ার</button></div>'
     +'<button class="btn ghost" data-act="magic-goto-step" data-step="3" style="margin-top:10px">← পয়েন্ট টেবিলে ফিরুন</button>'
     +magicProblemHTML()+'</div>';
@@ -6032,7 +6056,8 @@ case "google-login":case "google-info":googleLogin();break;
     case "confirm-suggested":confirmSuggestedTeam(Number(el.dataset.rank));break;
     case "tpl-prev":ui.tableTemplate=(ui.tableTemplate+TABLE_TEMPLATES-1)%TABLE_TEMPLATES;render();break;
     case "tpl-next":ui.tableTemplate=(ui.tableTemplate+1)%TABLE_TEMPLATES;render();break;
-    case "table-color":ui.tableColor=Number(el.dataset.i);render();break;
+    case "table-color":ui.tableColor=Number(el.dataset.i);ui.posterColA=null;ui.posterColB=null;render();break;
+    case "poster-col-reset":ui.posterColA=null;ui.posterColB=null;if(magic&&magic.step==="theme")renderMagic();else render();break;
     case "table-bg-clear":ui.tableBg=null;render();break;
     case "table-mode":ui.tableMode=el.dataset.mode;render();break;
     case "more-toggle":ui.moreOpen=!ui.moreOpen;render();break;
@@ -6115,7 +6140,7 @@ case "google-login":case "google-info":googleLogin();break;
     case "magic-poster":magicGoStep(4);break;
     case "magic-goto-step":magicGoStep(Number(el.dataset.step));break;
     case "magic-step-dir":magicStepDir(Number(el.dataset.dir));break;
-    case "magic-theme":ui.tableColor=Number(el.dataset.i);renderMagic();break;
+    case "magic-theme":ui.tableColor=Number(el.dataset.i);ui.posterColA=null;ui.posterColB=null;renderMagic();break;
     case "magic-template":ui.tableTemplate=(ui.tableTemplate+Number(el.dataset.dir)+TABLE_TEMPLATES)%TABLE_TEMPLATES;renderMagic();break;
     case "support-open":openSupport();break;
     case "guide-replay":closeModal();if(window.mexGuideReplay)window.mexGuideReplay();break;
@@ -6245,6 +6270,7 @@ document.addEventListener("input",e=>{
   else if(e.target.classList&&e.target.closest&&e.target.closest(".cr-score")){const v=crScore(e.target.value);const meta=document.getElementById("setup-cr-meta");if(meta&&e.target.id==="setup-cr")meta.textContent=v+" পয়েন্ট";if(e.target.id==="mg-cr"&&magic)magic.cr=v;if(e.target.id==="ps-cr"&&pshot)pshot.cr=v;if(e.target.id==="fxup-cr")fixerUpEnsure().cr=v;if(e.target.id==="setup-cr"&&ui.setup)ui.setup.cr=v}
   else if(e.target.id==="fxup-team"){const up=fixerUpEnsure();up.teamText=e.target.value;const c=document.getElementById("fxup-team-count");const n=fixerTeamCount(up.teamText);if(c)c.textContent=n?n+"টি টিম পাওয়া গেছে ✓":"তালিকা না দিলেও চলবে — খেলোয়াড়ের নামে টিম হবে"}
   else if(e.target.id==="custom-footer"){ui.customFooter=e.target.value}
+  else if(e.target.id==="poster-col-a"||e.target.id==="poster-col-b"){if(e.target.id==="poster-col-a")ui.posterColA=e.target.value;else ui.posterColB=e.target.value;const c=document.getElementById("table-canvas");const t=tableTour();if(c&&t)drawPoster(c,tablePosterOpts(t))}
   else if(e.target.classList.contains("mn-in")){manualSync();manualRefreshTotals()}
   else if(e.target.classList.contains("rv-newteam")){const row=(ui.scanRows||[]).find(r=>r.rank===Number(e.target.dataset.rank));if(row)row.suggestedName=e.target.value}
   else if(e.target.classList.contains("rv-rename")){const t=calcTour();const team=t&&t.teams.find(x=>x.id===e.target.dataset.teamid);if(team&&e.target.value.trim()){team.name=e.target.value.trim();team.autoNamed=false;saveDB()}}
