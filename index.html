@@ -1606,6 +1606,7 @@ body.ui-in .create-cta{animation-delay:.1s}body.ui-in .cat-head{animation-delay:
 @media(max-width:430px){.support-fab{width:66px}.sup-face{width:52px;height:46px}.fixer-fab{bottom:calc(98px + env(safe-area-inset-bottom))}.sup-head .sup-face{width:76px;height:67px;flex-basis:76px}.sup-head h3{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.sup-face,.sup-laser,.sup-tool{animation:none!important;will-change:auto}}
 .cr-score{display:flex;align-items:center;gap:6px;background:#eef7e9;border:1px solid #cfe3c6;border-radius:999px;padding:4px}.cr-score button{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:999px;background:linear-gradient(135deg,#163832,#235347);color:#fff;font-size:22px;font-weight:900;line-height:1}.cr-score input{flex:1;min-width:0;height:42px;border:0;background:transparent;text-align:center;font-size:18px;font-weight:900;color:#0B2B26;outline:none}.cr-score span{font-size:12px;font-weight:800;color:#52704d;padding-right:8px}
+.cr-crown{width:20px;height:15px;vertical-align:-2px;margin-left:2px}
 </style>
 <style id="page-isolation-premium">
 /* strict page isolation: previous page never visible behind a new page */
@@ -1694,6 +1695,9 @@ function bnName(name){const map={forhad:"ফরহাদ",tanim:"তানিম
 const DEFAULT_RULES={placement:[12,9,8,7,6,5,4,3,2,1,0,0],kill:1,cr:60,preset:"Garena/Free Fire Esports"};
 const MAPS=["Bermuda","Purgatory","Kalahari","Alpine","NeXTerra","Solara"];
 function dn(team){return team&&team.name&&String(team.name).trim()?String(team.name).trim():"নামহীন টিম"}
+/* Crown PNG: ONLY when CR unlock score reached (crEligible) */
+const CROWN_PNG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABICAYAAAAJZ/BjAAACh0lEQVR42u1dO07EQAzdWFyCW9HQQE+BFA7AATgAkSjooaHhVhxjqRZFIcn8nsfjzHvVbiJ5PH7+TrLa04kgCILoFYNXxV/vTufltadPf/uRoxh/7zojQMH448vDv3vT87u7SJCjGH9+3VMkyFGM75UElzXgSCABJIAEECQgjEtreWk1t+CtFY1WspXJs9U5INc+Q67wFkg4gj6DR49riYBS+4j3yXN89D2Zi7fJM7RObT1K7eO6Db14v2UUdDUHzL1oafT5dx7GGaQeq1TU5SS8lXI8piLxMHnmerNmFKDsIyWLWBg/5OXL+5YkxNin+Ul4r/Duet6bjY6p9pEUpmuHOUq2lY4xxEtquNVq+1JTj0Uq2ovO2Kgr6oJq9d653Y1mV5SbGuFtqAYJWmRq6FdKsqA9tHSTpalHOxUhjZ9NwNrCGpGASiEoOSHj56wjyPAtJaGVE1WE58euAT+KQEUCuoCWyEOnHVUCcknQ3GTLeqkdxqVs1urkMkUvLadQPQ3N8TjtE81Y+TWMn0VAyUS6RoL1uX1Ip9IJHEJAqZG2SED3/IjZAOn5MXar9kAmFAm1H6asrVcr7ZgQoDWsaaSims5Q/ZHk/E0G67caWtBlaNk7vCLlYZDkphACYydJ8X4C3wnxBxrGIAEkgAQQHghgB6TTCUX9QIPQ64SYglgDSABBAkgAOyCjTsjkredesXYyyhTEGtA3rqLz2Q1gtdvzz9/nr+H66PKmb1ANKDb+fGNL5Gy0dXkbJLAGdFkD9rwr5r43eSzCjAACTUBMNc8uYqlFrnV5qC4IOQ2PH9t5dLpP32Dr8mKn4CAB6COJ+UYRG2tdXsj4UQSgSegNHv/TgCCIbvALS/2VpXHhCdsAAAAASUVORK5CYII=";const CROWN_IMG=new Image();CROWN_IMG.src=CROWN_PNG;
+function crownHTML(r){return r&&r.crEligible?' <img class="cr-crown" src="'+CROWN_PNG+'" alt="CR unlock" title="CR unlock">':""}
 function crScore(v){const n=Math.round(Number(v));return Number.isFinite(n)&&n>0?Math.min(999,n):60}
 function crControlHTML(id,value){const v=crScore(value);return '<div class="cr-score"><button type="button" data-act="cr-step" data-target="'+id+'" data-delta="-10" aria-label="কমান">−</button><input id="'+id+'" type="number" inputmode="numeric" min="1" max="999" value="'+v+'" aria-label="চ্যাম্পিয়ন আনলক স্কোর"><span>পয়েন্ট</span><button type="button" data-act="cr-step" data-target="'+id+'" data-delta="10" aria-label="বাড়ান">+</button></div>'}
 function computeStandings(t){
@@ -3053,7 +3057,7 @@ function standingsTableHTML(rows,t){
   if(!t.matches.length)return '<div class="empty">📭 এখনো ম্যাচ সেভ হয়নি স্যার — স্কোর বসিয়ে ম্যাচ সেভ করুন চাপ দিন।</div>';
   return '<div class="tbl-scroll"><table class="data-tbl standings-tbl"><tr><th>র‍্যাংক</th><th class="l">টিম</th><th>ম্যাচ</th><th>জয়</th><th>প্লেসমেন্ট</th><th>কিল</th>'
   +'<th>মোট</th></tr>'
-  +rows.map(r=>'<tr class="'+(r.rank===1?"top1":"")+'"><td>'+(r.rank===1?"🥇":r.rank===2?"🥈":r.rank===3?"🥉":r.rank)+'</td><td class="l"><b>'+esc(dn(r.team))+"</b>"
+  +rows.map(r=>'<tr class="'+(r.rank===1?"top1":"")+'"><td>'+(r.rank===1?"🥇":r.rank===2?"🥈":r.rank===3?"🥉":r.rank)+'</td><td class="l"><b>'+esc(dn(r.team))+"</b>"+crownHTML(r)
     +(r.champion?' <span class="chip gold">🏆 চ্যাম্পিয়ন</span>':r.crEligible?' <span class="chip gold">CR ✓</span>':"")
     +teamFixBtnHTML(t.id,r.team.id)
     +"</td><td>"+r.matches+"</td><td>"+r.wins+"</td><td>"+r.placePts+"</td><td>"+r.kills+"</td>"
@@ -3870,7 +3874,7 @@ function drawPTPoster(ctx,W,H,o,th,teamImgs){
     rr(ctx,x0,y,colW[0],rh-8,12);ctx.fill();
     let px=x0;
     row.forEach((cell,ci)=>{
-      const txt=String(cell)+(top&&ci===1?"  👑":"");
+      const txt=String(cell);
       ctx.fillStyle=ci===0?(top?"#ffffff":th.rowText):(top?"#111111":th.rowText);
       ctx.textAlign=cols[ci].left?"left":"center";
       let tx=cols[ci].left?px+18:px+colW[ci]/2;
@@ -3881,9 +3885,11 @@ function drawPTPoster(ctx,W,H,o,th,teamImgs){
         ctx.drawImage(img,px+14,y+(rh-8-ls)/2,ls,ls);ctx.restore();
         tx=px+14+ls+12;maxW=colW[ci]-ls-38;
       }
-      const fs=fitFont(ctx,txt,maxW,30,ci===1||ci===row.length-1?900:800);
+      const crown=ci===1&&o.crowns&&o.crowns[ri];
+      const fs=fitFont(ctx,txt,maxW-(crown?46:0),30,ci===1||ci===row.length-1?900:800);
       ctx.font=(ci===1||ci===row.length-1?900:800)+" "+fs+"px Arial";
       ctx.fillText(txt,tx,y+rh/2+3);
+      if(crown&&CROWN_IMG.complete&&CROWN_IMG.naturalWidth){const cw=40,chh=30;ctx.drawImage(CROWN_IMG,tx+ctx.measureText(txt).width+8,y+(rh-8-chh)/2,cw,chh)}
       px+=colW[ci];
     });
     y+=rh;
@@ -4006,9 +4012,9 @@ function tablePosterOpts(t){
   const rows=computeStandings(t);
   const footer=ui.tableMode==="free"?"MEX Tanim Esports পয়েন্ট টেবিল":ui.tableMode==="custom"?(ui.customFooter||"MEX Tanim Esports"):"";
   const isPT=THEMES[ui.tableColor]&&THEMES[ui.tableColor].pt;
-  return {title:"সার্বিক স্ট্যান্ডিং",pt:!!isPT,ptTitle:t.name,ptSub:(t.format==="cr"?"Champion Rush":t.format==="scrim"?"Daily Scrim":"Point Table"),ptDate:new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase(),teamLogos:rows.map(r=>r.team.logo||null),subtitle:t.name+" • "+t.game+(t.event?" • "+t.event:"")+(t.week?" • "+t.week:"")+(t.day?" • "+t.day:""),
+  return {title:"সার্বিক স্ট্যান্ডিং",pt:!!isPT,ptTitle:t.name,ptSub:(t.format==="cr"?"Champion Rush":t.format==="scrim"?"Daily Scrim":"Point Table"),ptDate:new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase(),teamLogos:rows.map(r=>r.team.logo||null),crowns:rows.map(r=>!!r.crEligible),subtitle:t.name+" • "+t.game+(t.event?" • "+t.event:"")+(t.week?" • "+t.week:"")+(t.day?" • "+t.day:""),
     cols:isPT?[{label:"RANK",w:.1},{label:"TEAM NAME",w:.36,left:true},{label:"WIN",w:.09},{label:"PLACEMENT POINT",w:.17},{label:"FINISH POINT",w:.15},{label:"TOTAL POINT",w:.13}]:[{label:"র‍্যাংক",w:.11},{label:"টিমের নাম",w:.37,left:true},{label:"জয়",w:.1},{label:"ম্যাচ",w:.11},{label:"প্লেসমেন্ট",w:.11},{label:"কিল",w:.09},{label:"মোট",w:.11}],
-    rows:isPT?rows.map(r=>[String(r.rank).padStart(2,"0"),dn(r.team)+(r.champion?" 🏆":""),r.wins,r.placePts,r.kills,r.total]):rows.map(r=>[r.rank,dn(r.team)+(r.champion?" 🏆":r.crEligible?" ★":""),r.wins,r.matches,r.placePts,r.kills,r.total]),
+    rows:isPT?rows.map(r=>[String(r.rank).padStart(2,"0"),dn(r.team),r.wins,r.placePts,r.kills,r.total]):rows.map(r=>[r.rank,dn(r.team),r.wins,r.matches,r.placePts,r.kills,r.total]),
     theme:ui.tableColor,design:ui.tableTemplate,bg:ui.tableBg,logo:t.logo||MEX_LOGO,footer,autoFit:t.settings.autoFit,
     note:(rows.find(r=>r.champion)?"🏆 চ্যাম্পিয়ন: "+dn(rows.find(r=>r.champion).team):"★ = Champion Rush-এর যোগ্য ("+(t.rules.cr)+"+ pts)")};
 }
@@ -4502,7 +4508,7 @@ function magicStepHTML(){
     +'<div class="tbl-scroll"><table class="data-tbl standings-tbl magic-table"><tr><th>র‍্যাংক</th><th class="l">টিম</th><th>ম্যাচ</th><th>জয়</th><th>প্লেসমেন্ট</th><th>কিল</th><th>মোট</th></tr>'
     +rows.map((r,i)=>'<tr class="magic-row'+(r.crEligible||r.champion?" cr-row":"")+'" style="animation-delay:'+(i*110)+'ms">'
       +"<td>"+(r.rank===1?"🥇":r.rank===2?"🥈":r.rank===3?"🥉":r.rank)+"</td>"
-      +'<td class="l"><b>'+esc(dn(r.team))+"</b>"
+      +'<td class="l"><b>'+esc(dn(r.team))+"</b>"+crownHTML(r)
       +(r.champion?' <span class="chip gold">👑 চ্যাম্পিয়ন</span>':r.crEligible?' <span class="chip gold">🔥 CR ✓</span>':"")
       +(r.wins?' <span class="chip gold">🏆×'+r.wins+"</span>":"")
       +teamFixBtnHTML(t.id,r.team.id)
@@ -4989,7 +4995,7 @@ function pshotStandingsHTML(t){
   +'<tr><th>র‍্যাংক</th><th class="l">টিম</th><th>ম্যাচ</th><th>জয়</th><th>প্লেসমেন্ট</th><th>কিল</th><th>মোট</th></tr>'
   +rows.map((r,i)=>'<tr class="magic-row'+(r.crEligible||r.champion?" cr-row":"")+'" style="animation-delay:'+(i*90)+'ms">'
     +"<td>"+(r.rank===1?"🥇":r.rank===2?"🥈":r.rank===3?"🥉":r.rank)+"</td>"
-    +'<td class="l"><b>'+esc(dn(r.team))+"</b>"
+    +'<td class="l"><b>'+esc(dn(r.team))+"</b>"+crownHTML(r)
     +(r.champion?' <span class="chip gold">👑 চ্যাম্পিয়ন</span>':r.crEligible?' <span class="chip gold">🔥 CR ✓</span>':"")
     +(r.wins?' <span class="chip gold">🏆×'+r.wins+"</span>":"")
     +teamFixBtnHTML(t.id,r.team.id)
@@ -5384,7 +5390,7 @@ function fixerUpStatus(msg){
 function fixerStandingsHTML(t){
   const rows=computeStandings(t);
   return '<div class="fxup-stand"><table><tr><th>র‍্যাংক</th><th class="l">টিম</th><th>জয়</th><th>প্লেস</th><th>কিল</th><th>মোট</th></tr>'
-    +rows.map(r=>"<tr><td>"+(r.rank===1?"🥇":r.rank===2?"🥈":r.rank===3?"🥉":r.rank)+'</td><td class="l"><b>'+esc(dn(r.team))+"</b>"+(r.champion?" 👑":r.crEligible?" 🔥":"")
+    +rows.map(r=>"<tr><td>"+(r.rank===1?"🥇":r.rank===2?"🥈":r.rank===3?"🥉":r.rank)+'</td><td class="l"><b>'+esc(dn(r.team))+"</b>"+crownHTML(r)
       +"</td><td>"+r.wins+"</td><td>"+r.placePts+"</td><td>"+r.kills+"</td><td><b>"+r.total+"</b></td></tr>").join("")
     +"</table></div>";
 }
