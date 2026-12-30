@@ -4190,6 +4190,10 @@ function magicMapFor(match){const r=magicRotation();return r[(Math.max(1,match)-
 function magicIsFinal(){return !!magic&&(magic.finished||magic.match>=magicTotal())}
 function magicProgress(){return "ম্যাচ "+Math.min(magic.match,magicTotal())+"/"+magicTotal()+(magic.match>magicTotal()?" (অতিরিক্ত)":"")}
 function magicSpeak(text){
+  /* step-to-step voice speaking totally OFF (Sir's order): text bubble only,
+     the bot never speaks in the flow — so voice can never overlap sound/music */
+  if("speechSynthesis" in window)try{speechSynthesis.cancel()}catch(e){}
+  return;
   if(!magic||!magic.voice||!("speechSynthesis" in window))return;
   try{speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text.replace(/[✨🏆👑📸👥🎉🔥]/g,""));
@@ -4491,7 +4495,6 @@ function renderMagic(){
   root.innerHTML='<div class="magic-bg">'+magicParticles()
   +'<div class="magic-wrap"><div class="magic-head">'+mexLogoImg("magic-head-logo")
   +'<div class="magic-title"><h3>অটো পয়েন্ট টেবিল</h3></div>'
-  +'<button class="iconbtn" data-act="magic-voice" title="ভয়েস চালু/বন্ধ">'+(magic.voice?"🔊":"🔇")+"</button>"
   +'<button class="magic-x" data-act="magic-close" aria-label="বন্ধ করুন">✕</button></div>'
   +'<div class="magic-say" id="magic-say">'+esc(magic.typed||magic.sayText)+"</div>"
   +magicDots()+magicStepHTML()+"</div></div>";
@@ -5999,7 +6002,6 @@ case "google-login":case "google-info":googleLogin();break;
       db=blankDB();sbSave(null);mexManualAuthDone=false;mexAuthDone=false;mexAuthChecking=false;sessionStorage.removeItem("mexpt_session");saveDB();closeModal();ui.view="home";ui.authMode="signup";render();toast("সব তথ্য রিসেট হয়েছে")});break;
     case "magic-open":closeModal();magicOpen();break;
     case "magic-close":magicClose();break;
-    case "magic-voice":if(magic){magic.voice=!magic.voice;renderMagic();if(magic.voice)magicSay(magic.sayText);else if("speechSynthesis" in window)speechSynthesis.cancel();toast(magic.voice?"ভয়েস চালু স্যার 🔊":"ভয়েস বন্ধ স্যার 🔇")}break;
     case "magic-mic":magicMic(el.dataset.target);break;
     case "magic-format":magicSyncSetup();magic.format=el.dataset.value;magic.total=magic.format==="cr"?6:3;magic.match=1;magic.map=magicMapFor(1);renderMagic();magicSay(magic.format==="cr"?"👑 Champion Rush স্যার — ৬ ম্যাচ, ম্যাপ B/P/K/N/S/R, CR আনলক "+crScore(magic.cr)+" পয়েন্টে। আমি ম্যাচ ১/৬ থেকে ৬/৬ পর্যন্ত স্ক্রিনশট চেয়ে নেব বস।":"🏟️ Scrim স্যার — ৩ ম্যাচ, Bermuda/Purgatory/Kalahari। আমি ম্যাচ ১/৩ থেকে ৩/৩ পর্যন্ত স্ক্রিনশট চেয়ে নেব বস।");break;
     case "magic-setup-next":magicSetupNext();break;
@@ -6315,7 +6317,7 @@ document.addEventListener('gesturechange',function(e){e.preventDefault();},{pass
    new signup/login music loops through form+success, fades out at guide. */
  var playing=false,hiddenAt=0,lastReturn=0,gen=0;
  var music=null,musicPlaying=false,musicBlocked=false,musicStopped=false,musicStartedAt=0,musicFadeTimer=null,musicHint=null,musicGen=0;
- var OPEN_VOL=0.35,FORM_VOL=0.22,musicBtn=null,musicMuted=false;try{musicMuted=localStorage.getItem('mexMusicMuted')==='1';}catch(e){}
+ var OPEN_VOL=0.35,FORM_VOL=0.22,musicBtn=null,musicMuted=false;try{localStorage.removeItem('mexMusicMuted');}catch(e){} /* sound always ON: no on/off toggle anywhere */
  var authState=window.__mexAuthState||'needed',openingEndsAt=0,savedFadeTimer=null,guideActive=false,manualFlow=false,homeSilent=false;
  function atHome(){return !document.querySelector('.auth-card')&&!document.querySelector('.mex-auth-checking')&&!document.querySelector('.mex-success');}
  function savedLike(){return authState==='saved'||authState==='checking'||(authState==='manual'&&!document.querySelector('.auth-card')&&!document.querySelector('.mex-success'));}
@@ -6323,23 +6325,8 @@ document.addEventListener('gesturechange',function(e){e.preventDefault();},{pass
  function musicPhase(){if(homeSilent)return false;if(guideActive||document.querySelector('.mex-guide'))return false;if(playing)return true;
   if(savedLike()&&!manualFlow)return false;
   return !!document.querySelector('.auth-card'); /* home/success/guide: never music or button */}
- function updateMusicBtn(){if(!musicBtn)return;var show=musicPhase();musicBtn.style.display=show?'flex':'none';
-  musicBtn.textContent=musicMuted?'🔇':'🔊';musicBtn.setAttribute('aria-pressed',musicMuted?'true':'false');
-  musicBtn.setAttribute('aria-label',musicMuted?'মিউজিক চালু করুন':'মিউজিক বন্ধ করুন');musicBtn.title=musicMuted?'মিউজিক চালু করুন':'মিউজিক বন্ধ করুন';}
- function ensureMusicBtn(){if(musicBtn){updateMusicBtn();return musicBtn;}
-  musicBtn=document.createElement('button');musicBtn.type='button';musicBtn.className='mex-music-mute';
-  musicBtn.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:20001;width:44px;height:44px;border-radius:50%;border:1px solid #b9d8c2;background:rgba(255,255,255,.94);color:#0b2b26;font-size:20px;line-height:1;display:none;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(5,31,32,.18);cursor:pointer;-webkit-tap-highlight-color:transparent';
-  musicBtn.addEventListener('pointerdown',function(e){e.stopPropagation();},true);
-  musicBtn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();musicMuted=!musicMuted;
-   try{localStorage.setItem('mexMusicMuted',musicMuted?'1':'0');}catch(err){}
-   if(musicMuted){musicGen++;musicBlocked=false;if(musicHint){musicHint.remove();musicHint=null;}
-    if(musicFadeTimer){clearInterval(musicFadeTimer);musicFadeTimer=null;}
-    if(music){try{music.muted=true;music.volume=0;music.pause();}catch(err){}}musicPlaying=false;}
-   else if(musicPhase()){guideActive=false;musicStopped=false;if(music){try{music.muted=false;}catch(err){}}
-    if(musicPlaying)fadeMusic(playing?OPEN_VOL:FORM_VOL,400,false);else startMusic(document.querySelector('.open-overlay'));}
-   updateMusicBtn();});
-  document.body.appendChild(musicBtn);updateMusicBtn();return musicBtn;}
- setInterval(function(){if(!playing&&musicPlaying&&atHome()&&Date.now()-openingEndsAt>800){homeSilent=true;hardStopSaved();}if(musicBtn)updateMusicBtn();},300);
+ function updateMusicBtn(){if(musicBtn){musicBtn.remove();musicBtn=null;}} /* no sound toggle */
+ function ensureMusicBtn(){updateMusicBtn();} /* sound always ON — toggle option removed everywhere */
  function fadeMusic(target,ms,pauseAfter){if(!music)return;if(musicMuted)target=0;target=Math.min(OPEN_VOL,Math.max(0,target));try{music.muted=musicMuted;}catch(e){}if(musicFadeTimer)clearInterval(musicFadeTimer);var from=music.volume,t0=Date.now(),fg=musicGen;
   if(ms<=0){music.volume=target;if(pauseAfter){try{music.pause()}catch(e){}musicPlaying=false;}return;}
   musicFadeTimer=setInterval(function(){if(fg!==musicGen){clearInterval(musicFadeTimer);musicFadeTimer=null;return;}var k=Math.min(1,(Date.now()-t0)/ms);try{music.volume=Math.max(0,Math.min(1,from+(target-from)*k));}catch(e){}
@@ -6356,7 +6343,7 @@ document.addEventListener('gesturechange',function(e){e.preventDefault();},{pass
  function showMusicHint(ov){if(musicHint||musicStopped||!ov)return;musicHint=document.createElement('div');musicHint.textContent='🔊 সাউন্ডের জন্য ট্যাপ করুন স্যার';
   musicHint.style.cssText='position:absolute;left:50%;bottom:13%;transform:translateX(-50%);z-index:6;background:#051f20;color:#daf1de;padding:9px 18px;border-radius:999px;font:700 13px inherit;white-space:nowrap;box-shadow:0 10px 28px rgba(5,31,32,.35)';
   ov.appendChild(musicHint);}
- function startMusic(ov){ensureMusicBtn();if(homeSilent){hardStopSaved();updateMusicBtn();return;}if(musicMuted){if(music){try{music.muted=true;music.volume=0;music.pause();}catch(e){}}musicPlaying=false;updateMusicBtn();return;}if(musicStopped||musicPlaying||guideActive){updateMusicBtn();return;}if(savedLike()&&!playing&&!manualFlow){hardStopSaved();return;}var sg=musicGen;
+ function startMusic(ov){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}ensureMusicBtn();if(homeSilent){hardStopSaved();updateMusicBtn();return;}if(musicMuted){if(music){try{music.muted=true;music.volume=0;music.pause();}catch(e){}}musicPlaying=false;updateMusicBtn();return;}if(musicStopped||musicPlaying||guideActive){updateMusicBtn();return;}if(savedLike()&&!playing&&!manualFlow){hardStopSaved();return;}var sg=musicGen;
   if(!music){try{music=new Audio(OPEN_SOUND);music.preload='auto';music.loop=true;music.volume=0;music.muted=musicMuted;}catch(e){music=null;return;}}
   music.loop=true;
   if(!musicStartedAt)musicStartedAt=Date.now();
@@ -6377,7 +6364,7 @@ document.addEventListener('gesturechange',function(e){e.preventDefault();},{pass
   startMusic(document.querySelector('.open-overlay'));}
  try{new MutationObserver(function(){if(document.querySelector('.mex-guide'))stopMusicForGuide();}).observe(document.body,{childList:true,subtree:false});}catch(e){}
  window.addEventListener('mex-guide-start',stopMusicForGuide);
- document.addEventListener('pointerdown',function(e){if(e.target&&e.target.closest&&e.target.closest('.mex-music-mute'))return;
+ document.addEventListener('pointerdown',function(e){
   if(homeSilent||(savedLike()&&!playing&&!manualFlow)){if(musicPlaying||musicBlocked)hardStopSaved();return;}
   if(musicBlocked&&!musicPlaying&&!musicStopped&&!document.querySelector('.open-overlay')&&document.querySelector('.auth-card')&&!document.querySelector('.mex-auth-checking'))startMusic(null);},true);
  window.addEventListener('mex-auth-success',function(){authState='manual';manualFlow=true;guideActive=false;homeSilent=true;ensureMusicBtn();endMusic(650);updateMusicBtn();}); /* fade/end BEFORE success completes, gap, then guide */
@@ -7294,11 +7281,7 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
   if(!audio.paused&&!audio.ended)raf=requestAnimationFrame(tick);
  }
 
- function voiceLabel(){
-   var b=overlay&&overlay.querySelector('.mg-mute');if(!b)return;
-   b.textContent=waitingTap?'🔇 ভয়েস অপেক্ষায়':(voiceOn?'🔊 ভয়েস অন':'🔇 ভয়েস অফ');
-   b.setAttribute('aria-pressed',voiceOn?'true':'false');
- }
+ function voiceLabel(){voiceOn=true;} /* no voice on/off toggle */
  function showGate(show){
    waitingTap=!!show;
    var g=overlay&&overlay.querySelector('.mg-tapgate');if(g)g.hidden=!show;
@@ -7307,7 +7290,7 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
  }
  function tryPlay(){
    if(!audio||!overlay)return;
-   audio.muted=!voiceOn;audio.volume=1;
+   audio.muted=false;audio.volume=1; /* guide voice always on; music stopped before guide */
    try{var AC=window.AudioContext||window.webkitAudioContext;if(AC){if(!actx)actx=new AC();if(actx.state==='suspended')actx.resume()}}catch(e){}
    var p;
    try{p=audio.play()}catch(e){showGate(true);return}
@@ -7361,7 +7344,7 @@ button:active,.btn:active,.chip:active,.cat-row:active,.qa-item:active,.support-
      +'<button type="button" class="mg-end">শেষ করুন ✓</button>'
      +'<div class="mg-tapgate" hidden role="button" aria-label="একবার ট্যাপ করুন, গাইড শুরু হবে"></div>';
     document.body.appendChild(overlay);
-   try{window.dispatchEvent(new CustomEvent('mex-guide-start'))}catch(e){} /* opening music fades out here */
+   try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}try{window.dispatchEvent(new CustomEvent('mex-guide-start'))}catch(e){} /* music hard-stopped before Jessica speaks — no overlap */
    document.body.classList.add('guide-open');guideLockAll();
    curStep=0;curScene=-1;
    requestAnimationFrame(function(){requestAnimationFrame(function(){if(overlay&&curStep===0)setStep(1,0)})});
@@ -7796,7 +7779,7 @@ body.guide-open.mex-page-open #app{visibility:visible!important;pointer-events:a
 
 <style id="mex-guide-overhaul">
 /* Serial guide overhaul: only caption + small side end; no top/voice/sound controls */
-.mex-guide .mg-top,.mex-guide .mg-mute,.mex-guide .mg-play,.mex-guide .mg-sb-head,.mex-guide .mg-sb-pills,.mex-guide .mg-ctrl{display:none!important}
+.mex-guide .mg-top,.mex-guide .mg-play,.mex-guide .mg-sb-head,.mex-guide .mg-sb-pills,.mex-guide .mg-ctrl{display:none!important}
 .mex-guide .mg-panel{width:min(430px,calc(100vw - 118px))!important;margin:0 auto 0 8px!important;padding:7px 12px 8px!important;border-radius:16px!important}
 .mex-guide .mg-cap{font-size:16px!important;line-height:1.35!important;min-height:22px}
 .mex-guide .mg-prog{margin-top:5px!important}
