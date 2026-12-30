@@ -4190,7 +4190,7 @@ function magicFresh(){
 }
 function magicTour(){return magic&&magic.tid?tourById(magic.tid):null}
 /* Format rule: Champion Rush = 6 match (B/P/K/N/S/R, CR 60), Scrim = 3 match */
-function magicTotal(){return magic?Math.min(12,Math.max(1,Number(magic.total)||(magic.format==="cr"?6:3))):3}
+function magicTotal(){return magic?Math.min(999,Math.max(1,Number(magic.total)||(magic.format==="cr"?6:3))):3}
 function magicFormatName(){return magic&&magic.format==="cr"?"Champion Rush":"Scrim"}
 function magicRotation(){return magic&&magic.format==="cr"
   ?["Bermuda","Purgatory","Kalahari","NeXTerra","Solara","Alpine"]
@@ -4418,10 +4418,10 @@ function magicStepHTML(){
       +'</div>':"")
     +'</div></div></div>'
     +(m.format==="cr"?'<div class="f"><label class="lbl">👑 চ্যাম্পিয়ন আনলক স্কোর</label>'+crControlHTML("mg-cr",m.cr)+'</div>':"")
-    +'<div class="grid two"><div class="f"><label class="lbl">ম্যাচ নম্বর ('+magicProgress()+')</label><input class="inp" id="mg-match" type="number" min="1" max="'+magicTotal()+'" value="'+m.match+'"></div>'
+    +'<div class="grid two"><div class="f"><label class="lbl">ম্যাচ নম্বর ('+magicProgress()+')</label><input class="inp" id="mg-match" type="number" min="1" value="'+m.match+'"></div>'
     +'<div class="f"><label class="lbl">ম্যাপ</label><select class="inp" id="mg-map">'
     +MAPS.map(x=>'<option'+(x===m.map?" selected":"")+">"+x+"</option>").join("")+"</select></div></div>"
-    +'<div class="f"><label class="lbl">মোট ম্যাচ — যোগ / সরান</label><div class="mg-match-ctl"><button type="button" class="iconbtn" data-act="magic-total-step" data-delta="-1" aria-label="ম্যাচ কমান">−</button><input class="inp" id="mg-total" type="number" min="1" max="12" value="'+magicTotal()+'"><button type="button" class="iconbtn" data-act="magic-total-step" data-delta="1" aria-label="ম্যাচ যোগ করুন">＋</button></div>'
+    +'<div class="f"><label class="lbl">মোট ম্যাচ — যোগ / সরান (যত খুশি)</label><div class="mg-match-ctl"><button type="button" class="iconbtn" data-act="magic-total-step" data-delta="-1" aria-label="ম্যাচ কমান">−</button><input class="inp" id="mg-total" type="number" min="1" max="999" value="'+magicTotal()+'"><button type="button" class="iconbtn" data-act="magic-total-step" data-delta="1" aria-label="ম্যাচ যোগ করুন">＋</button></div>'
     +(t&&t.matches.length?'<div class="mg-match-chips">'+t.matches.slice().sort((a,b)=>a.number-b.number).map(x=>'<button type="button" data-act="magic-remove-match" data-match="'+x.number+'" title="এই ম্যাচ মুছুন">ম্যাচ '+x.number+' · '+esc(x.map||"")+' ✕</button>').join("")+'</div><p class="meta">ম্যাচ মুছতে চিপের ✕-এ একবার চাপ দিন স্যার — সাথে সাথে মুছে যাবে।</p>':"")
     +'</div>'
     +'<button class="btn primary" data-act="magic-setup-next">পরের ধাপ →</button>'+magicProblemHTML()+'</div>';
@@ -4576,8 +4576,8 @@ function magicSyncSetup(){
   const g=id=>document.getElementById(id);
   if(g("mg-tour"))magic.tid=g("mg-tour").value;
   if(g("mg-name")&&!g("mg-name").disabled)magic.name=g("mg-name").value.trim();
-  if(g("mg-total"))magic.total=Math.min(12,Math.max(1,Number(g("mg-total").value)||magicTotal()));
-  if(g("mg-match"))magic.match=Math.min(magicTotal(),Math.max(1,Number(g("mg-match").value)||1));
+  if(g("mg-total"))magic.total=Math.min(999,Math.max(1,Number(g("mg-total").value)||magicTotal()));
+  if(g("mg-match")){magic.match=Math.min(999,Math.max(1,Number(g("mg-match").value)||1));if(magic.match>magicTotal())magic.total=magic.match;}
   if(g("mg-map"))magic.map=g("mg-map").value;
   if(g("mg-map2"))magic.map=g("mg-map2").value;
   if(g("mg-cr"))magic.cr=crScore(g("mg-cr").value);
@@ -4801,10 +4801,11 @@ function magicConfirm(goTo){
       :" এখন পরের ম্যাচ "+magic.match+"/"+magicTotal()+"-এর স্ক্রিনশট ১ দিন স্যার 📸 পয়েন্ট টেবিল দেখতে ৪ নম্বর ধাপে চাপ দিন বস।"));
 }
 function magicNextMatch(){
-  const t=magicTour();
+  const t=magicTour();magic.finished=false;
   magic.shotsByMatch=magic.shotsByMatch||{};
   magic.shotsByMatch[magic.match]={shots:magic.shots,rows:magic.rows,absent:magic.absent};
   magic.match=(t&&t.matches.length?Math.max(...t.matches.map(m=>m.number)):magic.match)+1;
+  if(magic.match>magicTotal()){magic.total=magic.match;if(t){t.matchCount=magic.total;saveDB()}}
   const cached=magic.shotsByMatch[magic.match];
   magic.shots=cached?cached.shots:[null,null];magic.rows=cached?cached.rows:null;magic.absent=cached?cached.absent:[];
   magicAskShot();
@@ -5289,7 +5290,7 @@ function fixerUpHTML(){
                        :'<span class="meta fxup-mapname">'+esc(fixerMatchName(m))+"</span>")
     +'</div><div class="fxup-shots">'+shot(mi,0)+shot(mi,1)+"</div></div>").join("")
   +'<div class="row fxup-actions" style="gap:8px">'
-  +(up.matches.length<12?'<button type="button" class="btn ghost small" data-act="fixer-add-match">➕ আরেকটা ম্যাচ</button>':"")
+  +'<button type="button" class="btn ghost small" data-act="fixer-add-match">➕ আরেকটা ম্যাচ</button>'
   +'<button type="button" class="btn primary fxup-submit" data-act="fixer-auto-submit"'+(up.busy?" disabled":"")+">"
   +(up.busy?"⏳ তৈরি হচ্ছে স্যার...":"✨ অটো পয়েন্ট টেবিল বানান")+"</button></div>"
   +(up.status?'<p class="fxup-status" id="fxup-status">'+esc(up.status)+"</p>":'<p class="fxup-status" id="fxup-status"></p>')
@@ -5968,18 +5969,18 @@ case "google-login":case "google-info":googleLogin();break;
     case "reset-tour":{const t=tourById(id);if(!t)break;confirmBox("সব রিসেট করবেন?","\""+t.name+"\"-এর সব টিম, ম্যাচ, পয়েন্ট ও লোগো মুছে যাবে স্যার। টুর্নামেন্টের নামটা থাকবে, বাকি সব নতুনের মতো হবে। ফেরত আনা যাবে না।",()=>{
       t.teams=[];t.matches=[];t.logo=null;t.event="";t.week="";t.day="";t.format="normal";t.matchCount=3;t.mapRotation="B/P/K";t.rules=JSON.parse(JSON.stringify(DEFAULT_RULES));t.settings={sort:"total",autoSort:true,autoFit:true};saveDB();closeModal();render();toast("টুর্নামেন্ট রিসেট হয়েছে স্যার ↺")});break}
     case "magic-tour-toggle":{if(!magic)break;magicSyncSetup();magic.tourListOpen=!magic.tourListOpen;renderMagic();break}
-    case "magic-tour-pick":{if(!magic)break;magicSyncSetup();magic.tid=id||"";magic.tourListOpen=false;const t=magicTour();if(t){magic.format=t.format||"normal";magic.cr=crScore(t.rules&&t.rules.cr);magic.total=Math.min(12,Math.max(1,Number(t.matchCount)||(t.format==="cr"?6:3)));magic.match=Math.min(magicTotal(),t.matches.length?Math.max(...t.matches.map(m=>m.number))+1:1)}renderMagic();break}
+    case "magic-tour-pick":{if(!magic)break;magicSyncSetup();magic.tid=id||"";magic.tourListOpen=false;const t=magicTour();if(t){magic.format=t.format||"normal";magic.cr=crScore(t.rules&&t.rules.cr);magic.total=Math.min(999,Math.max(1,Number(t.matchCount)||(t.format==="cr"?6:3)));magic.match=t.matches.length?Math.max(...t.matches.map(m=>m.number))+1:1;if(magic.match>magicTotal())magic.total=magic.match}renderMagic();break}
     case "magic-tour-delete":{if(!magic)break;magicSyncSetup();const t=tourById(id);if(!t)break;
       db.tournaments=db.tournaments.filter(x=>x.id!==id);
       if(magic.tid===id){magic.tid="";magic.name="";magic.match=1;magic.map=magicMapFor(1);magic.shots=[null,null];magic.rows=null}
       ["currentTid","calcTid","tableTid","genTid"].forEach(k=>{if(ui[k]===id)ui[k]=null});
       if(ui.expanded===id)ui.expanded=null;
       saveDB();render();magic.tourListOpen=true;renderMagic();toast("টুর্নামেন্ট মুছে গেছে স্যার 🗑️");break}
-    case "magic-total-step":{if(!magic)break;magicSyncSetup();magic.total=Math.min(12,Math.max(1,magicTotal()+Number(el.dataset.delta||0)));if(magic.match>magicTotal())magic.match=magicTotal();renderMagic();break}
+    case "magic-total-step":{if(!magic)break;magicSyncSetup();magic.total=Math.min(999,Math.max(1,magicTotal()+Number(el.dataset.delta||0)));if(magic.match>magicTotal())magic.match=magicTotal();renderMagic();break}
     case "magic-remove-match":{const t=magicTour();if(!t)break;magicSyncSetup();const num=Number(el.dataset.match);const before=(t.matches||[]).length;
       t.matches=(t.matches||[]).filter(x=>x.number!==num).sort((a,b)=>a.number-b.number);t.matches.forEach((x,i)=>{x.number=i+1});
-      if(t.matches.length<before){magic.total=Math.max(1,Math.min(12,Math.max(t.matches.length,magicTotal()-1)));t.matchCount=magic.total}
-      magic.match=Math.min(magicTotal(),t.matches.length+1);magic.map=magicMapFor(magic.match);magic.shots=[null,null];magic.rows=null;
+      if(t.matches.length<before){magic.total=Math.max(1,Math.min(999,Math.max(t.matches.length,magicTotal()-1)));t.matchCount=magic.total}
+      magic.match=t.matches.length+1;if(magic.match>magicTotal())magic.total=magic.match;magic.map=magicMapFor(magic.match);magic.shots=[null,null];magic.rows=null;
       saveDB();render();renderMagic();toast("ম্যাচ "+num+" মুছে গেছে স্যার 🗑️ এখন "+t.matches.length+" ম্যাচ");break}
     case "delete-tour":{const t=tourById(id);confirmBox("টুর্নামেন্ট মুছে ফেলবেন?","\""+t.name+"\" আর তার সব টিম/ম্যাচের তথ্য মুছে যাবে স্যার। ফেরত আনা যাবে না।",()=>{
       db.tournaments=db.tournaments.filter(x=>x.id!==id);saveDB();closeModal();render();toast("টুর্নামেন্ট মুছে ফেলা হয়েছে")});break}
@@ -6129,7 +6130,7 @@ case "google-login":case "google-info":googleLogin();break;
     case "fixer-go":fixerGo(el.dataset.go);break;
     case "fixer-mic":fixerMic();break;
     case "fixer-mode":{fixerSyncUp();fixerUpEnsure().open=el.dataset.mode==="upload";fixerRerender();break}
-    case "fixer-add-match":{const up=fixerSyncUp();if(up.matches.length<12){const names=["Bermuda","Purgatory","Kalahari","NeXTerra","Solara","Alpine"];up.matches.push({name:names[up.matches.length%names.length],custom:"",shots:[null,null]});fixerRerender()}break}
+    case "fixer-add-match":{const up=fixerSyncUp();if(up.matches.length<999){const names=["Bermuda","Purgatory","Kalahari","NeXTerra","Solara","Alpine"];up.matches.push({name:names[up.matches.length%names.length],custom:"",shots:[null,null]});fixerRerender()}break}
     case "fixer-remove-match":{const up=fixerSyncUp();if(up.matches.length>1)up.matches.splice(Number(el.dataset.m),1);fixerRerender();break}
     case "fixer-shot-remove":{const up=fixerSyncUp();const m=up.matches[Number(el.dataset.m)];if(m)m.shots[Number(el.dataset.s)]=null;fixerRerender();break}
     case "fixer-auto-submit":fixerAutoSubmit();break;
@@ -6182,7 +6183,7 @@ document.addEventListener("change",async e=>{
     if(idx===0){magic.step="shot2";renderMagic();magicSay("স্ক্রিনশট ১ পেয়েছি স্যার ✓ ২য়টি দিলে অটো স্ক্যান, বা ১টাতেই স্ক্যান করুন বস 📸")}
     else{magicRunScan()}
   }
-  else if(el.id==="mg-tour"&&magic){magic.tid=el.value;const t=magicTour();if(t){magic.format=t.format||"normal";magic.cr=crScore(t.rules&&t.rules.cr);magic.total=Math.min(12,Math.max(1,Number(t.matchCount)||(t.format==="cr"?6:3)));magic.match=Math.min(magicTotal(),t.matches.length?Math.max(...t.matches.map(m=>m.number))+1:1)}renderMagic()}
+  else if(el.id==="mg-tour"&&magic){magic.tid=el.value;const t=magicTour();if(t){magic.format=t.format||"normal";magic.cr=crScore(t.rules&&t.rules.cr);magic.total=Math.min(999,Math.max(1,Number(t.matchCount)||(t.format==="cr"?6:3)));magic.match=t.matches.length?Math.max(...t.matches.map(m=>m.number))+1:1;if(magic.match>magicTotal())magic.total=magic.match}renderMagic()}
   else if(el.id==="mg-map2"&&magic){magic.map=el.value}
   else if(el.classList.contains("mg-team")&&magic){magic.aptManual=true;const row=(magic.rows||[]).find(r=>r.rank===Number(el.dataset.rank));if(row){
     if(el.value)(magic.rows||[]).forEach(r=>{if(r!==row&&r.teamId===el.value){r.teamId=null;r.unmatched=true;r.suggestedName=playerTeamName(r.players);toast("একই টিম দুইবার বসানো আটকানো হয়েছে স্যার — #"+r.rank+" এখন মেলেনি")}});
