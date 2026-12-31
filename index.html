@@ -1687,6 +1687,48 @@ body:has(.auth) .fab,body:has(.auth) .support-fab,body:has(.auth) .fixer-fab{dis
 <div id="modal-root"></div>
 <div id="magic-root"></div>
 <div id="toast-root"></div>
+<script id="mex-hdr-grade">
+/* HDR premium grade (Sir 2026-12-31): baked into every banner/poster canvas
+   so preview AND downloaded PNG carry the same vivid cinematic look.
+   Full-canvas saturation/contrast pass + controlled highlight bloom +
+   deep-black vignette + soft colour-pop. No layout/text/feature change. */
+window.MEX_HDR_PHOTO="saturate(1.30) contrast(1.15) brightness(1.04)";
+window.MEX_HDR_GRADE=function(ctx,w,h,tint){
+  try{
+    var c=window.MEX_HDR_GRADE._c||(window.MEX_HDR_GRADE._c=document.createElement("canvas"));
+    if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+    var x=c.getContext("2d");
+    x.clearRect(0,0,w,h);x.drawImage(ctx.canvas,0,0);
+    ctx.save();
+    ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
+    if("filter" in ctx)ctx.filter="saturate(1.38) contrast(1.13) brightness(1.03)";
+    ctx.clearRect(0,0,w,h);ctx.drawImage(c,0,0);
+    if("filter" in ctx)ctx.filter="none";
+    /* controlled highlight bloom from top-centre */
+    ctx.globalCompositeOperation="screen";
+    var bloom=ctx.createRadialGradient(w/2,h*0.16,10,w/2,h*0.16,Math.max(w,h)*0.72);
+    bloom.addColorStop(0,"rgba(255,255,255,0.20)");
+    bloom.addColorStop(0.45,"rgba(255,255,255,0.06)");
+    bloom.addColorStop(1,"rgba(255,255,255,0)");
+    ctx.fillStyle=bloom;ctx.fillRect(0,0,w,h);
+    /* colour pop in the banner's own tint (manual colours respected) */
+    if(tint){
+      ctx.globalCompositeOperation="soft-light";
+      var pop=ctx.createLinearGradient(0,0,w,h);
+      pop.addColorStop(0,tint);pop.addColorStop(0.55,"rgba(128,128,128,0)");pop.addColorStop(1,tint);
+      ctx.globalAlpha=0.55;ctx.fillStyle=pop;ctx.fillRect(0,0,w,h);ctx.globalAlpha=1;
+    }
+    /* deep-black cinematic vignette, edges only */
+    ctx.globalCompositeOperation="multiply";
+    var vig=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*0.42,w/2,h/2,Math.max(w,h)*0.78);
+    vig.addColorStop(0,"rgb(255,255,255)");
+    vig.addColorStop(0.72,"rgb(238,238,244)");
+    vig.addColorStop(1,"rgb(168,168,182)");
+    ctx.fillStyle=vig;ctx.fillRect(0,0,w,h);
+    ctx.restore();
+  }catch(e){}
+};
+</script>
 <style id="mex-original-style">
 /* Original Style PT theme controls (Sir 2026-12-31) */
 .banner-tour-row{display:flex;align-items:center;gap:8px;margin:10px 0 2px;background:#fff;border:1.5px solid #dceccb;border-radius:14px;padding:7px 10px;box-shadow:0 6px 18px rgba(40,90,30,.08)}
@@ -2004,6 +2046,7 @@ function drawOriginalPoster(ctx,o){
     var x=slot.x+(slot.w-w)/2+crop.x;
     var y=slot.y+(slot.h-h)+crop.y;
     ctx.shadowColor=C.red;ctx.shadowBlur=10;
+    if("filter" in ctx)ctx.filter=window.MEX_HDR_PHOTO;
     ctx.drawImage(im,x,y,w,h);
     ctx.restore();
   }
@@ -2074,6 +2117,7 @@ function drawOriginalPoster(ctx,o){
     ctx.font="bold 10px Arial";
     ctx.fillText("MEX TANIM ESPORTS",x+27,1180);
   });
+  if(window.MEX_HDR_GRADE)window.MEX_HDR_GRADE(ctx,1200,1200,C.red);
 }
 osPreload();
 </script>
@@ -2369,6 +2413,7 @@ function cbDraw(){
     if(im&&im.width){
       var scale=Math.max(s.w/im.width,s.h/im.height)*tr.zoom;
       var w=im.width*scale,h=im.height*scale;
+      if("filter" in ctx)ctx.filter=window.MEX_HDR_PHOTO;
       ctx.drawImage(im,s.x+(s.w-w)/2+tr.dx,s.y+(s.h-h)/2+tr.dy,w,h);
     }else{
       var pg=ctx.createLinearGradient(s.x,s.y,s.x+s.w,s.y+s.h);
@@ -2455,6 +2500,7 @@ function cbDraw(){
   ctx.fillStyle=c.primary;ctx.beginPath();
   ctx.moveTo(0,1182);ctx.quadraticCurveTo(500,1120,820,1196);
   ctx.lineTo(1200,1128);ctx.lineTo(1200,1200);ctx.lineTo(0,1200);ctx.closePath();ctx.fill();
+  if(window.MEX_HDR_GRADE)window.MEX_HDR_GRADE(ctx,1200,1200,c.primary);
 }
 function cbBindCanvas(){
   var canvas=document.getElementById("cb-canvas");if(!canvas)return;
@@ -5263,6 +5309,7 @@ function drawPTPoster(ctx,W,H,o,th,teamImgs){
       if(ci===1&&teamImgs&&teamImgs[ri]){
         const img=teamImgs[ri],ls=Math.min(42,rh-16);
         ctx.save();rr(ctx,px+13,y+(rh-7-ls)/2,ls,ls,9);ctx.clip();
+        if("filter" in ctx)ctx.filter=window.MEX_HDR_PHOTO;
         ctx.drawImage(img,px+13,y+(rh-7-ls)/2,ls,ls);ctx.restore();
         tx=px+13+ls+11;maxW=colW[ci]-ls-36;
       }
@@ -5282,6 +5329,7 @@ function drawPTPoster(ctx,W,H,o,th,teamImgs){
   });
   ctx.textAlign="center";ctx.fillStyle=th.titleCol;ctx.globalAlpha=.95;ctx.font="700 24px 'Arial Narrow',Arial";
   ctx.fillText((typeof SITE_CFG!=="undefined"?SITE_CFG.posterFooter:"Developed By Mex Tanim Esports"),W/2,H-26);ctx.globalAlpha=1;
+  if(window.MEX_HDR_GRADE)window.MEX_HDR_GRADE(ctx,W,H,th.a);
 }
 function drawPoster(canvas,o){
   const baseTh=THEMES[Math.min(Math.max(0,o.theme||0),THEMES.length-1)];
@@ -5345,6 +5393,7 @@ function drawPoster(canvas,o){
     if(th.pt&&o.pt){drawPTPoster(ctx,W,H,o,th,teamImgs);return}
     if(bgImg){const s=Math.max(W/bgImg.width,H/bgImg.height);ctx.globalAlpha=0.5;ctx.drawImage(bgImg,(W-bgImg.width*s)/2,(H-bgImg.height*s)/2,bgImg.width*s,bgImg.height*s);ctx.globalAlpha=1;ctx.fillStyle="#0a0a0b88";ctx.fillRect(0,0,W,H)}
     finish();
+    if(window.MEX_HDR_GRADE)window.MEX_HDR_GRADE(ctx,W,H,th.a);
   });
 }
 function canvasPNG(canvas,name){return new Promise(res=>canvas.toBlob(b=>{if(b)downloadBlob(b,name);res(b)},"image/png"))}
@@ -9543,6 +9592,61 @@ canvas.poster{transform:translateZ(0)}
 .mg-cursor{will-change:transform!important}
 @media(max-width:520px){
  .card,.cat-row,.magic-step,.tour-row{box-shadow:0 4px 14px rgba(18,61,34,.07)!important}
+}
+</style>
+<style id="mex-hdr-premium">
+/* ===== HDR premium vibe (Sir 2026-12-31): richer colour depth, premium
+   glow/glass/gradient polish. Visual only — layout/text/features same.
+   Gradients + shadows only, no heavy blur stacks, no per-frame JS. ===== */
+:root{--txt:#07231c;--mut:#3d5c50;--line:#a9d69c;--acc:#57b52b;--acc2:#1e6b3a;--gold:#14532d}
+body{background:
+ radial-gradient(110% 55% at 85% -5%,rgba(87,181,43,.34),rgba(87,181,43,0) 55%),
+ radial-gradient(90% 50% at -10% 18%,rgba(20,184,166,.22),rgba(20,184,166,0) 55%),
+ radial-gradient(80% 45% at 50% 108%,rgba(34,197,94,.20),rgba(34,197,94,0) 60%),
+ linear-gradient(180deg,#ffffff 0%,#eef9e6 42%,#dcf2cf 100%)!important;color:var(--txt)}
+.card,.cb-card,.wallet-card,.magic-step,.modal,.cb-studio .cb-card{
+ background:linear-gradient(165deg,#ffffff 0%,#f4fbee 55%,#e2f4d2 100%)!important;
+ border:1px solid rgba(87,181,43,.38)!important;
+ box-shadow:inset 0 1px 0 #ffffff,0 14px 34px rgba(5,51,32,.16),0 3px 10px rgba(87,181,43,.14)!important}
+.btn.primary,.auth-primary,.cb-dl,.auto-pt,.create-cta{
+ background:linear-gradient(140deg,#8ee34a 0%,#57b52b 38%,#1e7a3c 78%,#0b3d24 100%)!important;
+ color:#ffffff!important;border:1px solid rgba(11,61,36,.35)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 12px 28px rgba(30,122,60,.42),0 2px 8px rgba(11,61,36,.28)!important;
+ text-shadow:0 1px 2px rgba(5,31,32,.35)}
+.btn.ghost,.chip,.cat-row,.tour-row,.sup-tool,.fixer-cat-item{
+ background:linear-gradient(150deg,#ffffff 0%,#eef9e2 60%,#d9f0c6 100%)!important;
+ border:1px solid rgba(87,181,43,.34)!important;
+ box-shadow:inset 0 1px 0 #ffffff,0 8px 20px rgba(5,51,32,.13)!important}
+.cat-num,.tour-num,.auto-ic{background:linear-gradient(145deg,#2f9e44,#0b3d24)!important;color:#eaffdf!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 18px rgba(11,61,36,.38)!important}
+.mex-sidebar{background:linear-gradient(175deg,#ffffff 0%,#eaf7dd 55%,#cdeebd 100%)!important;
+ border-right:1px solid rgba(87,181,43,.4)!important;box-shadow:18px 0 44px rgba(5,51,32,.24)!important}
+.mex-burger{background:linear-gradient(145deg,#ffffff,#cdeebd)!important;border:1px solid rgba(87,181,43,.45)!important;
+ box-shadow:inset 0 1px 0 #fff,0 8px 18px rgba(11,61,36,.22)!important}
+header,.topbar,.cb-head{background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(238,249,226,.94))!important;
+ border-bottom:1px solid rgba(87,181,43,.32)!important;box-shadow:0 8px 24px rgba(5,51,32,.10)!important}
+input,select,textarea,.inp{background:linear-gradient(180deg,#ffffff,#f2fae9)!important;
+ border:1.5px solid rgba(87,181,43,.42)!important;box-shadow:inset 0 2px 6px rgba(5,51,32,.07)!important;color:var(--txt)!important}
+input:focus,select:focus,textarea:focus,.inp:focus{border-color:#57b52b!important;
+ box-shadow:0 0 0 3px rgba(87,181,43,.28),0 8px 20px rgba(30,122,60,.18)!important;outline:none!important}
+th{background:linear-gradient(150deg,#14532d,#0b3d24)!important;color:#eaffdf!important}
+.cb-slide-wrap{box-shadow:0 20px 46px rgba(80,4,10,.42),0 4px 14px rgba(200,20,30,.30)!important;border:1px solid rgba(255,80,90,.35)}
+.cb-slide img{filter:saturate(1.24) contrast(1.10) brightness(1.03)}
+.cb-slide-cap{background:linear-gradient(120deg,rgba(20,2,6,.86),rgba(120,6,16,.82))!important;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.cb-canvas-wrap{background:linear-gradient(160deg,#2a060d,#120509 60%,#050509)!important;
+ box-shadow:0 20px 46px rgba(80,4,10,.45),inset 0 1px 0 rgba(255,255,255,.14)!important}
+.poster-stage canvas,canvas.poster{box-shadow:0 18px 42px rgba(5,31,32,.30),0 3px 12px rgba(0,0,0,.18)!important;border:1px solid rgba(87,181,43,.35)!important}
+.sw{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 14px rgba(5,31,32,.22)!important}
+.sw.on{box-shadow:0 0 0 3px rgba(87,181,43,.55),0 10px 22px rgba(30,122,60,.4)!important}
+.welcome-compact,.banner{background:linear-gradient(150deg,#ffffff 0%,#e9f8da 55%,#cdeebd 130%)!important;
+ border:1px solid rgba(87,181,43,.4)!important;box-shadow:inset 0 1px 0 #fff,0 14px 32px rgba(5,51,32,.16)!important}
+h2.page,.cb-head h3{color:#0b3d24!important;text-shadow:0 1px 0 #ffffff}
+.lbl{color:#14532d!important}
+.meta,.mut{color:var(--mut)!important}
+.open-skip{box-shadow:0 10px 26px rgba(5,51,32,.22)!important}
+@media(max-width:520px){
+ .card,.cat-row,.magic-step,.tour-row{box-shadow:inset 0 1px 0 #fff,0 8px 20px rgba(5,51,32,.13)!important}
+ .btn.primary,.auto-pt{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 24px rgba(30,122,60,.40)!important}
 }
 </style>
 </body>
