@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#520380">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MEX PT Studio">
+<meta name="application-name" content="MEX PT Studio">
 <style id="mex-boot-isolation">html{background:#fff}html.mex-boot{overflow:hidden}html.mex-boot body>*:not(.open-overlay){visibility:hidden!important;pointer-events:none!important}html.mex-boot .open-overlay{visibility:visible!important}</style>
 <script>(function(){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;document.documentElement.classList.add('mex-boot');setTimeout(function(){document.documentElement.classList.remove('mex-boot')},7000);}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11642,5 +11649,13 @@ window.__mxbTest={plans:plans,pricingHTML:pricingHTML,infoHTML:infoHTML,download
 })();
 </script>
 
+<script>/* mex-pwa: installable Pocket Studio (manifest + service worker) */
+(function(){try{
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+  }
+  window.addEventListener('appinstalled',function(){try{deferredInstall=null;}catch(e){} if(typeof toast==='function')toast('অ্যাপ ইনস্টল হয়ে গেছে স্যার 🎉');});
+}catch(e){}})();
+</script>
 </body>
 </html>

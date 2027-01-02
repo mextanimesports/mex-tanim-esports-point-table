@@ -1,0 +1,20 @@
+{
+  "name": "Mex Tanim Esports Pocket Studio",
+  "short_name": "MEX PT Studio",
+  "description": "MEX Tanim Esports পয়েন্ট টেবিল — Free Fire টুর্নামেন্টের Auto PT, স্ট্যান্ডিং, পোস্টার ও OBS ওভারলে।",
+  "lang": "bn",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#520380",
+  "background_color": "#11010C",
+  "categories": ["sports", "utilities"],
+  "icons": [
+    { "src": "icon-192.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-512.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-maskable-512.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
