@@ -11013,5 +11013,634 @@ h2.page,.cb-head h3{color:#0b3d24!important;text-shadow:0 1px 0 #ffffff}
  .btn.primary,.auto-pt{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 24px rgba(30,122,60,.40)!important}
 }
 </style>
+<style id="mex-missing-studio">
+/* ===== Missing Studio features into MAIN Auto PT (Sir 2027-01-02) ===== */
+:root{--mxb-bg:#11010C;--mxb-s1:#1A0129;--mxb-s2:#220135;--mxb-s3:#3A025B;--mxb-p:#520380;--mxb-p2:#A855F7;--mxb-p3:#E879F9}
+#mxb-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:30001;background:linear-gradient(90deg,#520380,#A855F7,#E879F9);pointer-events:none}
+.mxb-hero{background:radial-gradient(ellipse at top,rgba(82,3,128,.42),transparent 60%),linear-gradient(160deg,#220135,#11010C);color:#fff;border:1.5px solid rgba(168,85,247,.45);border-radius:22px;padding:20px 16px;margin:14px 0;box-shadow:0 18px 42px rgba(82,3,128,.35)}
+.mxb-hero h2{margin:6px 0;font-size:24px;line-height:1.2;color:#fff!important}.mxb-hero p{margin:0;color:#e9d5ff;font-size:13.5px;line-height:1.6}
+.mxb-badge{display:inline-block;background:linear-gradient(90deg,#520380,#A855F7);color:#fff;font-size:11px;font-weight:800;padding:5px 10px;border-radius:99px}
+.mxb-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.mxb-card{background:linear-gradient(180deg,#fff,#faf5ff);border:1.5px solid rgba(168,85,247,.35);border-radius:18px;padding:14px;box-shadow:0 10px 26px rgba(82,3,128,.12)}
+.mxb-card b{display:block;font-size:14px;margin-bottom:4px}.mxb-card small{color:#5b4a6b;line-height:1.55;display:block}
+.mxb-price{font-size:26px;font-weight:900;color:#520380}.mxb-plan{position:relative}
+.mxb-plan.hot{border-color:#A855F7;box-shadow:0 14px 34px rgba(168,85,247,.30)}
+.mxb-tag{position:absolute;top:-10px;right:12px;background:linear-gradient(90deg,#A855F7,#E879F9);color:#fff;font-size:10.5px;font-weight:900;padding:4px 9px;border-radius:99px}
+.mxb-faq{border:1.5px solid rgba(168,85,247,.3);border-radius:16px;margin:9px 0;background:#fff;overflow:hidden}
+.mxb-faq button{width:100%;text-align:left;background:none;border:0;padding:13px 14px;font:inherit;font-weight:800;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.mxb-faq .a{display:none;padding:0 14px 13px;color:#4c3a5e;font-size:13.5px;line-height:1.65}
+.mxb-faq.open .a{display:block}
+.mxb-tpl{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.mxb-tpl button{border:1.5px solid rgba(168,85,247,.4);background:linear-gradient(160deg,#220135,#3A025B);color:#fff;border-radius:16px;padding:13px 10px;font:inherit;font-weight:800;cursor:pointer;text-align:left}
+.mxb-tpl button small{display:block;font-weight:600;color:#e9d5ff;margin-top:3px;font-size:11.5px}
+.mxb-studio{position:fixed;inset:0;z-index:9600;background:rgba(17,1,12,.72);overflow:auto;padding:12px}
+.mxb-sheet{max-width:560px;margin:0 auto;background:#fff;border-radius:22px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.mxb-sheet canvas{width:100%;height:auto;border-radius:14px;background:repeating-conic-gradient(#e5e7eb 0 25%,#fff 0 50%) 0 0/22px 22px}
+.mxb-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.mxb-row .btn{flex:1}
+#mxb-ai{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:69;display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+#mxb-ai .bubble{background:#fff;border:1.5px solid rgba(168,85,247,.5);border-radius:16px 16px 16px 4px;padding:8px 11px;font-size:12px;font-weight:700;box-shadow:0 10px 26px rgba(82,3,128,.25);max-width:210px}
+#mxb-ai .fab{border:0;cursor:pointer;font:inherit;font-weight:900;color:#fff;background:linear-gradient(135deg,#520380,#A855F7,#E879F9);border-radius:99px;padding:11px 15px;box-shadow:0 14px 32px rgba(168,85,247,.45)}
+#mxb-drawer{position:fixed;right:12px;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9650;max-width:520px;margin-left:auto;background:#fff;border-radius:22px;box-shadow:0 26px 64px rgba(0,0,0,.4);overflow:hidden;display:none}
+#mxb-drawer.open{display:block}
+.mxb-dhead{background:linear-gradient(120deg,#220135,#520380);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.mxb-dbody{padding:13px 14px;max-height:52vh;overflow:auto}
+.mxb-chip{border:1.5px solid rgba(168,85,247,.45);background:#faf5ff;border-radius:99px;padding:7px 11px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;margin:0 6px 8px 0}
+.mxb-msg{background:#faf5ff;border:1px solid rgba(168,85,247,.25);border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.65;margin:9px 0;white-space:pre-line}
+.mxb-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mxb-links a{flex:1;text-align:center;text-decoration:none;font-weight:900;font-size:12.5px;padding:10px 6px;border-radius:12px;background:#220135;color:#fff}
+@media(max-width:520px){.mxb-grid{grid-template-columns:1fr}.mxb-tpl{grid-template-columns:1fr 1fr}}
+</style>
+<script>
+/* ===== Missing Studio features into MAIN Auto PT (Sir 2027-01-02) =====
+   Audit: already present = creation system, auth/demo/1-free-PT, C-Panel,
+   wallet request->Accept, 8 banners + 8 PT themes + generators, OCR
+   multi-provider via Supabase secrets, support/fixer, opening/guide.
+   Added here only: pricing/bonus sync, Pocket Studio download, AI robot
+   widget, broadcast/OBS templates, Zero-Damage Cutout, Blast preset,
+   studio info/pricing/FAQ page, scroll progress. Sound toggle NOT added:
+   Sir's saved rule = sound always on, no toggle (conflict kept). */
+(function(){
+"use strict";
+var PAY="01611657757";
+/* ---- 2. Pricing / wallet defaults (owner-editable via C-Panel/JSON) ---- */
+try{
+  if(typeof CFG_DEFAULTS!=="undefined"){
+    CFG_DEFAULTS.payBkash=PAY;CFG_DEFAULTS.payNagad=PAY;CFG_DEFAULTS.payRocket=PAY;
+    if(CFG_DEFAULTS.subPrice==null)CFG_DEFAULTS.subPrice=199;
+    CFG_DEFAULTS.weeklyPrice=99;CFG_DEFAULTS.weeklyDays=7;
+    CFG_DEFAULTS.signupBonus=10;CFG_DEFAULTS.cashback=99.5;
+  }
+  if(typeof CFG_TYPES!=="undefined"){CFG_TYPES.weeklyPrice="n";CFG_TYPES.weeklyDays="n";CFG_TYPES.signupBonus="n";CFG_TYPES.cashback="n";}
+  if(typeof SITE_CFG!=="undefined"){
+    if(!SITE_CFG.payBkash)SITE_CFG.payBkash=PAY;
+    if(!SITE_CFG.payNagad)SITE_CFG.payNagad=PAY;
+    if(!SITE_CFG.payRocket)SITE_CFG.payRocket=PAY;
+    if(SITE_CFG.subPrice==null)SITE_CFG.subPrice=199;
+    if(SITE_CFG.weeklyPrice==null)SITE_CFG.weeklyPrice=99;
+    if(SITE_CFG.weeklyDays==null)SITE_CFG.weeklyDays=7;
+    if(SITE_CFG.signupBonus==null)SITE_CFG.signupBonus=10;
+    if(SITE_CFG.cashback==null)SITE_CFG.cashback=99.5;
+  }
+}catch(e){}
+function cfgN(k,d){try{var v=Number(SITE_CFG[k]);return isFinite(v)&&v>0?v:d}catch(e){return d}}
+function plans(){
+  return [
+    {id:"free",name:"ফ্রি প্ল্যান",price:0,days:0,per:"৳2.00/map",note:"Lifetime · ১টা PT ফ্রি"},
+    {id:"weekly",name:"সাপ্তাহিক",price:cfgN("weeklyPrice",99),days:cfgN("weeklyDays",7),per:"৳1.67/map",note:"৭ দিন সীমাহীন PT"},
+    {id:"monthly",name:"মাসিক",price:cfgN("subPrice",199),days:cfgN("subDays",30),per:"৳1.33/map",note:"৫০% CASHBACK +৳"+cfgN("cashback",99.5),hot:true}
+  ];
+}
+function pricingHTML(){
+  return '<div class="mxb-grid">'+plans().map(function(p){
+    return '<div class="mxb-card mxb-plan'+(p.hot?" hot":"")+'">'+(p.hot?'<span class="mxb-tag">50% CASHBACK</span>':"")
+      +'<b>'+p.name+'</b><div class="mxb-price">৳'+p.price+(p.days?' <small style="font-size:12px">/ '+p.days+' দিন</small>':' <small style="font-size:12px">/ forever</small>')+'</div>'
+      +'<small>'+p.per+' · '+p.note+'</small>'
+      +(p.price?'<button class="btn primary" data-mxb-plan="'+p.id+'" style="margin-top:10px;width:100%">এই প্ল্যান নিন</button>':"")
+      +'</div>'}).join("")+'</div>'
+    +'<p class="mut">💳 bKash / Nagad / Rocket: <b>'+esc((SITE_CFG.payBkash||PAY))+'</b> — টাকা পাঠিয়ে ওয়ালেটে TrxID দিন স্যার, মালিক Accept করলেই access চালু।</p>';
+}
+function bonusOnce(){
+  try{
+    var u=(typeof me==="function")?me():null;
+    if(!u||u.guest||u.signupBonusGiven)return;
+    if(typeof isOwner==="function"&&isOwner(u)){u.signupBonusGiven=true;return}
+    var created=Number(u.created)||0;
+    if(!created||Date.now()-created>7*24*3600*1000){u.signupBonusGiven=true;if(typeof saveDB==="function")saveDB();return}
+    var key="mexpt_bonus_"+(typeof acctKeyFor==="function"?acctKeyFor(u):u.id);
+    if(localStorage.getItem(key)){u.signupBonusGiven=true;return}
+    var amt=cfgN("signupBonus",10);
+    u.balance=(Number(u.balance)||0)+amt;u.signupBonusGiven=true;
+    localStorage.setItem(key,"1");
+    if(typeof saveDB==="function")saveDB();
+    if(typeof toast==="function")setTimeout(function(){toast("🎁 স্বাগতম বোনাস ৳"+amt+" ওয়ালেটে যোগ হয়েছে স্যার")},600);
+  }catch(e){}
+}
+/* ---- Blast preset ---- */
+try{
+  var _cfgMatches=cfgMatches;
+  cfgMatches=function(f){return f==="blast"?4:_cfgMatches(f)};
+  var _mfName=magicFormatName;
+  magicFormatName=function(){return (typeof magic!=="undefined"&&magic&&magic.format==="blast")?"Blast":_mfName()};
+  var _mfRot=magicRotation;
+  magicRotation=function(){return (typeof magic!=="undefined"&&magic&&magic.format==="blast")?["Bermuda","Purgatory","Kalahari","NeXTerra"]:_mfRot()};
+}catch(e){}
+function injectBlast(){
+  var btns=document.querySelectorAll('[data-act="magic-format"]');
+  if(!btns.length||document.querySelector('[data-mxb-blast]'))return;
+  var last=btns[btns.length-1],b=last.cloneNode(true);
+  b.setAttribute("data-mxb-blast","1");b.dataset.value="blast";
+  b.innerHTML="💥 Blast<small>৪ ম্যাচ · B/P/K/N</small>";
+  if(typeof magic!=="undefined"&&magic&&magic.format==="blast")b.classList.add("on");
+  last.parentNode.appendChild(b);
+}
+/* ---- Zero-Damage Cutout: exterior-only flood fill ---- */
+function cutoutCanvas(srcCanvas,tol){
+  tol=tol==null?42:tol;
+  var w=srcCanvas.width,h=srcCanvas.height;
+  var out=document.createElement("canvas");out.width=w;out.height=h;
+  var x=out.getContext("2d");x.drawImage(srcCanvas,0,0);
+  var img=x.getImageData(0,0,w,h),d=img.data;
+  function px(i){return [d[i],d[i+1],d[i+2],d[i+3]]}
+  var corners=[0,(w-1)*4,((h-1)*w)*4,((h-1)*w+w-1)*4].map(px);
+  function isBg(i){
+    if(d[i+3]<12)return true;
+    for(var c=0;c<corners.length;c++){
+      var dr=d[i]-corners[c][0],dg=d[i+1]-corners[c][1],db=d[i+2]-corners[c][2];
+      if(Math.sqrt(dr*dr+dg*dg+db*db)<=tol)return true;
+    }return false;
+  }
+  var seen=new Uint8Array(w*h),stack=[];
+  function push(cx,cy){if(cx<0||cy<0||cx>=w||cy>=h)return;var p=cy*w+cx;if(seen[p])return;seen[p]=1;if(isBg(p*4))stack.push(p)}
+  for(var i=0;i<w;i++){push(i,0);push(i,h-1)}
+  for(var j=0;j<h;j++){push(0,j);push(w-1,j)}
+  while(stack.length){
+    var p=stack.pop();d[p*4+3]=0;
+    var cx=p%w,cy=(p/w)|0;
+    push(cx+1,cy);push(cx-1,cy);push(cx,cy+1);push(cx,cy-1);
+  }
+  x.putImageData(img,0,0);return out;
+}
+function imgToCanvas(img,max){
+  max=max||1400;var s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+  var c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(img.naturalWidth*s));c.height=Math.max(1,Math.round(img.naturalHeight*s));
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c;
+}
+function loadImg(file,cb){
+  var url=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){cb(im);setTimeout(function(){URL.revokeObjectURL(url)},4000)};
+  im.onerror=function(){if(typeof toast==="function")toast("ছবি পড়া যায়নি স্যার")};
+  im.src=url;
+}
+function downloadCanvas(c,name){
+  c.toBlob(function(b){
+    if(!b)return;
+    if(typeof downloadBlob==="function")downloadBlob(b,name);
+    else{var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click()}
+  },"image/png");
+}
+/* ---- Broadcast / OBS templates ---- */
+var TPLS=[
+  {id:"obs-standings",label:"📺 OBS Overall Standings",sub:"Transparent overlay",obs:true},
+  {id:"obs-side",label:"📺 OBS Side Table",sub:"Transparent overlay",obs:true},
+  {id:"obs-teams",label:"📺 OBS Teams Playing",sub:"Transparent overlay",obs:true},
+  {id:"obs-mvp",label:"📺 OBS Overall MVP",sub:"Transparent overlay",obs:true},
+  {id:"obs-teamstats",label:"📺 OBS Team Stats",sub:"Transparent overlay",obs:true},
+  {id:"booyah",label:"🔥 Booyah Poster",sub:"1080×1350"},
+  {id:"thumbnail",label:"🎬 Live Thumbnail",sub:"1920×1080"},
+  {id:"champ-thumb",label:"👑 Champion Thumbnail",sub:"1920×1080"}
+];
+var bc={tpl:"booyah",tid:"",title:"",team:"",img:null,imgData:null,cut:true};
+function bcTour(){
+  var tours=(typeof myTournaments==="function")?myTournaments():[];
+  return tours.find(function(t){return t.id===bc.tid})||tours[0]||null;
+}
+function bcRows(t){
+  if(!t||typeof computeStandings!=="function")return [];
+  try{var r=computeStandings(t);return Array.isArray(r)?r:(r.rows||[])}catch(e){return []}
+}
+function bcDraw(transparent,scale){
+  scale=scale||1;
+  var tpl=TPLS.find(function(x){return x.id===bc.tpl})||TPLS[5];
+  var W=(tpl.obs||bc.tpl.indexOf("thumb")>=0)?1920:1080;
+  var H=tpl.obs||bc.tpl.indexOf("thumb")>=0?1080:1350;
+  var c=document.createElement("canvas");c.width=W*scale;c.height=H*scale;
+  var x=c.getContext("2d");x.scale(scale,scale);
+  var t=bcTour(),rows=bcRows(t);
+  var title=bc.title||(t?t.name:"MEX TANIM ESPORTS");
+  var top=rows[0],topName=bc.team||(top?(typeof dn==="function"?dn(top.team):top.team.name):"TEAM NAME");
+  if(!transparent){
+    var g=x.createRadialGradient(W/2,-100,80,W/2,H/2,W);
+    g.addColorStop(0,"#3A025B");g.addColorStop(.55,"#220135");g.addColorStop(1,"#11010C");
+    x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.fillStyle="rgba(232,121,249,.16)";
+    x.beginPath();x.arc(W*.88,H*.12,260,0,7);x.fill();
+    x.beginPath();x.arc(W*.06,H*.92,300,0,7);x.fill();
+  }
+  function txt(s,px,py,size,col,align,weight){
+    x.fillStyle=col||"#fff";x.textAlign=align||"center";x.textBaseline="middle";
+    x.font=(weight||900)+" "+size+"px Anton, Archivo, sans-serif";
+    x.shadowColor="rgba(0,0,0,.55)";x.shadowBlur=transparent?10:16;
+    x.fillText(String(s).toUpperCase(),px,py,W-90);x.shadowBlur=0;
+  }
+  function panel(px,py,pw,ph){
+    x.fillStyle=transparent?"rgba(26,1,41,.88)":"rgba(26,1,41,.72)";
+    x.strokeStyle="rgba(232,121,249,.65)";x.lineWidth=3;
+    x.beginPath();x.roundRect(px,py,pw,ph,26);x.fill();x.stroke();
+  }
+  function drawImg(px,py,pw,ph){
+    if(!bc.img)return;
+    var im=bc.cut?cutoutCanvas(imgToCanvas(bc.img,900)):imgToCanvas(bc.img,900);
+    var s=Math.min(pw/im.width,ph/im.height);
+    x.drawImage(im,px+(pw-im.width*s)/2,py+ph-im.height*s,im.width*s,im.height*s);
+  }
+  txt("MEX TANIM ESPORTS",W/2,64,44,"#E879F9");
+  if(bc.tpl==="obs-side"){
+    panel(60,150,620,820);txt(title,370,215,42);
+    rows.slice(0,12).forEach(function(r,i){
+      var y=290+i*56;
+      txt((i+1)+". "+(typeof dn==="function"?dn(r.team):r.team.name),105,y,31,"#fff","left",800);
+      txt(r.total,630,y,34,"#E879F9","right");
+    });
+    drawImg(1180,260,620,760);
+  }else if(bc.tpl==="obs-teams"){
+    txt(title,W/2,150,58);txt("TEAMS PLAYING",W/2,225,40,"#E879F9");
+    rows.slice(0,12).forEach(function(r,i){
+      var col=i%4,row=(i/4)|0,px=90+col*450,py=320+row*210;
+      panel(px,py,410,170);
+      txt(typeof dn==="function"?dn(r.team):r.team.name,px+205,py+70,36);
+      txt(r.total+" PTS · "+r.wins+" WIN",px+205,py+122,28,"#E879F9");
+    });
+  }else if(bc.tpl==="obs-mvp"||bc.tpl==="obs-teamstats"){
+    var frag=rows.slice().sort(function(a,b){return b.kills-a.kills})[0];
+    panel(90,170,760,740);
+    txt(bc.tpl==="obs-mvp"?"OVERALL MVP":"TEAM STATS",470,250,54,"#E879F9");
+    txt(bc.tpl==="obs-mvp"?(bc.team||(frag?(typeof dn==="function"?dn(frag.team):frag.team.name):"MVP")):topName,470,345,64);
+    var r=bc.tpl==="obs-mvp"?frag:top;
+    if(r){
+      txt("ELIMS  "+r.kills,470,470,44);txt("PLACEMENT  "+r.placePts,470,550,44);
+      txt("TOTAL  "+r.total,470,640,54,"#E879F9");txt("BOOYAH  "+r.wins,470,730,44);
+    }
+    drawImg(980,190,820,830);
+  }else if(bc.tpl==="obs-standings"){
+    panel(160,140,1600,800);txt(title,W/2,215,52);txt("OVERALL STANDINGS",W/2,282,38,"#E879F9");
+    rows.slice(0,12).forEach(function(r,i){
+      var col=i<6?0:1,row=i%6,px=240+col*800,y=370+row*88;
+      txt((i+1)+". "+(typeof dn==="function"?dn(r.team):r.team.name),px,y,36,"#fff","left",800);
+      txt(r.total,px+700,y,40,"#E879F9","right");
+    });
+  }else if(bc.tpl==="booyah"){
+    txt(title,W/2,120,46,"#E879F9");
+    txt("BOOYAH!",W/2,270,150);
+    drawImg(190,380,700,640);
+    txt(topName,W/2,1090,74);
+    if(top)txt(top.total+" PTS · "+top.kills+" ELIMS · "+top.wins+" WIN",W/2,1185,38,"#E879F9");
+  }else{ /* thumbnails */
+    txt(title,90,120,52,"#E879F9","left");
+    txt(bc.tpl==="champ-thumb"?"CHAMPION":"GRAND FINAL",90,330,150,"#fff","left");
+    txt(topName,90,500,84,"#E879F9","left");
+    if(top)txt(top.total+" PTS · "+top.kills+" ELIMS",90,620,46,"#fff","left");
+    txt("LIVE ON MEX TANIM ESPORTS",90,940,42,"#fff","left");
+    drawImg(1080,120,760,900);
+  }
+  /* HDR grade baked in, same as other banners */
+  try{
+    var hc=document.createElement("canvas");hc.width=c.width;hc.height=c.height;
+    var hx=hc.getContext("2d");hx.filter="saturate(1.32) contrast(1.12) brightness(1.03)";
+    hx.drawImage(c,0,0);return hc;
+  }catch(e){return c}
+}
+function bcOpen(tplId){
+  if(tplId)bc.tpl=tplId;
+  var tours=(typeof myTournaments==="function")?myTournaments():[];
+  if(!bc.tid&&tours[0])bc.tid=tours[0].id;
+  var old=document.getElementById("mxb-studio");if(old)old.remove();
+  var d=document.createElement("div");d.className="mxb-studio";d.id="mxb-studio";
+  d.innerHTML='<div class="mxb-sheet"><div style="display:flex;justify-content:space-between;align-items:center">'
+    +'<h3 style="margin:0">📺 Broadcast / OBS Template</h3><button class="btn ghost small" data-mxb-close>✕</button></div>'
+    +'<div class="mxb-tpl">'+TPLS.map(function(t){
+        return '<button data-mxb-tpl="'+t.id+'" style="'+(t.id===bc.tpl?"outline:3px solid #E879F9":"")+'">'+t.label+'<small>'+t.sub+'</small></button>'}).join("")+'</div>'
+    +(tours.length?'<label class="lbl">🏟️ টুর্নামেন্ট</label><select class="inp" id="mxb-tour">'
+      +tours.map(function(t){return '<option value="'+t.id+'"'+(t.id===bc.tid?" selected":"")+'>'+esc(t.name)+'</option>'}).join("")+'</select>'
+      :'<p class="mut">আগে টুর্নামেন্ট বানান স্যার — তথ্য অটো বসবে।</p>')
+    +'<div class="f"><label class="lbl">শিরোনাম (manual)</label><input class="inp" id="mxb-title" value="'+esc(bc.title)+'" placeholder="অটো: টুর্নামেন্টের নাম"></div>'
+    +'<div class="f"><label class="lbl">টিম / MVP নাম (manual)</label><input class="inp" id="mxb-team" value="'+esc(bc.team)+'" placeholder="অটো: সেরা টিম"></div>'
+    +'<label class="filebtn" style="margin-top:8px">🖼️ প্লেয়ার ছবি দিন<input type="file" accept="image/*" id="mxb-pic" hidden></label>'
+    +'<label style="display:flex;gap:8px;align-items:center;margin:10px 0;font-weight:800"><input type="checkbox" id="mxb-cut" '+(bc.cut?"checked":"")+'> ✂️ Zero-Damage Cutout (বাইরের ব্যাকগ্রাউন্ড সরান)</label>'
+    +'<canvas id="mxb-canvas"></canvas>'
+    +'<div class="mxb-row"><button class="btn primary" data-mxb-dl="2x">⬇️ 2× PNG</button>'
+    +'<button class="btn alt" data-mxb-dl="obs">⬇️ Transparent OBS PNG</button></div>'
+    +'<p class="mut">Tour select করলেই team/score অটো বসে স্যার। Manual লেখা বদলানো যাবে।</p></div>';
+  document.body.appendChild(d);
+  function redraw(){
+    var cv=document.getElementById("mxb-canvas");if(!cv)return;
+    var out=bcDraw(false,0.5);cv.width=out.width;cv.height=out.height;
+    cv.getContext("2d").drawImage(out,0,0);
+  }
+  d.addEventListener("click",function(e){
+    var tpl=e.target.closest("[data-mxb-tpl]");
+    if(tpl){bc.tpl=tpl.dataset.mxbTpl;bcOpen();return}
+    if(e.target.closest("[data-mxb-close]")){d.remove();return}
+    var dl=e.target.closest("[data-mxb-dl]");
+    if(dl){
+      var obs=dl.dataset.mxbDl==="obs";
+      downloadCanvas(bcDraw(obs,obs?1:2),"mex-"+bc.tpl+(obs?"-obs-transparent":"-2x")+".png");
+      if(typeof toast==="function")toast("ডাউনলোড হচ্ছে স্যার ⬇️");
+    }
+  });
+  d.addEventListener("input",function(e){
+    if(e.target.id==="mxb-title")bc.title=e.target.value;
+    if(e.target.id==="mxb-team")bc.team=e.target.value;
+    if(e.target.id==="mxb-cut")bc.cut=e.target.checked;
+    if(e.target.id==="mxb-tour"){bc.tid=e.target.value;bc.title="";bc.team=""}
+    redraw();
+  });
+  d.addEventListener("change",function(e){
+    if(e.target.id==="mxb-pic"&&e.target.files[0]){
+      loadImg(e.target.files[0],function(im){bc.img=im;redraw()});
+    }
+  });
+  redraw();
+}
+/* ---- Cutout standalone tool ---- */
+function cutOpen(){
+  var old=document.getElementById("mxb-studio");if(old)old.remove();
+  var d=document.createElement("div");d.className="mxb-studio";d.id="mxb-studio";
+  d.innerHTML='<div class="mxb-sheet"><div style="display:flex;justify-content:space-between;align-items:center">'
+    +'<h3 style="margin:0">✂️ Zero-Damage Cutout</h3><button class="btn ghost small" data-mxb-close>✕</button></div>'
+    +'<p class="mut">লোগো/প্লেয়ার ছবির শুধু বাইরের ব্যাকগ্রাউন্ড সরবে স্যার — ভিতরের রঙ নষ্ট হবে না।</p>'
+    +'<label class="filebtn">🖼️ ছবি দিন<input type="file" accept="image/*" id="mxb-cut-file" hidden></label>'
+    +'<div class="f"><label class="lbl">শক্তি (tolerance)</label><input class="inp" id="mxb-tol" type="range" min="10" max="110" value="42"></div>'
+    +'<canvas id="mxb-cut-canvas" style="display:none"></canvas>'
+    +'<div class="mxb-row"><button class="btn primary" id="mxb-cut-dl" disabled>⬇️ Transparent PNG</button></div></div>';
+  document.body.appendChild(d);
+  var src=null,out=null;
+  function redraw(){
+    if(!src)return;
+    out=cutoutCanvas(src,Number(document.getElementById("mxb-tol").value));
+    var cv=document.getElementById("mxb-cut-canvas");
+    cv.style.display="block";cv.width=out.width;cv.height=out.height;
+    cv.getContext("2d").drawImage(out,0,0);
+    document.getElementById("mxb-cut-dl").disabled=false;
+  }
+  d.addEventListener("click",function(e){
+    if(e.target.closest("[data-mxb-close]"))d.remove();
+    if(e.target.id==="mxb-cut-dl"&&out)downloadCanvas(out,"mex-cutout.png");
+  });
+  d.addEventListener("input",function(e){if(e.target.id==="mxb-tol")redraw()});
+  d.addEventListener("change",function(e){
+    if(e.target.id==="mxb-cut-file"&&e.target.files[0])
+      loadImg(e.target.files[0],function(im){src=imgToCanvas(im,1600);redraw()});
+  });
+}
+/* ---- Info / pricing / FAQ + Download views ---- */
+function faqHTML(){
+  var faqs=[
+    ["টিম তালিকা কীভাবে দেব?","অটো PT খুলে প্রতি টিমের ২ খেলোয়াড়ের ইন-গেম নামসহ তালিকা পেস্ট করুন স্যার। তালিকা না দিলেও প্লেয়ারের নামে টিম বসবে।"],
+    ["AI স্ক্যানার কীভাবে কাজ করে?","প্রতি ম্যাচে ১–২ স্ক্রিনশট দিন, Scan চাপুন। র‍্যাংক, কিল, জয় অটো বসবে; রিভিউতে ভুল ঠিক করা যাবে, Confirm কখনো আটকাবে না।"],
+    ["Champion / Booyah অটো হয়?","Champion Rush-এ আনলক স্কোর (ডিফল্ট ৬০) পেরিয়ে পরের ম্যাচে Booyah হলেই চ্যাম্পিয়ন অটো বসে স্যার।"],
+    ["bKash / Nagad / Rocket-এ টাকা কীভাবে দেব?","ওয়ালেটে প্ল্যান বেছে "+PAY+" নম্বরে টাকা পাঠিয়ে TrxID দিন। মালিক Accept করলেই access চালু হবে।"],
+    ["Free আর Paid-এর পার্থক্য?","Free-তে ১টা PT ফ্রি + ৳"+cfgN("signupBonus",10)+" স্বাগতম বোনাস। Weekly ৳"+cfgN("weeklyPrice",99)+", Monthly ৳"+cfgN("subPrice",199)+" — সীমাহীন PT ও সব পোস্টার।"]
+  ];
+  return faqs.map(function(f){
+    return '<div class="mxb-faq"><button data-mxb-faq>'+f[0]+'<span>＋</span></button><div class="a">'+f[1]+'</div></div>'}).join("");
+}
+function infoHTML(){
+  return '<div class="mxb-hero"><span class="mxb-badge">AI Point Table Generator · ৳'+cfgN("signupBonus",10)+' free bonus</span>'
+    +'<h2>Turn match screenshots into effortless point tables.</h2>'
+    +'<p>স্ক্রিনশট দিন স্যার — টিম, পয়েন্ট, চ্যাম্পিয়ন আর পোস্টার সব অটো তৈরি হবে বস।</p>'
+    +'<div class="mxb-row"><button class="btn primary" data-act="magic-open">🤖 অটো PT শুরু</button>'
+    +'<button class="btn alt" data-mxb-nav="download">📱 Mobile App</button></div></div>'
+    +'<h3>✨ Features</h3><div class="mxb-grid">'
+    +[["🤖 Unified 1-Click AI","Gemini + Groq + OpenRouter + Free OCR — সার্ভার থেকে নিরাপদে"],
+      ["✂️ Zero-Damage Cutout","শুধু বাইরের ব্যাকগ্রাউন্ড সরবে, লোগো/ছবি নষ্ট হবে না"],
+      ["👑 Champion Rush","Scrim · Blast · Champion Rush — tie-breaker সহ"],
+      ["📺 OBS Overlays","Standings · Side Table · Teams Playing · MVP · Team Stats"]]
+      .map(function(f){return '<div class="mxb-card"><b>'+f[0]+'</b><small>'+f[1]+'</small></div>'}).join("")+'</div>'
+    +'<h3>🛠️ Workflow</h3><div class="mxb-grid">'
+    +[["০১ টিম তালিকা","12-Team + 2-Player Roster পেস্ট করুন"],
+      ["০২ স্ক্রিনশট","Match screenshot Ranks 1–5 ও 6–12 আপলোড"],
+      ["০৩ পোস্টার + OBS","1080×1350 Poster Engine ও Transparent OBS PNG"]]
+      .map(function(f){return '<div class="mxb-card"><b>'+f[0]+'</b><small>'+f[1]+'</small></div>'}).join("")+'</div>'
+    +'<h3>🎨 Templates — ২৭+</h3><p class="mut">Standings Poster, Champion/Booyah/Thumbnail, OBS Overlay — tour select করলেই তথ্য অটো বসে স্যার।</p>'
+    +'<div class="mxb-tpl">'+TPLS.map(function(t){
+        return '<button data-mxb-open-tpl="'+t.id+'">'+t.label+'<small>'+t.sub+'</small></button>'}).join("")+'</div>'
+    +'<h3>💳 Pricing</h3>'+pricingHTML()
+    +'<h3>❓ FAQ</h3>'+faqHTML()
+    +'<div class="mxb-card" style="text-align:center"><b>MEX TANIM ESPORTS</b>'
+    +'<small>Discord: discord.gg/HCcsKvFh9d · Telegram: @mextanimgaming2</small>'
+    +'<div class="mxb-row"><button class="btn primary" data-mxb-nav="wallet">💳 ওয়ালেট</button>'
+    +'<button class="btn alt" data-mxb-nav="download">📱 App Download</button></div></div>';
+}
+function downloadHTML(){
+  return '<div class="mxb-hero"><span class="mxb-badge">Pocket Studio v2.0.0</span>'
+    +'<h2>📱 Mex Tanim Esports Pocket Studio</h2>'
+    +'<p>ফোনে অ্যাপের মতো install করুন স্যার — হোম স্ক্রিন থেকে এক ট্যাপে খুলবে বস।</p></div>'
+    +'<div class="mxb-grid">'
+    +'<div class="mxb-card"><b>🤖 Android</b><small>1-Click Install (WebAPK prompt)</small>'
+    +'<div class="mxb-row"><button class="btn primary" data-mxb-install>📲 Install App</button></div>'
+    +'<small><a href="https://www.pwabuilder.com" target="_blank" rel="noopener">Build Signed .APK File (Free PWABuilder)</a></small></div>'
+    +'<div class="mxb-card"><b>🍎 iPhone (iOS)</b><small>1-Click iOS Profile install</small>'
+    +'<div class="mxb-row"><button class="btn primary" data-mxb-ios>📲 Install iPhone App</button></div>'
+    +'<small>Profile download হলে Settings থেকে Install করুন স্যার।</small></div></div>'
+    +'<h3>❓ Mobile Setup FAQ</h3>'
+    +'<div class="mxb-faq"><button data-mxb-faq>Android-এ install না হলে?<span>＋</span></button><div class="a">Chrome মেনু (⋮) → “Add to Home screen / Install app” চাপুন স্যার।</div></div>'
+    +'<div class="mxb-faq"><button data-mxb-faq>iPhone-এ কীভাবে?<span>＋</span></button><div class="a">Safari-তে Share → “Add to Home Screen”, অথবা উপরের iOS Profile install করুন বস।</div></div>'
+    +'<div class="card"><h3 style="margin-top:0">🔔 Get Mobile App Alerts</h3>'
+    +'<div class="f"><label class="lbl">Gmail / Email</label><input class="inp" id="mxb-alert-email" type="email" placeholder="you@gmail.com"></div>'
+    +'<button class="btn primary" data-mxb-alert style="width:100%">Alerts চালু করুন</button>'
+    +'<p class="mut" id="mxb-alert-msg"></p></div>';
+}
+function iosProfile(){
+  var url=location.href.split("#")[0];
+  var uuid=function(){return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){
+    var r=Math.random()*16|0;return (c==="x"?r:(r&0x3|0x8)).toString(16)})};
+  var xml='<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
+    +'<plist version="1.0"><dict><key>PayloadContent</key><array><dict>'
+    +'<key>FullScreen</key><true/><key>IsRemovable</key><true/>'
+    +'<key>Label</key><string>MEX TANIM PT</string>'
+    +'<key>PayloadIdentifier</key><string>com.mextanim.pt.webclip</string>'
+    +'<key>PayloadType</key><string>com.apple.webClip.managed</string>'
+    +'<key>PayloadUUID</key><string>'+uuid()+'</string><key>PayloadVersion</key><integer>1</integer>'
+    +'<key>URL</key><string>'+url+'</string></dict></array>'
+    +'<key>PayloadDisplayName</key><string>Mex Tanim Esports Pocket Studio</string>'
+    +'<key>PayloadIdentifier</key><string>com.mextanim.pt</string>'
+    +'<key>PayloadType</key><string>Configuration</string>'
+    +'<key>PayloadUUID</key><string>'+uuid()+'</string><key>PayloadVersion</key><integer>1</integer>'
+    +'</dict></plist>';
+  if(typeof downloadBlob==="function")
+    downloadBlob(new Blob([xml],{type:"application/x-apple-aspen-config"}),"mex-tanim-pocket-studio.mobileconfig");
+}
+/* ---- AI robot widget (merged, no duplicate mess) ---- */
+var AI_ANSWERS=[
+  [/দাম|price|pricing|প্ল্যান|plan|টাকা|subscription/i,"স্যার, প্ল্যান ৩টা:\n• Free ৳0 — ১টা PT ফ্রি + ৳"+cfgN("signupBonus",10)+" বোনাস\n• Weekly ৳"+cfgN("weeklyPrice",99)+" / ৭ দিন\n• Monthly ৳"+cfgN("subPrice",199)+" / ৩০ দিন (50% cashback)\nbKash/Nagad/Rocket: "+PAY+" — ওয়ালেটে TrxID দিলে মালিক Accept করলেই চালু বস।"],
+  [/স্ক্রিনশট|scan|ocr|পয়েন্ট টেবিল|point table|pt/i,"অটো PT খুলুন স্যার 🤖\n১) ফরম্যাট বাছুন (Scrim/Blast/Champion Rush)\n২) টিম তালিকা দিন (না দিলেও চলবে)\n৩) প্রতি ম্যাচে ১–২ স্ক্রিনশট দিয়ে Scan\nরিভিউ দেখে Confirm — কখনো আটকাবে না বস।"],
+  [/champion|চ্যাম্পিয়ন|booyah|unlock/i,"Champion Rush-এ আনলক স্কোর ডিফল্ট ৬০ স্যার 👑\nস্কোর পেরিয়ে পরের ম্যাচে Booyah হলেই চ্যাম্পিয়ন অটো। Crown শুধু unlock পাওয়া টিমের পাশে বসবে।"],
+  [/poster|পোস্টার|banner|ব্যানার|obs|template/i,"Home slide-এ সব banner preview আছে স্যার 🎨\nTap করলেই editor, tour select-এ team/score অটো, শুধু player pic দিলেই HDR PNG download। OBS transparent overlay-ও আছে বস।"],
+  [/cutout|ব্যাকগ্রাউন্ড|background|লোগো/i,"✂️ Zero-Damage Cutout sidebar-এ আছে স্যার।\nলোগো/প্লেয়ার ছবি দিন — শুধু বাইরের ব্যাকগ্রাউন্ড সরবে, ভিতরের রঙ নষ্ট হবে না।"],
+  [/app|download|install|অ্যাপ/i,"📱 Sidebar → Pocket Studio App স্যার।\nAndroid 1-click install, iPhone profile install — দুটোই আছে বস।"],
+  [/payment|bkash|nagad|rocket|পেমেন্ট/i,"bKash / Nagad / Rocket: "+PAY+" স্যার 💳\nটাকা পাঠিয়ে ওয়ালেটে sender নম্বর + TrxID দিন, Accept হলেই access চালু।"],
+  [/সালাম|hello|hi|আসসালামু/i,"ওয়ালাইকুমুস সালাম স্যার 🥰\nআমি MTE AI Agent বস। PT, পোস্টার, প্ল্যান — যেকোনোটা জিজ্ঞাসা করুন।"]
+];
+function aiAnswer(q){
+  for(var i=0;i<AI_ANSWERS.length;i++)if(AI_ANSWERS[i][0].test(q))return AI_ANSWERS[i][1];
+  return "স্যার, এইটা আমি ঠিক বুঝিনি বস 🙏\nনিচের topic বাছুন, অথবা WhatsApp-এ মেসেজ করুন — সরাসরি সাহায্য পাবেন।";
+}
+function aiInit(){
+  if(document.getElementById("mxb-ai"))return;
+  var wrap=document.createElement("div");wrap.id="mxb-ai";
+  wrap.innerHTML='<div class="bubble">আসসালামু আলাইকুম স্যার 🥰<br>কিছু জানতে চান বস?</div>'
+    +'<button class="fab" data-mxb-ai-open>🤖 AI Agent · জিজ্ঞাসা করুন</button>';
+  var dr=document.createElement("div");dr.id="mxb-drawer";
+  dr.innerHTML='<div class="mxb-dhead"><b>🤖 MTE AI Agent</b><button class="btn ghost small" data-mxb-ai-close>✕</button></div>'
+    +'<div class="mxb-dbody"><small>বাংলা • English • Click &amp; Animate Guide</small>'
+    +'<div style="margin-top:10px">'+["💳 প্ল্যানের দাম","🤖 অটো PT কীভাবে","👑 Champion নিয়ম","🎨 পোস্টার/OBS","✂️ Cutout","📱 App install"]
+      .map(function(c){return '<button class="mxb-chip" data-mxb-chip="'+c+'">'+c+'</button>'}).join("")+'</div>'
+    +'<div id="mxb-msgs"><div class="mxb-msg">আসসালামু আলাইকুম স্যার 🥰 আমি MTE AI Agent বস। নিচে লিখুন বা topic বাছুন।</div></div>'
+    +'<div class="row"><input class="inp" id="mxb-q" placeholder="প্রশ্ন লিখুন স্যার…" style="flex:1">'
+    +'<button class="btn primary" data-mxb-ask>পাঠান</button></div>'
+    +'<div class="mxb-links"><a href="https://wa.me/8801605507957" target="_blank" rel="noopener">WhatsApp</a>'
+    +'<a href="https://www.youtube.com/@MexTanimGaming" target="_blank" rel="noopener">YouTube</a>'
+    +'<a href="https://discord.gg/HCcsKvFh9d" target="_blank" rel="noopener">Discord</a>'
+    +'<a href="https://t.me/mextanimgaming2" target="_blank" rel="noopener">Telegram</a></div></div>';
+  document.body.appendChild(wrap);document.body.appendChild(dr);
+  function ask(q){
+    if(!q)return;
+    var box=document.getElementById("mxb-msgs");
+    box.innerHTML+='<div class="mxb-msg" style="background:#f3e8ff"><b>আপনি:</b> '+esc(q)+'</div>'
+      +'<div class="mxb-msg">'+esc(aiAnswer(q))+'</div>';
+    box.lastChild.scrollIntoView({behavior:"smooth",block:"end"});
+  }
+  document.addEventListener("click",function(e){
+    if(e.target.closest("[data-mxb-ai-open]"))dr.classList.add("open");
+    if(e.target.closest("[data-mxb-ai-close]"))dr.classList.remove("open");
+    var chip=e.target.closest("[data-mxb-chip]");
+    if(chip)ask(chip.dataset.mxbChip);
+    if(e.target.closest("[data-mxb-ask]")){
+      var inp=document.getElementById("mxb-q");ask(inp.value.trim());inp.value="";
+    }
+  });
+  dr.addEventListener("keydown",function(e){
+    if(e.key==="Enter"&&e.target.id==="mxb-q"){
+      ask(e.target.value.trim());e.target.value="";
+    }
+  });
+  setInterval(function(){
+    var busy=document.querySelector(".mex-guide,.cb-studio,.mxb-studio,.modal-bg")
+      ||document.documentElement.classList.contains("mex-boot")
+      ||!(typeof me==="function"&&me());
+    wrap.style.display=busy?"none":"flex";
+    if(busy)dr.classList.remove("open");
+  },700);
+}
+/* ---- Scroll progress + PWA meta ---- */
+function chromeInit(){
+  if(!document.getElementById("mxb-progress")){
+    var bar=document.createElement("div");bar.id="mxb-progress";document.body.appendChild(bar);
+    addEventListener("scroll",function(){
+      var h=document.documentElement,max=h.scrollHeight-h.clientHeight;
+      bar.style.width=(max>0?(h.scrollTop/max)*100:0)+"%";
+    },{passive:true});
+  }
+  try{
+    var m=document.querySelector('meta[name="theme-color"]');
+    if(!m){m=document.createElement("meta");m.name="theme-color";document.head.appendChild(m)}
+    m.content="#520380";
+    [["mobile-web-app-capable","yes"],["apple-mobile-web-app-capable","yes"],
+     ["apple-mobile-web-app-title","MEX TANIM PT"]].forEach(function(p){
+      if(!document.querySelector('meta[name="'+p[0]+'"]')){
+        var t=document.createElement("meta");t.name=p[0];t.content=p[1];document.head.appendChild(t);
+      }});
+  }catch(e){}
+}
+/* ---- Home slide: new template previews ---- */
+var previewCache={};
+function tplPreview(id){
+  if(previewCache[id])return previewCache[id];
+  var keep=bc.tpl;bc.tpl=id;
+  try{previewCache[id]=bcDraw(false,0.28).toDataURL("image/jpeg",0.72)}catch(e){previewCache[id]=""}
+  bc.tpl=keep;return previewCache[id];
+}
+function injectSlides(){
+  var track=document.getElementById("cb-slide-track");
+  if(!track||track.querySelector(".mxb-slide"))return;
+  [["booyah","🔥 Booyah Poster — ট্যাপ করুন স্যার"],
+   ["obs-standings","📺 OBS Overlay — ট্যাপ করুন স্যার"],
+   ["thumbnail","🎬 Live Thumbnail — ট্যাপ করুন স্যার"]].forEach(function(s){
+    var src=tplPreview(s[0]);if(!src)return;
+    var d=document.createElement("div");d.className="cb-slide mxb-slide";d.dataset.kind="mxb:"+s[0];
+    d.innerHTML='<img loading="lazy" decoding="async" src="'+src+'" alt="ব্যানার প্রিভিউ"><span class="cb-slide-cap">'+s[1]+'</span>';
+    track.appendChild(d);
+    var dots=document.querySelector(".cb-dots");
+    if(dots){
+      var b=document.createElement("button");b.type="button";b.className="cb-dot";
+      b.dataset.cbDot=track.children.length-1;b.setAttribute("aria-label","স্লাইড "+track.children.length);
+      dots.appendChild(b);
+    }
+  });
+}
+/* ---- Hooks into existing app (additive only) ---- */
+try{
+  var _cats=categoriesHTML;
+  categoriesHTML=function(){
+    return _cats()
+      +'<button class="cat-row" data-mxb-nav="studio-info"><span class="cat-num">০৭</span><span class="cat-ic">💜</span><span class="cat-tx"><b>Studio · Pricing · FAQ</b><small>প্ল্যান, ফিচার ও গাইড</small></span><span class="cat-arrow">→</span></button>'
+      +'<button class="cat-row" data-mxb-nav="download"><span class="cat-num">০৮</span><span class="cat-ic">📱</span><span class="cat-tx"><b>Pocket Studio App</b><small>Android / iPhone install</small></span><span class="cat-arrow">→</span></button>'
+      +'<button class="cat-row" data-mxb-broadcast><span class="cat-num">০৯</span><span class="cat-ic">📺</span><span class="cat-tx"><b>Broadcast / OBS</b><small>Overlay · Booyah · Thumbnail</small></span><span class="cat-arrow">→</span></button>'
+      +'<button class="cat-row" data-mxb-cutout><span class="cat-num">১০</span><span class="cat-ic">✂️</span><span class="cat-tx"><b>Zero-Damage Cutout</b><small>লোগো/ছবির ব্যাকগ্রাউন্ড সরান</small></span><span class="cat-arrow">→</span></button>';
+  };
+}catch(e){}
+try{
+  var _wallet=walletHTML;
+  walletHTML=function(){
+    return _wallet()+'<div class="card"><h3 style="margin-top:0">💜 Studio Pricing</h3>'+pricingHTML()+'</div>';
+  };
+}catch(e){}
+try{
+  var _render=render;
+  render=function(){
+    bonusOnce();
+    if(typeof ui!=="undefined"&&(ui.view==="studio-info"||ui.view==="download")
+       &&typeof me==="function"&&me()&&typeof mexAuthDone!=="undefined"&&mexAuthDone){
+      var app=document.getElementById("app");
+      document.body.dataset.view=ui.view;
+      app.innerHTML=shellHTML(ui.view==="download"?downloadHTML():infoHTML());
+      if(typeof postRender==="function")postRender();
+      if(typeof initReveal==="function")initReveal();
+      injectSlides();injectBlast();return;
+    }
+    _render();injectSlides();injectBlast();
+  };
+}catch(e){}
+document.addEventListener("click",function(e){
+  var nav=e.target.closest("[data-mxb-nav]");
+  if(nav){ui.view=nav.dataset.mxbNav;render();window.scrollTo({top:0});return}
+  if(e.target.closest("[data-mxb-broadcast]")){bcOpen();return}
+  if(e.target.closest("[data-mxb-cutout]")){cutOpen();return}
+  var ot=e.target.closest("[data-mxb-open-tpl]");
+  if(ot){bcOpen(ot.dataset.mxbOpenTpl);return}
+  var slide=e.target.closest(".mxb-slide");
+  if(slide){bcOpen(slide.dataset.kind.slice(4));return}
+  var faq=e.target.closest("[data-mxb-faq]");
+  if(faq){faq.parentNode.classList.toggle("open");return}
+  var plan=e.target.closest("[data-mxb-plan]");
+  if(plan){
+    var p=plans().find(function(x){return x.id===plan.dataset.mxbPlan});
+    ui.view="wallet";render();
+    setTimeout(function(){
+      var amt=document.getElementById("w-amt");
+      if(amt&&p){amt.value=p.price;amt.scrollIntoView({behavior:"smooth",block:"center"})}
+      if(typeof toast==="function")toast(p.name+" ৳"+p.price+" স্যার — "+PAY+" নম্বরে পাঠিয়ে TrxID দিন বস");
+    },80);
+    return;
+  }
+  if(e.target.closest("[data-mxb-install]")){
+    if(typeof deferredInstall!=="undefined"&&deferredInstall){
+      deferredInstall.prompt();
+    }else if(typeof toast==="function")
+      toast("Chrome মেনু (⋮) → Install app / Add to Home screen চাপুন স্যার 📱");
+    return;
+  }
+  if(e.target.closest("[data-mxb-ios]")){iosProfile();return}
+  if(e.target.closest("[data-mxb-alert]")){
+    var inp=document.getElementById("mxb-alert-email"),msg=document.getElementById("mxb-alert-msg");
+    var em=(inp.value||"").trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){msg.textContent="সঠিক Gmail দিন স্যার।";return}
+    try{
+      var list=JSON.parse(localStorage.getItem("mexpt_app_alerts")||"[]");
+      if(list.indexOf(em)<0)list.push(em);
+      localStorage.setItem("mexpt_app_alerts",JSON.stringify(list));
+    }catch(err){}
+    msg.textContent="✓ সেভ হয়েছে স্যার — app alert চালু হলে এই Gmail-এ জানানো হবে বস।";
+    return;
+  }
+},true);
+chromeInit();aiInit();
+window.__mxbTest={plans:plans,pricingHTML:pricingHTML,infoHTML:infoHTML,downloadHTML:downloadHTML,
+  aiAnswer:aiAnswer,cutoutCanvas:cutoutCanvas,bcDraw:bcDraw,bcOpen:bcOpen,cutOpen:cutOpen,
+  templates:TPLS,bonusOnce:bonusOnce};
+})();
+</script>
+
 </body>
 </html>
